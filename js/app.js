@@ -58,6 +58,12 @@ function goTo(i) {
   phChips.forEach((el, n) => el.classList.toggle('is-active', n === idx));
   onb.style.setProperty('--lx', ['0px', '46px', '-34px'][idx]);
   countUp();
+  const aura = document.getElementById('aura');
+  if (aura) {
+    aura.style.setProperty('--aura-rgb', ['255, 95, 0', '247, 158, 27', '235, 0, 27'][idx]);
+    aura.classList.remove('is-pulse'); void aura.offsetWidth;
+    if (!onb.classList.contains('is-pre')) aura.classList.add('is-pulse');
+  }
   onb.style.setProperty('--rv-s', ['1', '0.93', '1.05'][idx]);
 }
 function countUp() {
@@ -154,6 +160,7 @@ async function playIntro() {
   if (use3d()) hero.go('s0', { k: 22 });
   await wait(360);
   onb.classList.remove('is-pre');
+  setTimeout(() => { const a = document.getElementById('aura'); if (a) { a.classList.remove('is-pulse'); void a.offsetWidth; a.classList.add('is-pulse'); } }, 500);
   await wait(700);
   intro.hidden = true;
   startSlider();
