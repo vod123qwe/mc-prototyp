@@ -187,7 +187,7 @@ export function createCard(canvas, { texUrl }) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min((now - (last || now)) / 1000, 0.05); last = now;
     const t = (now - state.t0) / 1000;
-    [state.enter, state.enterV] = spring(state.enter, state.enterV, state.enterTo, 4.2, dt);
+    [state.enter, state.enterV] = spring(state.enter, state.enterV, state.enterTo, 2.9, dt);   // slow and soft, no overshoot
     [state.gx, state.vx] = spring(state.gx, state.vx, state.tx, 5, dt);
     [state.gy, state.vy] = spring(state.gy, state.vy, state.ty, 5, dt);
     [state.drag, state.dragV] = spring(state.drag, state.dragV, state.dragTo, 9, dt);
@@ -197,11 +197,11 @@ export function createCard(canvas, { texUrl }) {
     // breathing: very slow, small, so the light glides across the brushing by itself
     const bx = Math.sin(t * 0.42) * 0.035, by = Math.sin(t * 0.31 + 1.2) * 0.07;
     pivot.rotation.set(
-      BASE.x + bx + state.gy * 0.1 - off * 0.55,
-      BASE.y + by + state.gx * 0.2 + state.drag * 0.9 - off * 0.35,
-      BASE.z - off * 0.12,
+      BASE.x + bx + state.gy * 0.1 - off * 0.18,
+      BASE.y + by + state.gx * 0.2 + state.drag * 0.9 - off * 0.12,
+      BASE.z - off * 0.04,
     );
-    pivot.position.set(state.drag * 0.6, off * 0.9 + Math.sin(t * 0.6) * 0.02, -off * 0.5);
+    pivot.position.set(state.drag * 0.6, off * 0.32 + Math.sin(t * 0.6) * 0.02, -off * 0.25);
     cardGroup.visible = e > 0.002;
     dustFx.update(dt, t);
     dustMat.uniforms.uOpacity.value = DUST.opacity * state.dust * Math.min(e * 1.4, 1);

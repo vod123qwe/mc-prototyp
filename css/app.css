@@ -745,3 +745,77 @@ html.is-light .app { background: var(--l-bg); }
   transition: transform 900ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 500ms var(--ease-out); transition-delay: calc(900ms + var(--i) * 180ms); }
 .onb.is-dragging .slide.is-active .ctx-pt--card { transition-delay: 0ms; }
 .ctx-pt--card b { animation: none !important; }
+
+/* ---------- Slide 1, default: tap the card on a terminal, a contactless wave, points land ---------- */
+.onb .ctx.ctx--tap { display: none; }
+.onb.v-ctx.s1-tap:not(.v-light) .ctx.ctx--tap { display: grid; }
+.onb.v-ctx.s1-tap:not(.v-light) .ctx--pay { display: none; }
+.tap { position: relative; width: 300px; height: 330px; --T: 3400ms; }
+.tap > * { position: absolute; left: 50%; top: 50%; }
+/* terminal: a quiet warm graphite object, no floor, no spotlight */
+.tap__term { width: 148px; height: 200px; margin: -58px 0 0 -74px; border-radius: 28px;
+  background: linear-gradient(172deg, #2F2B27 0%, #211E1B 55%, #1A1816 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 230, 0.16), inset 0 0 0 0.5px rgba(255, 244, 230, 0.10), 0 24px 40px -24px rgba(0, 0, 0, 0.9);
+  display: grid; justify-items: center; align-content: start; padding-top: 14px; row-gap: 14px; }
+.tap__screen { position: relative; width: 120px; height: 90px; border-radius: 15px; background: #0E0D0C; box-shadow: inset 0 0 0 0.5px rgba(255, 244, 230, 0.08), inset 0 6px 14px rgba(0, 0, 0, 0.6); }
+.tap__amt, .tap__ok { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; }
+.tap__amt b { font: 800 1.125rem/1 var(--font-sans); color: #F4F1EC; letter-spacing: -0.01em; }
+.tap__amt small, .tap__ok small { font: 600 0.625rem/1 var(--font-sans); color: rgba(236, 230, 222, 0.55); letter-spacing: 0.02em; }
+.tap__ok { opacity: 0; }
+.tap__ok svg { width: 30px; height: 30px; fill: none; stroke: #F4F1EC; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; }
+.tap__nfc { width: 22px; height: 22px; fill: none; stroke: rgba(236, 230, 222, 0.38); stroke-width: 1.6; stroke-linecap: round; }
+.tap__keys { display: flex; gap: 7px; }
+.tap__keys i { width: 22px; height: 6px; border-radius: 3px; background: rgba(255, 244, 230, 0.07); }
+/* the wave: three thin rings from the screen, once per visit */
+.tap__wave { width: 110px; height: 110px; margin: -55px 0 0 -55px; top: calc(50% + 3px); border-radius: 50%; border: 1px solid rgba(255, 196, 150, 0.55); opacity: 0; transform: scale(0.5); pointer-events: none; }
+/* the card: real proportions, the same graphite as the 3D card */
+.tap__card { width: 168px; height: 106px; margin: -53px 0 0 -84px; top: calc(50% + 3px); border-radius: 9px; opacity: 0;
+  background: linear-gradient(115deg, rgba(255, 244, 230, 0) 30%, rgba(255, 244, 230, 0.10) 46%, rgba(255, 244, 230, 0) 60%), url("../assets/card-metal.jpg") center / cover, #1E1C1A;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 244, 230, 0.24), inset 0 1px 0 rgba(255, 244, 230, 0.18), 0 18px 30px -12px rgba(0, 0, 0, 0.85); }
+.tap__chip { position: absolute; left: 14px; top: 34px; width: 24px; height: 18px; border-radius: 4px; background: linear-gradient(135deg, #F1E0B2, #B99B5F 45%, #E2CB92 70%, #A8894F); box-shadow: inset 0 0 0 0.5px rgba(70, 50, 15, 0.5); }
+.tap__num { position: absolute; left: 14px; bottom: 12px; font: 600 0.6875rem/1 var(--font-sans); letter-spacing: 0.12em; color: rgba(236, 230, 222, 0.78); }
+.tap__mark { position: absolute; right: 12px; bottom: 10px; width: 34px; }
+.tap__mark svg { display: block; width: 100%; }
+/* points: rise out of the terminal once the payment is through */
+.tap__pt { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 11px; padding: 8px 20px 8px 8px; border-radius: 14px; white-space: nowrap;
+  background: linear-gradient(160deg, rgba(48, 44, 40, 0.9), rgba(24, 22, 20, 0.94));
+  box-shadow: inset 0 0.5px 0 rgba(255, 244, 230, 0.28), inset 0 0 0 0.5px rgba(255, 244, 230, 0.12), 0 10px 24px -8px rgba(0, 0, 0, 0.7);
+  top: calc(50% + 3px); opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+.tap__pt .ctx-pt__ic { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: rgba(255, 95, 0, 0.14); color: #FFB27A; box-shadow: inset 0 0 0 0.5px rgba(255, 158, 27, 0.3); }
+.tap__pt .ctx-pt__ic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tap__pt .ctx-pt__t { display: grid; gap: 1px; }
+.tap__pt b { font: 800 0.875rem/1.1 var(--font-sans); color: #fff; letter-spacing: -0.01em; }
+.tap__pt small { font: 600 0.65625rem/1.2 var(--font-sans); color: rgba(236, 230, 222, 0.6); }
+/* the timeline runs each time the slide comes in */
+.onb:not(.is-pre) .slide.is-active .tap__card { animation: tap-card var(--T) cubic-bezier(0.32, 0.72, 0.2, 1) 200ms both; }
+.onb:not(.is-pre) .slide.is-active .tap__wave { animation: tap-wave 1500ms cubic-bezier(0.2, 0.7, 0.3, 1) calc(200ms + var(--T) * 0.36 + var(--i) * 240ms) both; }
+.onb:not(.is-pre) .slide.is-active .tap__amt { animation: tap-out 300ms ease calc(200ms + var(--T) * 0.36) both; }
+.onb:not(.is-pre) .slide.is-active .tap__ok { animation: tap-in 400ms ease calc(200ms + var(--T) * 0.56) both; }
+.onb:not(.is-pre) .slide.is-active .tap__ok svg { animation: tap-tick 500ms cubic-bezier(0.3, 0, 0.2, 1) calc(300ms + var(--T) * 0.56) both; }
+.onb:not(.is-pre) .slide.is-active .tap__pt { animation: tap-pt 900ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(200ms + var(--T) * 0.66) both; }
+@keyframes tap-card {
+  0%   { opacity: 0; transform: translate(22px, -150px) rotate(-9deg) scale(0.98); }
+  20%  { opacity: 1; transform: translate(10px, -124px) rotate(-7deg) scale(1); }
+  34%  { opacity: 1; transform: translate(0, -6px) rotate(-3deg) scale(0.985); }
+  48%  { opacity: 1; transform: translate(0, -6px) rotate(-3deg) scale(0.985); }
+  64%  { opacity: 1; transform: translate(54px, -40px) rotate(3deg) scale(0.98); }
+  82%  { opacity: 0; transform: translate(150px, -70px) rotate(8deg) scale(0.96); }
+  100% { opacity: 0; transform: translate(150px, -70px) rotate(8deg) scale(0.96); }
+}
+@keyframes tap-wave { 0% { opacity: 0; transform: scale(0.55); } 12% { opacity: 0.8; } 100% { opacity: 0; transform: scale(2.7); } }
+@keyframes tap-out { to { opacity: 0; transform: scale(0.96); } }
+@keyframes tap-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes tap-tick { to { stroke-dashoffset: 0; } }
+@keyframes tap-pt { from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); } to { opacity: 1; transform: translate(-50%, calc(-50% - 132px)) scale(1); } }
+
+/* ---------- text centred (panel option, default) ---------- */
+.onb.txt-center .slide__text { justify-items: center; text-align: center; }
+.onb.txt-center .slide__lead { max-width: 32ch; }
+
+/* a faint warm light behind the card (and the terminal): it breaks the black, it is not a floor or a spotlight */
+.c3-halo, .tap::before { content: ""; position: absolute; left: 50%; top: 50%; width: 300px; height: 220px; margin: -110px 0 0 -150px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 95, 0, 0.22), rgba(235, 0, 27, 0.07) 55%, transparent); filter: blur(28px); opacity: 0; transition: opacity 1600ms 400ms var(--ease-out); }
+.c3-halo { z-index: 0; transform: translate(6px, -4px) rotate(-8deg); }
+.ctx--pay:not(.is-gl) .c3-halo { display: none; }
+.tap::before { z-index: -1; width: 260px; height: 240px; margin: -120px 0 0 -130px; transform: translateY(-10px); }
+.onb:not(.is-pre) .slide.is-active .c3-halo, .onb:not(.is-pre) .slide.is-active .tap::before { opacity: 1; }

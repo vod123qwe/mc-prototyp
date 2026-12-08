@@ -58,7 +58,11 @@ try {
   card3d = createCard(c3dCanvas, { texUrl: 'assets/card-metal.jpg' });
 } catch (e) { console.warn('3D card unavailable', e); }
 let dustOn = localStorage.getItem('bc-dust') !== 'off';
-const useCard = () => card3d && variant === 'kontekst';
+let s1 = localStorage.getItem('bc-s1') || 'tap';
+let txtAlign = localStorage.getItem('bc-txt') || 'center';
+function applyOnbOpts() { onb.classList.toggle('s1-tap', s1 === 'tap'); onb.classList.toggle('txt-center', txtAlign === 'center'); }
+applyOnbOpts();
+const useCard = () => card3d && variant === 'kontekst' && s1 === 'card3d';
 function syncCard() {
   $('.ctx--pay').classList.toggle('is-gl', !!useCard());
   if (!useCard()) { card3d && card3d.stop(); return; }
@@ -245,7 +249,11 @@ const PAGES = {
     ['3d', 'Obiekt 3D na żywo', 'WebGL, obręcze zmieniają formę'],
     ['render', 'Render z Blendera', 'Pętla wideo i światło za palcem'],
     ['foto', 'Zdjęcia', 'Pełny kadr z paralaksą'] ],
-    extra: { title: 'Pyłki w świetle (Kontekst)', get: () => (dustOn ? 'on' : 'off'), set: (v) => { dustOn = v === 'on'; localStorage.setItem('bc-dust', v); syncCard(); }, opts: [['on', 'Włączone', 'Miękkie drobinki przed i za kartą'], ['off', 'Wyłączone', 'Sama karta']] } },
+    extras: [
+      { title: 'Slajd 1 (Kontekst)', get: () => s1, set: (v) => { s1 = v; localStorage.setItem('bc-s1', v); applyOnbOpts(); syncCard(); goTo(0); }, opts: [['tap', 'Przyłożenie karty', 'Terminal, fala, punkty'], ['card3d', 'Karta 3D', 'Metal, głębia, pyłki']] },
+      { title: 'Tekst slajdów', get: () => txtAlign, set: (v) => { txtAlign = v; localStorage.setItem('bc-txt', v); applyOnbOpts(); }, opts: [['center', 'Wyśrodkowany', 'Nowy'], ['left', 'Do lewej', 'Poprzedni']] },
+      { title: 'Pyłki przy karcie 3D', get: () => (dustOn ? 'on' : 'off'), set: (v) => { dustOn = v === 'on'; localStorage.setItem('bc-dust', v); syncCard(); }, opts: [['on', 'Włączone', 'Drobinki przed i za kartą'], ['off', 'Wyłączone', 'Sama karta']] },
+    ] },
   login: { title: 'Logowanie: wybór sposobu', get: () => loginV, set: (v) => { loginV = v; localStorage.setItem('bc-login', v); applyScreens(); }, opts: [
     ['kafle', 'Duże kafle z ikonami', 'Obecne'],
     ['lista', 'Lista z obrysem', 'Zwarta, pierwsza wersja'],
@@ -270,10 +278,9 @@ function renderPanel(tab) {
   const box = $('#panel-page');
   if (conf) {
     box.innerHTML = `<p class="panel__group">${conf.title}</p><div class="panel__opts">${conf.opts.map(([v, t, d]) => `<button type="button" data-val="${v}" aria-pressed="${conf.get() === v}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`;
-    const ex = conf.extra;
-    if (ex) box.insertAdjacentHTML('beforeend', `<p class="panel__group">${ex.title}</p><div class="panel__opts" data-extra>${ex.opts.map(([v, t, d]) => `<button type="button" data-val="${v}" aria-pressed="${ex.get() === v}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`);
+    (conf.extras || []).forEach((ex, n) => box.insertAdjacentHTML('beforeend', `<p class="panel__group">${ex.title}</p><div class="panel__opts" data-extra="${n}">${ex.opts.map(([v, t, d]) => `<button type="button" data-val="${v}" aria-pressed="${ex.get() === v}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`));
     $$('.panel__opts:not([data-extra]) button', box).forEach((b) => b.addEventListener('click', () => { conf.set(b.dataset.val); renderPanel('page'); }));
-    if (ex) $$('[data-extra] button', box).forEach((b) => b.addEventListener('click', () => { ex.set(b.dataset.val); renderPanel('page'); }));
+    $$('[data-extra] button', box).forEach((b) => b.addEventListener('click', () => { conf.extras[+b.parentElement.dataset.extra].set(b.dataset.val); renderPanel('page'); }));
   } else box.innerHTML = '<p class="panel__empty">Ten ekran nie ma jeszcze wariantów. Ustawienia globalne są w drugiej zakładce.</p>';
   $$('[data-group="subs"] button', panel).forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.val === 'dark') === darkSubs)));
 }
