@@ -915,3 +915,31 @@ html.is-light .app { background: var(--l-bg); }
 .onb .slide__title { font-size: 1.625rem; line-height: 1.12; }
 .onb.txt-center .slide__lead { max-width: 33ch; text-wrap: balance; }
 .onb .slide__title { text-wrap: balance; }
+
+/* ---------- more air between the text and the buttons ---------- */
+.onb .slide { padding-bottom: 56px; }
+
+/* ---------- photo: a plain linear fade, from the middle of the screen up (the dark disc no longer shows its round edge) ---------- */
+.onb .bgph { -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 72%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 72%); }
+
+/* ---------- Jasny preset on the new pieces: the terminal scene on cream ---------- */
+.onb.v-ctx.s1-tap.v-light .ctx.ctx--tap { display: grid; }
+.onb.v-ctx.s1-tap.v-light .ctx--pay { display: none; }
+.onb.v-light .tap__term { background: linear-gradient(172deg, #FFFFFF 0%, #F6F2EC 60%, #EEE8E0 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 0.5px rgba(26, 23, 20, 0.08), 0 26px 44px -22px rgba(70, 45, 20, 0.35); }
+.onb.v-light .tap__screen { background: #1C1916; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2), inset 0 6px 14px rgba(0, 0, 0, 0.4); }
+.onb.v-light .tap__nfc { stroke: rgba(26, 23, 20, 0.35); }
+.onb.v-light .tap__keys i { background: rgba(26, 23, 20, 0.08); }
+.onb.v-light .tap__card { box-shadow: inset 0 0 0 0.5px rgba(255, 244, 230, 0.14), inset 0 1px 0 rgba(255, 244, 230, 0.10), 0 18px 30px -14px rgba(70, 45, 20, 0.45); }
+.onb.v-light .tap__pt { background: rgba(255, 255, 255, 0.78); box-shadow: 0 14px 30px -12px rgba(70, 45, 20, 0.3); }
+.onb.v-light .tap__pt b { color: var(--l-text); }
+.onb.v-light .tap__pt small { color: var(--l-text-muted); }
+.onb.v-light .tap__pt .ctx-pt__ic { background: rgba(255, 95, 0, 0.1); color: var(--l-accent-text); }
+.onb.v-light .tap__wave { border-color: rgba(255, 95, 0, 0.35); }
+.onb.v-light .ctx--tap .ctx-glow { opacity: 0.5; }
+
+/* Jasny: offers with the same flat icons as the dark deck */
+.onb.v-light .ctx-offer__ic { background: rgba(255, 95, 0, 0.1); color: var(--l-accent-text); box-shadow: none; }
+.onb.v-light .ctx-offer__ic--a { background: #FF5F00; color: #fff; }
+.onb.v-light .ctx-offer__ic svg { width: 18px; height: 18px; }
+.onb.v-light .ctx-offer em { background: rgba(255, 95, 0, 0.12); color: var(--l-accent-text); }

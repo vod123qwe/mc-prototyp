@@ -11,7 +11,7 @@ export function createAirWave(root) {
   const cv = document.createElement('canvas'); cv.className = 'airwave'; cv.setAttribute('aria-hidden', 'true');
   root.appendChild(cv);
   const ctx = cv.getContext('2d');
-  let waves = [], raf = 0, targets = [], box = null;
+  let waves = [], raf = 0, targets = [], box = null, tone = 'dark';
 
   function measure(list) {
     box = root.getBoundingClientRect();
@@ -47,11 +47,14 @@ export function createAirWave(root) {
       if (w.s <= 0 || w.rad <= 0) continue;
       const wd = WAVE.width;
       const g = ctx.createRadialGradient(w.x, w.y, Math.max(0, w.rad - wd * 12), w.x, w.y, Math.max(1, w.rad + wd * 0.6));
-      g.addColorStop(0, 'rgba(255,240,225,0)'); g.addColorStop(0.62, `rgba(255,240,225,${(0.022 * w.s * WAVE.glow).toFixed(3)})`); g.addColorStop(1, 'rgba(255,240,225,0)');
+      const L = tone === 'light';   // on cream a white rim would vanish: there it is a soft warm orange
+      const wash = L ? '255,150,80' : '255,240,225';
+      g.addColorStop(0, `rgba(${wash},0)`); g.addColorStop(0.62, `rgba(${wash},${(0.022 * w.s * WAVE.glow).toFixed(3)})`); g.addColorStop(1, `rgba(${wash},0)`);
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(w.x, w.y, w.rad + wd * 0.6, 0, 6.2832); ctx.fill();
-      const r0 = Math.max(0, w.rad - wd * 1.2), r1 = w.rad + wd * 1.2, rim = ctx.createRadialGradient(w.x, w.y, r0, w.x, w.y, r1), a = 0.14 * w.s * WAVE.glow;
+      const r0 = Math.max(0, w.rad - wd * 1.2), r1 = w.rad + wd * 1.2, rim = ctx.createRadialGradient(w.x, w.y, r0, w.x, w.y, r1), a = (L ? 0.2 : 0.14) * w.s * WAVE.glow;
       // a soft warm white, with only a breath of colour at its edges
-      rim.addColorStop(0, 'rgba(255,220,195,0)'); rim.addColorStop(0.42, `rgba(255,214,186,${(a * 0.35).toFixed(3)})`); rim.addColorStop(0.5, `rgba(255,246,238,${a.toFixed(3)})`); rim.addColorStop(0.58, `rgba(255,232,200,${(a * 0.3).toFixed(3)})`); rim.addColorStop(1, 'rgba(255,220,195,0)');
+      const [c0, c1, c2] = L ? ['255,120,40', '255,95,0', '247,158,27'] : ['255,214,186', '255,246,238', '255,232,200'];
+      rim.addColorStop(0, `rgba(${c0},0)`); rim.addColorStop(0.42, `rgba(${c0},${(a * 0.35).toFixed(3)})`); rim.addColorStop(0.5, `rgba(${c1},${a.toFixed(3)})`); rim.addColorStop(0.58, `rgba(${c2},${(a * 0.3).toFixed(3)})`); rim.addColorStop(1, `rgba(${c0},0)`);
       ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(w.x, w.y, r1, 0, 6.2832); ctx.arc(w.x, w.y, r0, 0, 6.2832, true); ctx.fill('evenodd');
     }
     if (waves.length) raf = requestAnimationFrame(frame);
@@ -71,5 +74,6 @@ export function createAirWave(root) {
       if (!raf) raf = requestAnimationFrame(frame);
     },
     stop() { waves = []; },
+    setTone(t) { tone = t; },
   };
 }

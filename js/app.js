@@ -23,6 +23,10 @@ const qv = new URLSearchParams(location.search).get('v');
 const VARIANTS = ['foto', '3d', 'render', 'kontekst', 'jasny'];
 const storedV = localStorage.getItem('bc-variant-v3');
 let variant = VARIANTS.includes(qv) ? qv : (VARIANTS.includes(storedV) ? storedV : 'kontekst');
+// ready presets (the panel offers only these): [look, background]. Slide 1 is always the terminal, text centred, AirDrop wave.
+const PRESETS = { zdjecie: ['kontekst', 'photo'], poswiata: ['kontekst', 'glow'], tlo: ['kontekst', 'discs'], jasny: ['jasny', 'glow'] };
+let preset = PRESETS[localStorage.getItem('bc-preset')] ? localStorage.getItem('bc-preset') : 'zdjecie';
+if (!VARIANTS.includes(qv)) variant = PRESETS[preset][0];
 const ph = $('#ph'), phImgs = $$('.ph__img'), phChips = $$('.ph__chip');
 const rvid = $('#rvid');
 /* Light chrome (status bar, page and home-indicator area) when the visible screen is light */
@@ -60,20 +64,20 @@ try {
   card3d = createCard(c3dCanvas, { texUrl: 'assets/card-metal.jpg' });
 } catch (e) { console.warn('3D card unavailable', e); }
 let dustOn = localStorage.getItem('bc-dust') !== 'off';
-let s1 = localStorage.getItem('bc-s1') || 'tap';
-let txtAlign = localStorage.getItem('bc-txt') || 'center';
-let bgMode = localStorage.getItem('bc-bg') || 'photo';
+let s1 = 'tap';
+let txtAlign = 'center';
+let bgMode = PRESETS[preset][1];
 function applyOnbOpts() { onb.classList.toggle('s1-tap', s1 === 'tap'); onb.classList.toggle('txt-center', txtAlign === 'center'); onb.classList.toggle('bg-photo', bgMode === 'photo'); onb.classList.toggle('bg-discs', bgMode === 'discs'); }
 applyOnbOpts();
 const useCard = () => card3d && variant === 'kontekst' && s1 === 'card3d';
 // slide 1: the moment the card touches the terminal (CSS: 200 ms + 36 % of 3.4 s), an AirDrop wave runs out over the screen
-let airwave = null, waveMode = localStorage.getItem('bc-wave') || 'airdrop', tapT = 0;
-import('./airwave.js').then(({ createAirWave }) => { airwave = createAirWave(onb); }).catch((e) => console.warn('wave unavailable', e));
+let airwave = null, waveMode = 'airdrop', tapT = 0;
+import('./airwave.js').then(({ createAirWave }) => { airwave = createAirWave(onb); airwave.setTone(variant === 'jasny' ? 'light' : 'dark'); }).catch((e) => console.warn('wave unavailable', e));
 function applyWave() { onb.classList.toggle('wave-air', waveMode === 'airdrop'); }
 applyWave();
 function kickTap() {
   clearTimeout(tapT);
-  if (!(idx === 0 && s1 === 'tap' && variant === 'kontekst' && !onb.classList.contains('is-pre'))) return;
+  if (!(idx === 0 && s1 === 'tap' && (variant === 'kontekst' || variant === 'jasny') && !onb.classList.contains('is-pre'))) return;
   tapT = setTimeout(() => {
     if (!airwave || waveMode !== 'airdrop' || idx !== 0 || app.classList.contains('has-sheet')) return;
     const sc = $('.tap__screen').getBoundingClientRect();
@@ -82,7 +86,7 @@ function kickTap() {
   }, 200 + 3400 * 0.36);
 }
 function syncCard() {
-  kickTap();
+  fitTap(); kickTap();
   $('.ctx--pay').classList.toggle('is-gl', !!useCard());
   if (!useCard()) { card3d && card3d.stop(); return; }
   card3d.setDust(dustOn);
@@ -279,19 +283,11 @@ function applyScreens() {
 }
 applyScreens();
 const PAGES = {
-  onboarding: { title: 'Onboarding', get: () => variant, set: (v) => setVariant(v), opts: [
-    ['kontekst', 'Kontekst', 'Karta, cel i oferty, które wjeżdżają'],
-    ['jasny', 'Kontekst jasny', 'Kremowy, duże pigułki zamiast kół'],
-    ['3d', 'Obiekt 3D na żywo', 'WebGL, obręcze zmieniają formę'],
-    ['render', 'Render z Blendera', 'Pętla wideo i światło za palcem'],
-    ['foto', 'Zdjęcia', 'Pełny kadr z paralaksą'] ],
-    extras: [
-      { title: 'Slajd 1 (Kontekst)', get: () => s1, set: (v) => { s1 = v; localStorage.setItem('bc-s1', v); applyOnbOpts(); syncCard(); goTo(0); }, opts: [['tap', 'Przyłożenie karty', 'Terminal, fala, punkty'], ['card3d', 'Karta 3D', 'Metal, głębia, pyłki']] },
-      { title: 'Fala przy przyłożeniu', get: () => waveMode, set: (v) => { waveMode = v; localStorage.setItem('bc-wave', v); applyWave(); goTo(0); }, opts: [['airdrop', 'AirDrop', 'Fala wygina cały ekran'], ['rings', 'Pierścienie', 'Trzy cienkie fale przy terminalu']] },
-      { title: 'Tło slajdów', get: () => bgMode, set: (v) => { bgMode = v; localStorage.setItem('bc-bg', v); applyOnbOpts(); }, opts: [['photo', 'Zdjęcie u góry', 'Zanika ku środkowi ekranu'], ['glow', 'Poświata', 'Jak za okręgiem na slajdzie 2'], ['discs', 'Dwa rozmyte koła', 'Ciepłe tło pod wszystkimi slajdami']] },
-      { title: 'Tekst slajdów', get: () => txtAlign, set: (v) => { txtAlign = v; localStorage.setItem('bc-txt', v); applyOnbOpts(); }, opts: [['center', 'Wyśrodkowany', 'Nowy'], ['left', 'Do lewej', 'Poprzedni']] },
-      { title: 'Pyłki przy karcie 3D', get: () => (dustOn ? 'on' : 'off'), set: (v) => { dustOn = v === 'on'; localStorage.setItem('bc-dust', v); syncCard(); }, opts: [['on', 'Włączone', 'Drobinki przed i za kartą'], ['off', 'Wyłączone', 'Sama karta']] },
-    ] },
+  onboarding: { title: 'Onboarding', get: () => preset, set: (v) => setPreset(v), opts: [
+    ['zdjecie', 'Ze zdjęciem', 'Zdjęcie u góry, zanika ku środkowi'],
+    ['poswiata', 'Bez zdjęcia', 'Ciepła poświata za grafiką'],
+    ['tlo', 'Lekkie tło', 'Dwa rozmyte koła pod slajdami'],
+    ['jasny', 'Jasny', 'Kremowy, terminal i pigułki w jasnej wersji'] ] },
   login: { title: 'Logowanie: wybór sposobu', get: () => loginV, set: (v) => { loginV = v; localStorage.setItem('bc-login', v); applyScreens(); }, opts: [
     ['kafle', 'Duże kafle z ikonami', 'Obecne'],
     ['lista', 'Lista z obrysem', 'Zwarta, pierwsza wersja'],
@@ -322,6 +318,10 @@ function renderPanel(tab) {
   } else box.innerHTML = '<p class="panel__empty">Ten ekran nie ma jeszcze wariantów. Ustawienia globalne są w drugiej zakładce.</p>';
   $$('[data-group="subs"] button', panel).forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.val === 'dark') === darkSubs)));
 }
+function setPreset(v) {
+  preset = v; localStorage.setItem('bc-preset', v); bgMode = PRESETS[v][1];
+  setVariant(PRESETS[v][0]); applyOnbOpts(); if (airwave) airwave.setTone(variant === 'jasny' ? 'light' : 'dark'); goTo(0);
+}
 function setVariant(v) {
   variant = v; localStorage.setItem('bc-variant-v3', v); applyVariant();
   if (v === '3d' && hero) { anchorHero(); hero.go(PRESET[idx], { snap: true }); hero.start(); onb.classList.add('gl-on'); }
@@ -339,7 +339,7 @@ $$('.panel__tab', panel).forEach((b) => b.addEventListener('click', () => render
 $$('[data-group="subs"] button', panel).forEach((b) => b.addEventListener('click', () => setSubs(b.dataset.val)));
 $$('[data-panel-close]', panel).forEach((b) => b.addEventListener('click', closePanel));
 panel.querySelector('[data-replay]').addEventListener('click', () => { closePanel(); setTimeout(playIntro, 320); });
-panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-variant-v3', 'bc-variant-v2', 'bc-variant', 'bc-login', 'bc-card', 'bc-subs'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
+panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-preset', 'bc-variant-v3', 'bc-variant-v2', 'bc-variant', 'bc-login', 'bc-card', 'bc-subs', 'bc-bg', 'bc-s1', 'bc-txt', 'bc-wave', 'bc-dust'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
 // Fallback for the status-bar tap: long press on the header of the light screens
 $$('.sheet__top').forEach((h) => {
   let t = 0;
