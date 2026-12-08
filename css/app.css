@@ -525,3 +525,6 @@ html.is-light, html.is-light body { background: var(--l-bg); }
 .aura.is-pulse .aura__ring { animation: ripple 1900ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .aura.is-pulse .aura__ring--2 { animation-delay: 260ms; }
 @keyframes ripple { 0% { opacity: 0; transform: scale(0.25); } 12% { opacity: 0.55; } 100% { opacity: 0; transform: scale(2.6); } }
+
+/* Light screen open: the app itself is cream, so iOS never reveals dark under the keyboard */
+html.is-light .app { background: var(--l-bg); }

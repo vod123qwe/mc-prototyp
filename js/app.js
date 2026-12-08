@@ -206,6 +206,7 @@ window.addEventListener('pointermove', (e) => {
 
 /* ---------------- Light sheets: native iOS page sheet + push between steps ---------------- */
 let openSheet = null;
+let onbHideT = 0;
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 function setThemeColor(c) { if (themeMeta) themeMeta.setAttribute('content', c); }
 const ICONS = {
@@ -222,6 +223,8 @@ function presentSheet(id) {
   sheet.hidden = false;
   app.style.setProperty('--sheet-p', 1);
   requestAnimationFrame(() => requestAnimationFrame(() => { sheet.classList.add('is-open'); app.classList.add('has-sheet'); }));
+  // once the screen covers everything, take the dark onboarding out (nothing can show through the keyboard)
+  clearTimeout(onbHideT); onbHideT = setTimeout(() => { if (openSheet) onb.style.visibility = 'hidden'; }, 520);
   setThemeColor('#FBF9F6'); document.documentElement.classList.add('is-light');
 }
 
@@ -230,6 +233,7 @@ function dismissSheet() {
   openSheet = null;
   document.activeElement && document.activeElement.blur();
   sheet.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1);
+  clearTimeout(onbHideT); onb.style.visibility = '';
   sheet.classList.remove('is-open');
   app.classList.remove('has-sheet');
   setThemeColor('#0E0D0C'); document.documentElement.classList.remove('is-light');
@@ -240,7 +244,7 @@ function dismissSheet() {
 async function closeSheets() { // instant, used when the intro replays
   if (!openSheet) return;
   openSheet.classList.remove('is-open'); openSheet.hidden = true; openSheet = null;
-  app.classList.remove('has-sheet'); document.documentElement.classList.remove('is-light'); resetJoin();
+  app.classList.remove('has-sheet'); document.documentElement.classList.remove('is-light'); clearTimeout(onbHideT); onb.style.visibility = ''; resetJoin();
 }
 
 $$('[data-go]').forEach((b) => b.addEventListener('click', () => presentSheet(b.dataset.go)));
@@ -258,7 +262,7 @@ $$('.sheet').forEach((sheet) => {
   let d = null;
   sheet.addEventListener('pointerdown', (e) => {
     if (e.clientX - sheet.getBoundingClientRect().left > 26) return;
-    d = { x: e.clientX, t: performance.now(), dx: 0 }; app.classList.add('is-dragging'); sheet.setPointerCapture(e.pointerId);
+    d = { x: e.clientX, t: performance.now(), dx: 0 }; app.classList.add('is-dragging'); onb.style.visibility = ''; sheet.setPointerCapture(e.pointerId);
   });
   sheet.addEventListener('pointermove', (e) => {
     if (!d) return;
@@ -271,7 +275,7 @@ $$('.sheet').forEach((sheet) => {
     const { dx, t } = d; d = null; app.classList.remove('is-dragging');
     const v = dx / Math.max(performance.now() - t, 1);
     if (dx > sheet.clientWidth * 0.35 || (dx > 30 && v > 0.5)) dismissSheet();
-    else { sheet.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1); }
+    else { sheet.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1); onbHideT = setTimeout(() => { if (openSheet) onb.style.visibility = 'hidden'; }, 520); }
   };
   sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
 });
