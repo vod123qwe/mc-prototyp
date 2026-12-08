@@ -25,7 +25,7 @@ const storedV = localStorage.getItem('bc-variant-v3');
 let variant = VARIANTS.includes(qv) ? qv : (VARIANTS.includes(storedV) ? storedV : 'kontekst');
 // ready presets (the panel offers only these): [look, background]. Slide 1 is always the terminal, text centred, AirDrop wave.
 const PRESETS = { zdjecie: ['kontekst', 'photo'], poswiata: ['kontekst', 'glow'], tlo: ['kontekst', 'discs'], jasny: ['jasny', 'glow'] };
-let preset = PRESETS[localStorage.getItem('bc-preset')] ? localStorage.getItem('bc-preset') : 'zdjecie';
+let preset = PRESETS[localStorage.getItem('bc-preset-v2')] ? localStorage.getItem('bc-preset-v2') : 'poswiata';   // default: no photo, the light glow
 if (!VARIANTS.includes(qv)) variant = PRESETS[preset][0];
 const ph = $('#ph'), phImgs = $$('.ph__img'), phChips = $$('.ph__chip');
 const rvid = $('#rvid');
@@ -104,9 +104,9 @@ function fitTap() {
   const vr = v.getBoundingClientRect(), top = Math.max(vr.top, $('.onb__top').getBoundingClientRect().bottom + 10), bottom = txt.getBoundingClientRect().top - 14;
   const avail = bottom - top; if (avail <= 0) return;
   onb.style.setProperty('--vis-cy', `${((top + bottom) / 2 - onb.getBoundingClientRect().top).toFixed(1)}px`);   // the middle of the illustration's room, for the photo's dark disc
-  const k = Math.max(0.4, Math.min(1, avail / 300, (vr.width + 24) / 330));
+  const k = Math.max(0.4, Math.min(1.1, (avail - 24) / 300, (vr.width + 24) / 330));   // a little bigger where the room allows, so the gap under it closes
   // sit a little high: whatever room is left over goes mostly under the terminal, up to 28 px
-  const spare = Math.max(0, avail - 300 * k), centreY = (top + bottom) / 2 + 7.5 * k - Math.min(28, spare / 2);
+  const spare = Math.max(0, avail - 300 * k), centreY = (top + bottom) / 2 + 7.5 * k - Math.min(12, spare / 2);
   onb.style.setProperty('--tap-s', k.toFixed(3));
   onb.style.setProperty('--tap-y', `${(centreY - (vr.top + vr.height / 2)).toFixed(1)}px`);
 }
@@ -284,8 +284,8 @@ function applyScreens() {
 applyScreens();
 const PAGES = {
   onboarding: { title: 'Onboarding', get: () => preset, set: (v) => setPreset(v), opts: [
-    ['zdjecie', 'Ze zdjęciem', 'Zdjęcie u góry, zanika ku środkowi'],
     ['poswiata', 'Bez zdjęcia', 'Ciepła poświata za grafiką'],
+    ['zdjecie', 'Ze zdjęciem', 'Zdjęcie u góry, zanika ku środkowi'],
     ['tlo', 'Lekkie tło', 'Dwa rozmyte koła pod slajdami'],
     ['jasny', 'Jasny', 'Kremowy, terminal i pigułki w jasnej wersji'] ] },
   login: { title: 'Logowanie: wybór sposobu', get: () => loginV, set: (v) => { loginV = v; localStorage.setItem('bc-login', v); applyScreens(); }, opts: [
@@ -319,7 +319,7 @@ function renderPanel(tab) {
   $$('[data-group="subs"] button', panel).forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.val === 'dark') === darkSubs)));
 }
 function setPreset(v) {
-  preset = v; localStorage.setItem('bc-preset', v); bgMode = PRESETS[v][1];
+  preset = v; localStorage.setItem('bc-preset-v2', v); bgMode = PRESETS[v][1];
   setVariant(PRESETS[v][0]); applyOnbOpts(); if (airwave) airwave.setTone(variant === 'jasny' ? 'light' : 'dark'); goTo(0);
 }
 function setVariant(v) {
@@ -339,7 +339,7 @@ $$('.panel__tab', panel).forEach((b) => b.addEventListener('click', () => render
 $$('[data-group="subs"] button', panel).forEach((b) => b.addEventListener('click', () => setSubs(b.dataset.val)));
 $$('[data-panel-close]', panel).forEach((b) => b.addEventListener('click', closePanel));
 panel.querySelector('[data-replay]').addEventListener('click', () => { closePanel(); setTimeout(playIntro, 320); });
-panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-preset', 'bc-variant-v3', 'bc-variant-v2', 'bc-variant', 'bc-login', 'bc-card', 'bc-subs', 'bc-bg', 'bc-s1', 'bc-txt', 'bc-wave', 'bc-dust'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
+panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-preset', 'bc-preset-v2', 'bc-variant-v3', 'bc-variant-v2', 'bc-variant', 'bc-login', 'bc-card', 'bc-subs', 'bc-bg', 'bc-s1', 'bc-txt', 'bc-wave', 'bc-dust'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
 // Fallback for the status-bar tap: long press on the header of the light screens
 $$('.sheet__top').forEach((h) => {
   let t = 0;
