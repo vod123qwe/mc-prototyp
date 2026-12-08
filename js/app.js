@@ -274,7 +274,7 @@ document.addEventListener('touchstart', (e) => { if (e.touches.length === 2) two
 document.addEventListener('touchend', (e) => { if (twoT && e.touches.length === 0 && performance.now() - twoT < 400) { twoT = 0; openPanel(); } }, { passive: true });
 /* Prototype panel: this screen first, global settings next to it */
 const panel = $('#panel');
-let loginV = localStorage.getItem('bc-login') || 'kafle';
+let loginV = localStorage.getItem('bc-login-v2') || 'segment';   // the Karta / E-mail switch is the baseline (Jarek 09.12)
 let cardV = localStorage.getItem('bc-card') || 'pole';
 function applyScreens() {
   $('#login').classList.toggle('login--lista', loginV === 'lista');
@@ -288,12 +288,12 @@ const PAGES = {
     ['zdjecie', 'Ze zdjęciem', 'Zdjęcie u góry, zanika ku środkowi'],
     ['tlo', 'Lekkie tło', 'Dwa rozmyte koła pod slajdami'],
     ['jasny', 'Jasny', 'Kremowy, terminal i pigułki w jasnej wersji'] ] },
-  login: { title: 'Logowanie: wybór sposobu', get: () => loginV, set: (v) => { loginV = v; localStorage.setItem('bc-login', v); applyScreens(); }, opts: [
-    ['kafle', 'Duże kafle z ikonami', 'Obecne'],
+  login: { title: 'Logowanie: wybór sposobu', get: () => loginV, set: (v) => { loginV = v; localStorage.setItem('bc-login-v2', v); applyScreens(); }, opts: [
+    ['kafle', 'Duże kafle z ikonami', 'Wcześniejsza wersja'],
     ['lista', 'Lista z obrysem', 'Zwarta, pierwsza wersja'],
     ['pigulki', 'Duże pigułki', 'Jak przyciski Mastercard'],
     ['glowny', 'Jeden główny sposób', 'Karta jako przycisk, e-mail jako link'],
-    ['segment', 'Przełącznik i pola', 'Karta lub e-mail, od razu formularz'] ] },
+    ['segment', 'Przełącznik i pola', 'Wyjściowy: karta lub e-mail, od razu formularz'] ] },
   card: { title: 'Rejestracja: pole karty', get: () => cardV, set: (v) => { cardV = v; localStorage.setItem('bc-card', v); applyScreens(); }, opts: [
     ['pole', 'Minimalne pole', 'Obecne, sygnet pojawia się w polu'],
     ['podglad', 'Pole z podglądem karty', 'Szkic karty wypełnia się cyframi'] ] },
@@ -339,7 +339,7 @@ $$('.panel__tab', panel).forEach((b) => b.addEventListener('click', () => render
 $$('[data-group="subs"] button', panel).forEach((b) => b.addEventListener('click', () => setSubs(b.dataset.val)));
 $$('[data-panel-close]', panel).forEach((b) => b.addEventListener('click', closePanel));
 panel.querySelector('[data-replay]').addEventListener('click', () => { closePanel(); setTimeout(playIntro, 320); });
-panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-preset', 'bc-preset-v2', 'bc-variant-v3', 'bc-variant-v2', 'bc-variant', 'bc-login', 'bc-card', 'bc-subs', 'bc-bg', 'bc-s1', 'bc-txt', 'bc-wave', 'bc-dust'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
+panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-preset', 'bc-preset-v2', 'bc-variant-v3', 'bc-variant-v2', 'bc-variant', 'bc-login', 'bc-login-v2', 'bc-card', 'bc-subs', 'bc-bg', 'bc-s1', 'bc-txt', 'bc-wave', 'bc-dust'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
 // Fallback for the status-bar tap: long press on the header of the light screens
 $$('.sheet__top').forEach((h) => {
   let t = 0;
