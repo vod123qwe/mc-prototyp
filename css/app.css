@@ -844,7 +844,6 @@ html.is-light .app { background: var(--l-bg); }
 
 /* ---------- Slide 3, calmer and fuller: the same flat blurred surface as the pills, a bigger deck that fills the room,
    the front offer dealt last and lifted, one slow sheen across it, a faint warm light behind ---------- */
-.onb:not(.v-light) .ctx--offers .ctx-glow { display: none; }
 .offers-halo { position: absolute; left: 50%; top: 50%; width: 300px; height: 240px; margin: -120px 0 0 -150px; border-radius: 50%; pointer-events: none; z-index: 0;
   background: radial-gradient(closest-side, rgba(255, 95, 0, 0.2), rgba(235, 0, 27, 0.06) 55%, transparent); filter: blur(30px); opacity: 0; transition: opacity 1600ms 300ms var(--ease-out); }
 .onb.v-light .offers-halo { display: none; }
@@ -869,20 +868,10 @@ html.is-light .app { background: var(--l-bg); }
 .onb:not(.v-light):not(.is-pre) .slide.is-active .ctx-offer[style*="--i:0"]::after { animation: offer-sheen 1600ms cubic-bezier(0.4, 0, 0.2, 1) 1250ms both; }
 @keyframes offer-sheen { to { transform: translateX(110%); } }
 
-/* ---------- ambient light under every Kontekst slide: two warm discs overlapping, turned -20°, blurred far past any shape,
-   drifting very slowly; it moves a little with the slide. Blurred this much it reads as warm light, not as the symbol. ---------- */
-.amb { position: absolute; left: 50%; top: 31%; width: 0; height: 0; pointer-events: none; z-index: 0; display: none;
-  transform: translate(var(--amb-x, 0px), var(--amb-y, 0px)); transition: transform 1800ms cubic-bezier(0.3, 0, 0.2, 1), opacity 1400ms var(--ease-out); }
-.onb.v-ctx:not(.v-light) .amb { display: block; }
-.onb.is-pre .amb { opacity: 0; }
-.amb__rot { position: absolute; left: 0; top: 0; transform: rotate(-20deg); }
-.amb__c { position: absolute; width: 230px; height: 230px; margin: -115px 0 0 -115px; border-radius: 50%; filter: blur(64px); mix-blend-mode: screen; }
-.amb__c--a { left: -62px; background: rgba(235, 50, 20, 0.30); animation: amb-a 14s var(--ease-in-out) infinite alternate; }
-.amb__c--b { left: 62px; background: rgba(247, 158, 27, 0.24); animation: amb-b 17s var(--ease-in-out) infinite alternate; }
-@keyframes amb-a { to { transform: translate(14px, -10px) scale(1.06); } }
-@keyframes amb-b { to { transform: translate(-12px, 12px) scale(0.95); } }
-/* with the ambient light in place, the per-slide halos step back */
+/* slides 1 and 3 get the same warm glow slide 2 has behind its ring (Jarek: that one was the best) */
+
 .onb.v-ctx:not(.v-light) .tap::before, .onb.v-ctx:not(.v-light) .offers-halo { display: none; }
+.ctx--tap .ctx-glow { transform: translateY(-14px); }
 
 /* the points that land after the payment: a touch bigger */
 .tap__pt { padding: 10px 24px 10px 10px; column-gap: 12px; }
@@ -890,3 +879,30 @@ html.is-light .app { background: var(--l-bg); }
 .tap__pt .ctx-pt__ic svg { width: 19px; height: 19px; }
 .tap__pt b { font-size: 1.0625rem; }
 .tap__pt small { font-size: 0.75rem; }
+
+/* ---------- background option "photo": the lower half of the screen is a photo for the slide, toned into the warm dark,
+   fully there at the bottom and gone by the middle (mask from 100 % at the foot to 0 % at its top edge) ---------- */
+.bgph { position: absolute; left: 0; right: 0; bottom: 0; height: 58%; z-index: 0; pointer-events: none; display: none;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.85) 30%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.85) 30%, transparent 100%); }
+.onb.v-ctx.bg-photo:not(.v-light) .bgph { display: block; }
+.bgph__img { position: absolute; inset: 0; background-size: cover; background-position: center 40%; opacity: 0;
+  filter: brightness(0.42) saturate(0.85) sepia(0.22); transform: scale(1.06); transition: opacity 900ms var(--ease-out), transform 6s var(--ease-out); }
+.bgph__img.is-active { opacity: 1; transform: scale(1); }
+.onb.is-pre .bgph { opacity: 0; }
+.bgph { transition: opacity 1200ms var(--ease-out); }
+/* with the photo, slides 1 and 3 drop their glow (slide 2 keeps its ring's light) */
+.onb.bg-photo .ctx--tap .ctx-glow, .onb.bg-photo .ctx--offers .ctx-glow { display: none; }
+
+/* ---------- background option "discs": two warm discs overlapping, turned -20 deg, blurred past any shape, drifting slowly,
+   moving a little with the slide (the quieter second take) ---------- */
+.amb { position: absolute; left: 50%; top: 31%; width: 0; height: 0; pointer-events: none; z-index: 0; display: none;
+  transform: translate(var(--amb-x, 0px), var(--amb-y, 0px)); transition: transform 1800ms cubic-bezier(0.3, 0, 0.2, 1), opacity 1400ms var(--ease-out); }
+.onb.v-ctx.bg-discs:not(.v-light) .amb { display: block; }
+.onb.bg-discs .ctx--tap .ctx-glow, .onb.bg-discs .ctx--offers .ctx-glow { display: none; }
+.onb.is-pre .amb { opacity: 0; }
+.amb__rot { position: absolute; left: 0; top: 0; transform: rotate(-20deg); }
+.amb__c { position: absolute; width: 230px; height: 230px; margin: -115px 0 0 -115px; border-radius: 50%; filter: blur(80px); mix-blend-mode: screen; }
+.amb__c--a { left: -62px; background: rgba(235, 50, 20, 0.13); animation: amb-a 14s var(--ease-in-out) infinite alternate; }
+.amb__c--b { left: 62px; background: rgba(247, 158, 27, 0.10); animation: amb-b 17s var(--ease-in-out) infinite alternate; }
+@keyframes amb-a { to { transform: translate(14px, -10px) scale(1.06); } }
+@keyframes amb-b { to { transform: translate(-12px, 12px) scale(0.95); } }

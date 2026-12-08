@@ -62,7 +62,8 @@ try {
 let dustOn = localStorage.getItem('bc-dust') !== 'off';
 let s1 = localStorage.getItem('bc-s1') || 'tap';
 let txtAlign = localStorage.getItem('bc-txt') || 'center';
-function applyOnbOpts() { onb.classList.toggle('s1-tap', s1 === 'tap'); onb.classList.toggle('txt-center', txtAlign === 'center'); }
+let bgMode = localStorage.getItem('bc-bg') || 'photo';
+function applyOnbOpts() { onb.classList.toggle('s1-tap', s1 === 'tap'); onb.classList.toggle('txt-center', txtAlign === 'center'); onb.classList.toggle('bg-photo', bgMode === 'photo'); onb.classList.toggle('bg-discs', bgMode === 'discs'); }
 applyOnbOpts();
 const useCard = () => card3d && variant === 'kontekst' && s1 === 'card3d';
 // slide 1: the moment the card touches the terminal (CSS: 200 ms + 36 % of 3.4 s), an AirDrop wave runs out over the screen
@@ -125,9 +126,10 @@ function goTo(i) {
   bars.forEach((b, n) => b.style.setProperty('--p', n < idx ? 1 : 0));
   if (use3d() && !onb.classList.contains('is-pre')) hero.go(PRESET[idx]);
   phImgs.forEach((el, n) => el.classList.toggle('is-active', n === idx));
+  document.querySelectorAll('.bgph__img').forEach((el, n) => el.classList.toggle('is-active', n === idx));
+  onb.style.setProperty('--amb-x', ['0px', '18px', '-22px'][idx]); onb.style.setProperty('--amb-y', ['0px', '14px', '-6px'][idx]);
   phChips.forEach((el, n) => el.classList.toggle('is-active', n === idx));
   onb.style.setProperty('--lx', ['0px', '46px', '-34px'][idx]);
-  onb.style.setProperty('--amb-x', ['0px', '18px', '-22px'][idx]); onb.style.setProperty('--amb-y', ['0px', '14px', '-6px'][idx]);
   countUp();
   if (typeof syncCard === 'function' && card3d) syncCard();
   onb.style.setProperty('--rv-s', ['1', '0.93', '1.05'][idx]);
@@ -285,6 +287,7 @@ const PAGES = {
     extras: [
       { title: 'Slajd 1 (Kontekst)', get: () => s1, set: (v) => { s1 = v; localStorage.setItem('bc-s1', v); applyOnbOpts(); syncCard(); goTo(0); }, opts: [['tap', 'Przyłożenie karty', 'Terminal, fala, punkty'], ['card3d', 'Karta 3D', 'Metal, głębia, pyłki']] },
       { title: 'Fala przy przyłożeniu', get: () => waveMode, set: (v) => { waveMode = v; localStorage.setItem('bc-wave', v); applyWave(); goTo(0); }, opts: [['airdrop', 'AirDrop', 'Fala wygina cały ekran'], ['rings', 'Pierścienie', 'Trzy cienkie fale przy terminalu']] },
+      { title: 'Tło slajdów', get: () => bgMode, set: (v) => { bgMode = v; localStorage.setItem('bc-bg', v); applyOnbOpts(); }, opts: [['photo', 'Zdjęcie u dołu', 'Wtapia się od dołu ekranu'], ['glow', 'Poświata', 'Jak za okręgiem na slajdzie 2'], ['discs', 'Dwa rozmyte koła', 'Ciepłe tło pod wszystkimi slajdami']] },
       { title: 'Tekst slajdów', get: () => txtAlign, set: (v) => { txtAlign = v; localStorage.setItem('bc-txt', v); applyOnbOpts(); }, opts: [['center', 'Wyśrodkowany', 'Nowy'], ['left', 'Do lewej', 'Poprzedni']] },
       { title: 'Pyłki przy karcie 3D', get: () => (dustOn ? 'on' : 'off'), set: (v) => { dustOn = v === 'on'; localStorage.setItem('bc-dust', v); syncCard(); }, opts: [['on', 'Włączone', 'Drobinki przed i za kartą'], ['off', 'Wyłączone', 'Sama karta']] },
     ] },
