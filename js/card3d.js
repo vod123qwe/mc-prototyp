@@ -1,6 +1,6 @@
 // Slide 1 hero: one real payment card rendered in WebGL.
 // ISO/IEC 7810 ID-1 proportions: 85.60 x 53.98 mm, corner radius 3.18 mm, 0.76 mm thick.
-// Brushed graphite face (anisotropic metal), polished metal edge, printed details, gold chip.
+// Matte plastic face in warm graphite, plastic edge, printed details, gold chip.
 // Optional dust motes from the Skate workshop (js/dust.js), lit by a soft shaft of light from the top left.
 import * as THREE from 'three';
 import { createDust } from './dust.js';
@@ -54,23 +54,15 @@ export function createCard(canvas, { texUrl }) {
   const geo = new THREE.ExtrudeGeometry(shape, { depth: T - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 4, curveSegments: 28 });
   geo.translate(0, 0, -(T - 2 * bev) / 2);
 
-  /* ---------- materials ---------- */
-  const loader = new THREE.TextureLoader();
-  const maxAniso = renderer.capabilities.getMaxAnisotropy();
-  const brushed = loader.load(texUrl, () => (state.dirty = true));
-  brushed.colorSpace = THREE.SRGBColorSpace;
-  // extrude caps carry shape coordinates as UVs; map them onto 0..1
-  brushed.repeat.set(1 / W, 1 / H); brushed.offset.set(0.5, 0.5);
-  brushed.anisotropy = maxAniso;
-  const rough = brushed.clone(); rough.colorSpace = THREE.NoColorSpace;
 
-  // graphite metal: the colour is the metal tint, the brushed photo drives roughness and a hairline bump
+  // matte plastic: warm graphite, a very fine grain in the surface, wide soft highlights, no metal
+  // extrude caps carry shape coordinates as UVs: map them onto the grain tile
+  const grain = makeGrain(); grain.repeat.set(1 / W * 3, 1 / H * 2); grain.offset.set(0.5, 0.5); grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
   const face = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(3.4, 3.25, 3.1), map: brushed, metalness: 1, roughness: 0.36, roughnessMap: rough, bumpMap: rough, bumpScale: 1.4,
-    anisotropy: 1, anisotropyRotation: 0,       // highlights stretch across the brushing
-    clearcoat: 0.25, clearcoatRoughness: 0.3,
+    color: 0x2A2623, metalness: 0, roughness: 0.62, roughnessMap: grain, bumpMap: grain, bumpScale: 0.15,
+    sheen: 0.25, sheenRoughness: 0.8, sheenColor: new THREE.Color(0x6a5c50),
   });
-  const edge = new THREE.MeshPhysicalMaterial({ color: 0xC9BDAF, metalness: 1, roughness: 0.22 });
+  const edge = new THREE.MeshPhysicalMaterial({ color: 0x35302B, metalness: 0, roughness: 0.55 });
   const card = new THREE.Mesh(geo, [face, edge]);
 
   // printed layer: lettering and the Mastercard symbol (always full colour)
@@ -293,6 +285,14 @@ function makeChip() {
   L(160, 0, 160, 360); L(300, 0, 300, 360); L(0, 125, 160, 125); L(0, 235, 160, 235); L(300, 125, 460, 125); L(300, 235, 460, 235); L(160, 180, 300, 180);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+function makeGrain() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), img = g.createImageData(256, 256);
+  for (let i = 0; i < img.data.length; i += 4) { const v = 150 + Math.random() * 40; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t;
 }
 
 function roundedPlate(w, h, r) {

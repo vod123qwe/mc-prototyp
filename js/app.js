@@ -16,6 +16,8 @@ const bars = $$('.stories__bar', onb);
 const PRESET = ['s0', 's1', 's2'];
 /* Titles: split into words so they can rise one after another */
 let wordIdx = 0;
+// lead text: one span per word too, so the AirDrop wave can bend it word by word
+$$('.slide__lead').forEach((p) => { p.innerHTML = p.textContent.trim().split(/\s+/).map((w) => `<span class="wv">${w}</span>`).join(' '); });
 $$('.slide__title').forEach((t) => { wordIdx = 0; $$('.ln > span', t).forEach((line) => { line.innerHTML = line.textContent.split(' ').map((w) => `<span class="w" style="--wi:${wordIdx++}">${w}</span>`).join(' '); }); });
 const qv = new URLSearchParams(location.search).get('v');
 const VARIANTS = ['foto', '3d', 'render', 'kontekst', 'jasny'];
@@ -63,7 +65,23 @@ let txtAlign = localStorage.getItem('bc-txt') || 'center';
 function applyOnbOpts() { onb.classList.toggle('s1-tap', s1 === 'tap'); onb.classList.toggle('txt-center', txtAlign === 'center'); }
 applyOnbOpts();
 const useCard = () => card3d && variant === 'kontekst' && s1 === 'card3d';
+// slide 1: the moment the card touches the terminal (CSS: 200 ms + 36 % of 3.4 s), an AirDrop wave runs out over the screen
+let airwave = null, waveMode = localStorage.getItem('bc-wave') || 'airdrop', tapT = 0;
+import('./airwave.js').then(({ createAirWave }) => { airwave = createAirWave(onb); }).catch((e) => console.warn('wave unavailable', e));
+function applyWave() { onb.classList.toggle('wave-air', waveMode === 'airdrop'); }
+applyWave();
+function kickTap() {
+  clearTimeout(tapT);
+  if (!(idx === 0 && s1 === 'tap' && variant === 'kontekst' && !onb.classList.contains('is-pre'))) return;
+  tapT = setTimeout(() => {
+    if (!airwave || waveMode !== 'airdrop' || idx !== 0 || app.classList.contains('has-sheet')) return;
+    const sc = $('.tap__screen').getBoundingClientRect();
+    const list = [...$$('.slide.is-active .slide__title .w'), ...$$('.slide.is-active .slide__lead .wv'), ...$$('.onb__actions .btn'), $('#replay'), ...$$('.stories__bar'), $('.tap__term'), $('.tap__pt')].filter(Boolean);
+    airwave.send(sc.left + sc.width / 2, sc.top + sc.height / 2, list);
+  }, 200 + 3400 * 0.36);
+}
 function syncCard() {
+  kickTap();
   $('.ctx--pay').classList.toggle('is-gl', !!useCard());
   if (!useCard()) { card3d && card3d.stop(); return; }
   card3d.setDust(dustOn);
@@ -73,6 +91,19 @@ function syncCard() {
   if (!on) card3d.stop();
 }
 window.addEventListener('resize', () => card3d && card3d.resize());
+// slide 1 terminal scene: fit it to the room above the text (330 px tall at full size, a little air kept)
+function fitTap() {
+  const v = $('.ctx--tap')?.parentElement, txt = v && v.parentElement.querySelector('.slide__text'); if (!v || !txt) return;
+  // the room: from under the header to just above the text. The content runs from the risen points (157 px above the
+  // scene's centre) to the terminal's foot (142 px below), so it is fitted and centred on that span, not on the box
+  const vr = v.getBoundingClientRect(), top = Math.max(vr.top, $('.onb__top').getBoundingClientRect().bottom + 10), bottom = txt.getBoundingClientRect().top - 14;
+  const avail = bottom - top; if (avail <= 0) return;
+  const k = Math.max(0.4, Math.min(1, avail / 300, (vr.width + 24) / 330));
+  const centreY = (top + bottom) / 2 + 7.5 * k;
+  onb.style.setProperty('--tap-s', k.toFixed(3));
+  onb.style.setProperty('--tap-y', `${(centreY - (vr.top + vr.height / 2)).toFixed(1)}px`);
+}
+window.addEventListener('resize', fitTap); requestAnimationFrame(fitTap);
 function anchorHero() {
   if (!use3d()) return;
   hero.resize();
@@ -251,6 +282,7 @@ const PAGES = {
     ['foto', 'Zdjęcia', 'Pełny kadr z paralaksą'] ],
     extras: [
       { title: 'Slajd 1 (Kontekst)', get: () => s1, set: (v) => { s1 = v; localStorage.setItem('bc-s1', v); applyOnbOpts(); syncCard(); goTo(0); }, opts: [['tap', 'Przyłożenie karty', 'Terminal, fala, punkty'], ['card3d', 'Karta 3D', 'Metal, głębia, pyłki']] },
+      { title: 'Fala przy przyłożeniu', get: () => waveMode, set: (v) => { waveMode = v; localStorage.setItem('bc-wave', v); applyWave(); goTo(0); }, opts: [['airdrop', 'AirDrop', 'Fala wygina cały ekran'], ['rings', 'Pierścienie', 'Trzy cienkie fale przy terminalu']] },
       { title: 'Tekst slajdów', get: () => txtAlign, set: (v) => { txtAlign = v; localStorage.setItem('bc-txt', v); applyOnbOpts(); }, opts: [['center', 'Wyśrodkowany', 'Nowy'], ['left', 'Do lewej', 'Poprzedni']] },
       { title: 'Pyłki przy karcie 3D', get: () => (dustOn ? 'on' : 'off'), set: (v) => { dustOn = v === 'on'; localStorage.setItem('bc-dust', v); syncCard(); }, opts: [['on', 'Włączone', 'Drobinki przed i za kartą'], ['off', 'Wyłączone', 'Sama karta']] },
     ] },
