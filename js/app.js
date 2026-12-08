@@ -99,7 +99,8 @@ function fitTap() {
   const vr = v.getBoundingClientRect(), top = Math.max(vr.top, $('.onb__top').getBoundingClientRect().bottom + 10), bottom = txt.getBoundingClientRect().top - 14;
   const avail = bottom - top; if (avail <= 0) return;
   const k = Math.max(0.4, Math.min(1, avail / 300, (vr.width + 24) / 330));
-  const centreY = (top + bottom) / 2 + 7.5 * k;
+  // sit a little high: whatever room is left over goes mostly under the terminal, up to 28 px
+  const spare = Math.max(0, avail - 300 * k), centreY = (top + bottom) / 2 + 7.5 * k - Math.min(28, spare / 2);
   onb.style.setProperty('--tap-s', k.toFixed(3));
   onb.style.setProperty('--tap-y', `${(centreY - (vr.top + vr.height / 2)).toFixed(1)}px`);
 }
@@ -126,6 +127,7 @@ function goTo(i) {
   phImgs.forEach((el, n) => el.classList.toggle('is-active', n === idx));
   phChips.forEach((el, n) => el.classList.toggle('is-active', n === idx));
   onb.style.setProperty('--lx', ['0px', '46px', '-34px'][idx]);
+  onb.style.setProperty('--amb-x', ['0px', '18px', '-22px'][idx]); onb.style.setProperty('--amb-y', ['0px', '14px', '-6px'][idx]);
   countUp();
   if (typeof syncCard === 'function' && card3d) syncCard();
   onb.style.setProperty('--rv-s', ['1', '0.93', '1.05'][idx]);
