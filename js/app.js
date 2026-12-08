@@ -51,6 +51,24 @@ try {
   console.warn('3D hero unavailable', e);
 }
 const use3d = () => hero && variant === '3d';
+let card3d = null;
+const c3dCanvas = $('#c3d');
+try {
+  const { createCard } = await import('./card3d.js');
+  card3d = createCard(c3dCanvas, { texUrl: 'assets/card-metal.jpg' });
+} catch (e) { console.warn('3D card unavailable', e); }
+let dustOn = localStorage.getItem('bc-dust') !== 'off';
+const useCard = () => card3d && variant === 'kontekst';
+function syncCard() {
+  $('.ctx--pay').classList.toggle('is-gl', !!useCard());
+  if (!useCard()) { card3d && card3d.stop(); return; }
+  card3d.setDust(dustOn);
+  const on = idx === 0 && !onb.classList.contains('is-pre') && !app.classList.contains('has-sheet');
+  card3d.show(on);
+  if (on || idx !== 0) card3d.start();
+  if (!on) card3d.stop();
+}
+window.addEventListener('resize', () => card3d && card3d.resize());
 function anchorHero() {
   if (!use3d()) return;
   hero.resize();
@@ -74,6 +92,7 @@ function goTo(i) {
   phChips.forEach((el, n) => el.classList.toggle('is-active', n === idx));
   onb.style.setProperty('--lx', ['0px', '46px', '-34px'][idx]);
   countUp();
+  if (typeof syncCard === 'function' && card3d) syncCard();
   onb.style.setProperty('--rv-s', ['1', '0.93', '1.05'][idx]);
 }
 function countUp() {
@@ -99,6 +118,8 @@ function setDrag(dx) {
   area.style.setProperty('--drag', `${dx}px`);
   area.style.setProperty('--dragA', Math.min(Math.abs(dx) / 260, 0.85));
   if (use3d()) hero.setDrag(dx / area.clientWidth);
+  if (useCard()) card3d.setDrag(dx / area.clientWidth);
+  onb.classList.toggle('is-dragging', dx !== 0);
   onb.style.setProperty('--dragx', `${dx}px`);
 }
 area.addEventListener('pointerdown', (e) => {
@@ -140,13 +161,13 @@ async function playIntro() {
   if (playing) return; playing = true;
   stopSlider(); await closeSheets();
   onb.classList.add('is-pre'); onb.classList.remove('gl-on');
-  goTo(0);
+  goTo(0); if (card3d) card3d.show(false, { instant: true });
   intro.hidden = false; intro.className = 'intro' + (variant === 'jasny' ? ' intro--light' : '');
 
   if (reduce) {
     intro.hidden = true;
     if (use3d()) { anchorHero(); hero.go('s0', { snap: true }); hero.start(); onb.classList.add('gl-on'); }
-    await frame(); onb.classList.remove('is-pre'); startSlider(); playing = false; return;
+    await frame(); onb.classList.remove('is-pre'); syncCard(); startSlider(); playing = false; return;
   }
 
   await frame();
@@ -156,21 +177,33 @@ async function playIntro() {
   await wait(800);
   intro.classList.add('is-fill');          // colours fill one by one, lens last
   await wait(1150);
-  if (variant !== 'jasny') { intro.classList.add('is-hollow'); await wait(520); } // colour leaves, outlines stay
-  else await wait(200);
 
   if (use3d()) {
     anchorHero();
     hero.introFrom(logo.getBoundingClientRect(), canvas.getBoundingClientRect());
     hero.start(); hero.renderOnce();
-    onb.classList.add('gl-on');            // rings take over the exact spot of the outlines
+    onb.classList.add('gl-on');
+    intro.classList.add('is-out');
+    await wait(120); hero.go('s0', { k: 22 }); await wait(360);
+    onb.classList.remove('is-pre');
+    await wait(700);
+  } else {
+    // the symbol keeps its colour and glides into the header; the name follows
+    const brandSig = $('.brand__signet'), brandTxt = $('#replay span'), word = $('.intro__word', intro);
+    // header still sits 12 px low while hidden (.reveal); aim for where it will settle
+    const fly = (from, to) => { const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(); return `translate(${b.left - a.left}px, ${b.top - 12 - a.top}px) scale(${b.height / a.height})`; };
+    const tLogo = fly(logo, brandSig);
+    intro.classList.add('is-dock');
+    await frame(); await frame();
+    logo.style.transform = tLogo;
+    await wait(640);
+    onb.classList.remove('is-pre');      // header, text and the card arrive under the docked symbol
+    syncCard();
+    await wait(420);
+    intro.classList.add('is-out');
+    await wait(400);
+    logo.style.transform = '';
   }
-  intro.classList.add('is-out');
-  await wait(120);
-  if (use3d()) hero.go('s0', { k: 22 });
-  await wait(360);
-  onb.classList.remove('is-pre');
-  await wait(700);
   intro.hidden = true;
   startSlider();
   playing = false;
@@ -211,7 +244,8 @@ const PAGES = {
     ['jasny', 'Kontekst jasny', 'Kremowy, duże pigułki zamiast kół'],
     ['3d', 'Obiekt 3D na żywo', 'WebGL, obręcze zmieniają formę'],
     ['render', 'Render z Blendera', 'Pętla wideo i światło za palcem'],
-    ['foto', 'Zdjęcia', 'Pełny kadr z paralaksą'] ] },
+    ['foto', 'Zdjęcia', 'Pełny kadr z paralaksą'] ],
+    extra: { title: 'Pyłki w świetle (Kontekst)', get: () => (dustOn ? 'on' : 'off'), set: (v) => { dustOn = v === 'on'; localStorage.setItem('bc-dust', v); syncCard(); }, opts: [['on', 'Włączone', 'Miękkie drobinki przed i za kartą'], ['off', 'Wyłączone', 'Sama karta']] } },
   login: { title: 'Logowanie: wybór sposobu', get: () => loginV, set: (v) => { loginV = v; localStorage.setItem('bc-login', v); applyScreens(); }, opts: [
     ['kafle', 'Duże kafle z ikonami', 'Obecne'],
     ['lista', 'Lista z obrysem', 'Zwarta, pierwsza wersja'],
@@ -236,7 +270,10 @@ function renderPanel(tab) {
   const box = $('#panel-page');
   if (conf) {
     box.innerHTML = `<p class="panel__group">${conf.title}</p><div class="panel__opts">${conf.opts.map(([v, t, d]) => `<button type="button" data-val="${v}" aria-pressed="${conf.get() === v}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`;
-    $$('button', box).forEach((b) => b.addEventListener('click', () => { conf.set(b.dataset.val); renderPanel('page'); }));
+    const ex = conf.extra;
+    if (ex) box.insertAdjacentHTML('beforeend', `<p class="panel__group">${ex.title}</p><div class="panel__opts" data-extra>${ex.opts.map(([v, t, d]) => `<button type="button" data-val="${v}" aria-pressed="${ex.get() === v}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`);
+    $$('.panel__opts:not([data-extra]) button', box).forEach((b) => b.addEventListener('click', () => { conf.set(b.dataset.val); renderPanel('page'); }));
+    if (ex) $$('[data-extra] button', box).forEach((b) => b.addEventListener('click', () => { ex.set(b.dataset.val); renderPanel('page'); }));
   } else box.innerHTML = '<p class="panel__empty">Ten ekran nie ma jeszcze wariantów. Ustawienia globalne są w drugiej zakładce.</p>';
   $$('[data-group="subs"] button', panel).forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.val === 'dark') === darkSubs)));
 }
@@ -244,6 +281,7 @@ function setVariant(v) {
   variant = v; localStorage.setItem('bc-variant-v3', v); applyVariant();
   if (v === '3d' && hero) { anchorHero(); hero.go(PRESET[idx], { snap: true }); hero.start(); onb.classList.add('gl-on'); }
   else if (hero) hero.stop();
+  if (card3d) syncCard();
 }
 function setSubs(v) { darkSubs = v === 'dark'; localStorage.setItem('bc-subs', v); renderPanel('global'); }
 function openPanel() {
@@ -267,6 +305,7 @@ window.addEventListener('pointermove', (e) => {
   if (variant === '3d') return;
   onb.style.setProperty('--px', ((e.clientX / innerWidth) - 0.5).toFixed(3));
   onb.style.setProperty('--py', ((e.clientY / innerHeight) - 0.5).toFixed(3));
+  if (useCard()) card3d.tilt((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2);
 }, { passive: true });
 
 /* ---------------- Light sheets: native iOS page sheet + push between steps ---------------- */
@@ -288,6 +327,7 @@ function presentSheet(id) {
   requestAnimationFrame(() => requestAnimationFrame(() => { sheet.classList.add('is-open'); app.classList.add('has-sheet'); }));
   // once the screen covers everything, take the dark onboarding out (nothing can show through the keyboard)
   clearTimeout(onbHideT); onbHideT = setTimeout(() => { if (openSheet) onb.style.visibility = 'hidden'; }, 520);
+  if (card3d) card3d.stop();
   syncChrome(true);
 }
 
@@ -297,6 +337,7 @@ function dismissSheet() {
   document.activeElement && document.activeElement.blur();
   sheet.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1);
   clearTimeout(onbHideT); onb.style.visibility = '';
+  if (useCard() && idx === 0) card3d.start();
   sheet.classList.remove('is-open');
   app.classList.remove('has-sheet');
   syncChrome(false);
