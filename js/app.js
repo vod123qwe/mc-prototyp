@@ -3,7 +3,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const darkSubs = new URLSearchParams(location.search).get('sub') === 'dark';
+let darkSubs = new URLSearchParams(location.search).get('sub') === 'dark' || localStorage.getItem('bc-subs') === 'dark';
 
 const app = $('#app');
 const intro = $('#intro');
@@ -15,9 +15,14 @@ const slides = $$('.slide', onb);
 const bars = $$('.stories__bar', onb);
 const PRESET = ['s0', 's1', 's2'];
 const qv = new URLSearchParams(location.search).get('v');
-let variant = qv === 'foto' || qv === '3d' ? qv : (localStorage.getItem('bc-variant') || '3d');
+let variant = ['foto', '3d', 'render'].includes(qv) ? qv : (localStorage.getItem('bc-variant') || '3d');
 const ph = $('#ph'), phImgs = $$('.ph__img'), phChips = $$('.ph__chip');
-function applyVariant() { onb.classList.toggle('v-foto', variant === 'foto'); }
+const rvid = $('#rvid');
+function applyVariant() {
+  onb.classList.toggle('v-foto', variant === 'foto');
+  onb.classList.toggle('v-render', variant === 'render');
+  if (rvid) { if (variant === 'render') rvid.play().catch(() => {}); else rvid.pause(); }
+}
 applyVariant();
 
 /* ---------------- 3D hero (falls back to nothing if WebGL fails) ---------------- */
@@ -50,6 +55,8 @@ function goTo(i) {
   if (use3d() && !onb.classList.contains('is-pre')) hero.go(PRESET[idx]);
   phImgs.forEach((el, n) => el.classList.toggle('is-active', n === idx));
   phChips.forEach((el, n) => el.classList.toggle('is-active', n === idx));
+  onb.style.setProperty('--lx', ['0px', '46px', '-34px'][idx]);
+  onb.style.setProperty('--rv-s', ['1', '0.93', '1.05'][idx]);
 }
 function tick(t) {
   const dt = last ? t - last : 0; last = t;
@@ -146,21 +153,38 @@ async function playIntro() {
 }
 let lp = 0, longPressed = false;
 const brandBtn = $('#replay');
-brandBtn.addEventListener('pointerdown', () => { longPressed = false; lp = setTimeout(() => { longPressed = true; switchVariant(); }, 650); });
+brandBtn.addEventListener('pointerdown', () => { longPressed = false; lp = setTimeout(() => { longPressed = true; openPanel(); }, 550); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => brandBtn.addEventListener(ev, () => clearTimeout(lp)));
 brandBtn.addEventListener('click', () => { if (!longPressed) playIntro(); });
 brandBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+$('#devzone').addEventListener('click', () => openPanel());
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('is-on'), 1600); }
-function switchVariant() {
-  variant = variant === '3d' ? 'foto' : '3d';
-  localStorage.setItem('bc-variant', variant); applyVariant();
-  if (variant === '3d' && hero) { anchorHero(); hero.go(PRESET[idx], { snap: true }); hero.start(); onb.classList.add('gl-on'); }
-  if (variant === 'foto' && hero) hero.stop();
-  toast(variant === 'foto' ? 'Wariant: zdjęcia' : 'Wariant: obiekt 3D');
-  if (navigator.vibrate) navigator.vibrate(10);
+
+/* Prototype panel: variants side by side, one tap away */
+const panel = $('#panel');
+function syncPanel() {
+  $$('[data-group="variant"] button', panel).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.val === variant)));
+  $$('[data-group="subs"] button', panel).forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.val === 'dark') === darkSubs)));
 }
+function setVariant(v) {
+  variant = v; localStorage.setItem('bc-variant', v); applyVariant();
+  if (v === '3d' && hero) { anchorHero(); hero.go(PRESET[idx], { snap: true }); hero.start(); onb.classList.add('gl-on'); }
+  else if (hero) hero.stop();
+  syncPanel();
+}
+function setSubs(v) { darkSubs = v === 'dark'; localStorage.setItem('bc-subs', v); syncPanel(); }
+function openPanel() {
+  if (navigator.vibrate) navigator.vibrate(10);
+  syncPanel(); panel.hidden = false; paused = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open')));
+}
+function closePanel() { panel.classList.remove('is-open'); paused = false; setTimeout(() => (panel.hidden = true), 420); }
+$$('[data-group="variant"] button', panel).forEach((b) => b.addEventListener('click', () => setVariant(b.dataset.val)));
+$$('[data-group="subs"] button', panel).forEach((b) => b.addEventListener('click', () => setSubs(b.dataset.val)));
+$$('[data-panel-close]', panel).forEach((b) => b.addEventListener('click', closePanel));
+panel.querySelector('[data-replay]').addEventListener('click', () => { closePanel(); setTimeout(playIntro, 320); });
 window.addEventListener('pointermove', (e) => {
-  if (variant !== 'foto') return;
+  if (variant === '3d') return;
   onb.style.setProperty('--px', ((e.clientX / innerWidth) - 0.5).toFixed(3));
   onb.style.setProperty('--py', ((e.clientY / innerHeight) - 0.5).toFixed(3));
 }, { passive: true });
@@ -180,6 +204,7 @@ function presentSheet(id) {
   openSheet = sheet;
   sheet.hidden = false;
   app.style.setProperty('--sheet-p', 1);
+  if (id === 'join' && step === 1) bin.focus({ preventScroll: true }); // keyboard opens in the same tap
   requestAnimationFrame(() => requestAnimationFrame(() => { sheet.classList.add('is-open'); app.classList.add('has-sheet'); }));
 }
 
@@ -187,7 +212,7 @@ function dismissSheet() {
   const sheet = openSheet; if (!sheet) return;
   openSheet = null;
   document.activeElement && document.activeElement.blur();
-  sheet.style.removeProperty('--sheet-dy');
+  sheet.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1);
   sheet.classList.remove('is-open');
   app.classList.remove('has-sheet');
   const done = () => { sheet.hidden = true; resetJoin(); };
@@ -204,29 +229,33 @@ $$('[data-go]').forEach((b) => b.addEventListener('click', () => presentSheet(b.
 $$('.sheet [data-close]').forEach((b) => b.addEventListener('click', dismissSheet));
 $$('[data-switch]').forEach((b) => b.addEventListener('click', () => presentSheet(b.dataset.switch)));
 
-/* Swipe the sheet down to dismiss (grabber / header area), follows the finger */
+/* Back: inner step first, then the whole screen. Edge swipe from the left works like iOS. */
+function navBack() {
+  const sh = openSheet; if (!sh) return;
+  sh.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1);
+  if (sh.id === 'join' && step > 1 && step < 4) showStep(step - 1); else dismissSheet();
+}
+$$('.sheet [data-step-back]').forEach((b) => { b.hidden = false; b.addEventListener('click', navBack); });
 $$('.sheet').forEach((sheet) => {
-  const handle = sheet.querySelector('.sheet__top');
   let d = null;
-  const start = (e) => { if (e.target.closest('button')) return; d = { y: e.clientY, t: performance.now(), dy: 0 }; app.classList.add('is-dragging'); handle.setPointerCapture(e.pointerId); };
-  const move = (e) => {
+  sheet.addEventListener('pointerdown', (e) => {
+    if (e.clientX - sheet.getBoundingClientRect().left > 26) return;
+    d = { x: e.clientX, t: performance.now(), dx: 0 }; app.classList.add('is-dragging'); sheet.setPointerCapture(e.pointerId);
+  });
+  sheet.addEventListener('pointermove', (e) => {
     if (!d) return;
-    const dy = Math.max(0, e.clientY - d.y); d.dy = dy;
-    const rubber = dy; // free downwards
-    sheet.style.setProperty('--sheet-dy', `${rubber}px`);
-    app.style.setProperty('--sheet-p', Math.max(0, 1 - dy / sheet.clientHeight));
-  };
+    const dx = Math.max(0, e.clientX - d.x); d.dx = dx;
+    sheet.style.setProperty('--sheet-dx', `${dx}px`);
+    app.style.setProperty('--sheet-p', Math.max(0, 1 - dx / sheet.clientWidth));
+  });
   const end = () => {
     if (!d) return;
-    const { dy, t } = d; d = null; app.classList.remove('is-dragging');
-    const v = dy / Math.max(performance.now() - t, 1);
-    if (dy > 140 || (dy > 30 && v > 0.6)) { app.style.setProperty('--sheet-p', 1); dismissSheet(); }
-    else { sheet.style.removeProperty('--sheet-dy'); app.style.setProperty('--sheet-p', 1); }
+    const { dx, t } = d; d = null; app.classList.remove('is-dragging');
+    const v = dx / Math.max(performance.now() - t, 1);
+    if (dx > sheet.clientWidth * 0.35 || (dx > 30 && v > 0.5)) dismissSheet();
+    else { sheet.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1); }
   };
-  handle.addEventListener('pointerdown', start);
-  handle.addEventListener('pointermove', move);
-  handle.addEventListener('pointerup', end);
-  handle.addEventListener('pointercancel', end);
+  sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
 });
 
 /* Keyboard: keep the footer button above it (iOS overlays the keyboard) */
@@ -254,10 +283,9 @@ function showStep(n) {
     p.classList.toggle('is-past', s < n);
   });
   stepBars.forEach((b, i) => b.classList.toggle('is-on', i < Math.min(n, 3)));
-  backBtn.hidden = n === 1 || n === 4;
+  backBtn.hidden = n === 4;
   $('#stepper').style.visibility = n === 4 ? 'hidden' : '';
 }
-backBtn.addEventListener('click', () => showStep(Math.max(1, step - 1)));
 
 // Step 1: first 8 digits, formatted "1234 5678", checked locally
 const bin = $('#bin'), res = $('#bin-result'), next1 = $('#bin-next');

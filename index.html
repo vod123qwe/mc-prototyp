@@ -32,6 +32,11 @@
       <svg class="ph__rings" viewBox="0 0 160 100"><circle cx="50" cy="50" r="49"/><circle cx="110" cy="50" r="49"/></svg>
       <div class="ph__chips"><div class="ph__chip is-active"><b>+8 pkt</b><span>Kolacja na mieście</span></div><div class="ph__chip"><b>800 pkt</b><span>Bilet na koncert</span></div><div class="ph__chip"><b>Fast Track</b><span>Strefa Premium</span></div></div>
     </div>
+    <!-- Variant "Render": Blender loop + light that follows the finger -->
+    <div class="rv" aria-hidden="true">
+      <video class="rv__video" id="rvid" muted playsinline loop preload="auto" poster="assets/hero-render.jpg"><source src="assets/hero-render.mp4" type="video/mp4"></video>
+      <span class="rv__light rv__light--a"></span><span class="rv__light rv__light--b"></span>
+    </div>
     <div class="onb__bg" aria-hidden="true">
       <span class="orbit orbit--a"></span>
       <span class="orbit orbit--b"></span>
@@ -224,6 +229,29 @@
     </div>
   </section>
 
+  <div class="devzone" id="devzone" aria-hidden="true"></div>
+  <div class="panel" id="panel" hidden>
+    <div class="panel__scrim" data-panel-close></div>
+    <div class="panel__card" role="dialog" aria-label="Panel prototypu">
+      <span class="panel__grab" aria-hidden="true"></span>
+      <h2 class="panel__title">Panel prototypu</h2>
+      <p class="panel__group">Onboarding</p>
+      <div class="panel__opts" data-group="variant">
+        <button type="button" data-val="3d"><b>Obiekt 3D na żywo</b><small>WebGL, obręcze zmieniają formę</small></button>
+        <button type="button" data-val="render"><b>Render z Blendera</b><small>Pętla wideo i światło za palcem</small></button>
+        <button type="button" data-val="foto"><b>Zdjęcia</b><small>Paralaksa i szklane etykiety</small></button>
+      </div>
+      <p class="panel__group">Logowanie i rejestracja</p>
+      <div class="panel__opts" data-group="subs">
+        <button type="button" data-val="light"><b>Jasne, pełny ekran</b><small>Domyślne</small></button>
+        <button type="button" data-val="dark"><b>Ciemne</b><small>Kopia rezerwowa</small></button>
+      </div>
+      <div class="panel__actions">
+        <button class="btn btn--secondary" type="button" data-replay>Odtwórz intro</button>
+        <button class="btn btn--primary" type="button" data-panel-close>Gotowe</button>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Intro: outlines draw, fill, go hollow, hand over to the 3D rings -->
