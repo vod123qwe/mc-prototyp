@@ -368,3 +368,8 @@ playIntro();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+
+/* Prototype only: block pinch zoom (iOS Safari ignores user-scalable=no) */
+['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+// double-tap zoom is already off via touch-action (a touchend hack would swallow fast taps)
