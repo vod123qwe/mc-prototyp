@@ -880,13 +880,14 @@ html.is-light .app { background: var(--l-bg); }
 .tap__pt b { font-size: 1.0625rem; }
 .tap__pt small { font-size: 0.75rem; }
 
-/* ---------- background option "photo": the lower half of the screen is a photo for the slide, toned into the warm dark,
-   fully there at the bottom and gone by the middle (mask from 100 % at the foot to 0 % at its top edge) ---------- */
-.bgph { position: absolute; left: 0; right: 0; bottom: 0; height: 58%; z-index: 0; pointer-events: none; display: none;
-  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.85) 30%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.85) 30%, transparent 100%); }
+/* ---------- background option "photo": the upper part of the screen is a photo for the slide, toned into the warm dark,
+   fully there at the top and gone by the middle of the screen (mask from 100 % at the top to 0 % at its lower edge) ---------- */
+/* under the stories bar and the header, only just reaching into the illustration */
+.bgph { position: absolute; left: 0; right: 0; top: 0; height: 44%; z-index: 0; pointer-events: none; display: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.7) 40%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.7) 40%, transparent 100%); }
 .onb.v-ctx.bg-photo:not(.v-light) .bgph { display: block; }
 .bgph__img { position: absolute; inset: 0; background-size: cover; background-position: center 40%; opacity: 0;
-  filter: brightness(0.42) saturate(0.85) sepia(0.22); transform: scale(1.06); transition: opacity 900ms var(--ease-out), transform 6s var(--ease-out); }
+  filter: brightness(0.38) saturate(0.85) sepia(0.22); transform: scale(1.06); transition: opacity 900ms var(--ease-out), transform 6s var(--ease-out); }
 .bgph__img.is-active { opacity: 1; transform: scale(1); }
 .onb.is-pre .bgph { opacity: 0; }
 .bgph { transition: opacity 1200ms var(--ease-out); }

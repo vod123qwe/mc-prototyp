@@ -287,7 +287,7 @@ const PAGES = {
     extras: [
       { title: 'Slajd 1 (Kontekst)', get: () => s1, set: (v) => { s1 = v; localStorage.setItem('bc-s1', v); applyOnbOpts(); syncCard(); goTo(0); }, opts: [['tap', 'Przyłożenie karty', 'Terminal, fala, punkty'], ['card3d', 'Karta 3D', 'Metal, głębia, pyłki']] },
       { title: 'Fala przy przyłożeniu', get: () => waveMode, set: (v) => { waveMode = v; localStorage.setItem('bc-wave', v); applyWave(); goTo(0); }, opts: [['airdrop', 'AirDrop', 'Fala wygina cały ekran'], ['rings', 'Pierścienie', 'Trzy cienkie fale przy terminalu']] },
-      { title: 'Tło slajdów', get: () => bgMode, set: (v) => { bgMode = v; localStorage.setItem('bc-bg', v); applyOnbOpts(); }, opts: [['photo', 'Zdjęcie u dołu', 'Wtapia się od dołu ekranu'], ['glow', 'Poświata', 'Jak za okręgiem na slajdzie 2'], ['discs', 'Dwa rozmyte koła', 'Ciepłe tło pod wszystkimi slajdami']] },
+      { title: 'Tło slajdów', get: () => bgMode, set: (v) => { bgMode = v; localStorage.setItem('bc-bg', v); applyOnbOpts(); }, opts: [['photo', 'Zdjęcie u góry', 'Zanika ku środkowi ekranu'], ['glow', 'Poświata', 'Jak za okręgiem na slajdzie 2'], ['discs', 'Dwa rozmyte koła', 'Ciepłe tło pod wszystkimi slajdami']] },
       { title: 'Tekst slajdów', get: () => txtAlign, set: (v) => { txtAlign = v; localStorage.setItem('bc-txt', v); applyOnbOpts(); }, opts: [['center', 'Wyśrodkowany', 'Nowy'], ['left', 'Do lewej', 'Poprzedni']] },
       { title: 'Pyłki przy karcie 3D', get: () => (dustOn ? 'on' : 'off'), set: (v) => { dustOn = v === 'on'; localStorage.setItem('bc-dust', v); syncCard(); }, opts: [['on', 'Włączone', 'Drobinki przed i za kartą'], ['off', 'Wyłączone', 'Sama karta']] },
     ] },
