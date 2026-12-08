@@ -14,6 +14,11 @@ const area = $('#slides');
 const slides = $$('.slide', onb);
 const bars = $$('.stories__bar', onb);
 const PRESET = ['s0', 's1', 's2'];
+const qv = new URLSearchParams(location.search).get('v');
+let variant = qv === 'foto' || qv === '3d' ? qv : (localStorage.getItem('bc-variant') || '3d');
+const ph = $('#ph'), phImgs = $$('.ph__img'), phChips = $$('.ph__chip');
+function applyVariant() { onb.classList.toggle('v-foto', variant === 'foto'); }
+applyVariant();
 
 /* ---------------- 3D hero (falls back to nothing if WebGL fails) ---------------- */
 let hero = null;
@@ -23,14 +28,15 @@ try {
 } catch (e) {
   console.warn('3D hero unavailable', e);
 }
+const use3d = () => hero && variant === '3d';
 function anchorHero() {
-  if (!hero) return;
+  if (!use3d()) return;
   hero.resize();
   const v = slides[0].querySelector('.slide__visual').getBoundingClientRect();
   const c = canvas.getBoundingClientRect();
   hero.setHeroAnchor(v.left - c.left + v.width / 2, v.top - c.top + v.height / 2, v.width, v.height);
 }
-window.addEventListener('resize', () => { if (app.classList.contains('has-sheet')) return; anchorHero(); hero && hero.go(PRESET[idx]); });
+window.addEventListener('resize', () => { if (app.classList.contains('has-sheet')) return; anchorHero(); use3d() && hero.go(PRESET[idx]); });
 
 /* ---------------- Slider (stories) ---------------- */
 const SLIDE_MS = 5200;
@@ -41,7 +47,9 @@ function goTo(i) {
   elapsed = 0;
   slides.forEach((s, n) => s.classList.toggle('is-active', n === idx));
   bars.forEach((b, n) => b.style.setProperty('--p', n < idx ? 1 : 0));
-  if (hero && !onb.classList.contains('is-pre')) hero.go(PRESET[idx]);
+  if (use3d() && !onb.classList.contains('is-pre')) hero.go(PRESET[idx]);
+  phImgs.forEach((el, n) => el.classList.toggle('is-active', n === idx));
+  phChips.forEach((el, n) => el.classList.toggle('is-active', n === idx));
 }
 function tick(t) {
   const dt = last ? t - last : 0; last = t;
@@ -59,7 +67,8 @@ let drag = null;
 function setDrag(dx) {
   area.style.setProperty('--drag', `${dx}px`);
   area.style.setProperty('--dragA', Math.min(Math.abs(dx) / 260, 0.85));
-  hero && hero.setDrag(dx / area.clientWidth);
+  if (use3d()) hero.setDrag(dx / area.clientWidth);
+  onb.style.setProperty('--dragx', `${dx}px`);
 }
 area.addEventListener('pointerdown', (e) => {
   if (onb.classList.contains('is-pre')) return;
@@ -105,7 +114,7 @@ async function playIntro() {
 
   if (reduce) {
     intro.hidden = true;
-    if (hero) { anchorHero(); hero.go('s0', { snap: true }); hero.start(); onb.classList.add('gl-on'); }
+    if (use3d()) { anchorHero(); hero.go('s0', { snap: true }); hero.start(); onb.classList.add('gl-on'); }
     await frame(); onb.classList.remove('is-pre'); startSlider(); playing = false; return;
   }
 
@@ -119,7 +128,7 @@ async function playIntro() {
   intro.classList.add('is-hollow');        // colour leaves, outlines stay
   await wait(520);
 
-  if (hero) {
+  if (use3d()) {
     anchorHero();
     hero.introFrom(logo.getBoundingClientRect(), canvas.getBoundingClientRect());
     hero.start(); hero.renderOnce();
@@ -127,7 +136,7 @@ async function playIntro() {
   }
   intro.classList.add('is-out');
   await wait(120);
-  if (hero) hero.go('s0', { k: 22 });
+  if (use3d()) hero.go('s0', { k: 22 });
   await wait(360);
   onb.classList.remove('is-pre');
   await wait(700);
@@ -135,7 +144,26 @@ async function playIntro() {
   startSlider();
   playing = false;
 }
-$('#replay').addEventListener('click', playIntro);
+let lp = 0, longPressed = false;
+const brandBtn = $('#replay');
+brandBtn.addEventListener('pointerdown', () => { longPressed = false; lp = setTimeout(() => { longPressed = true; switchVariant(); }, 650); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => brandBtn.addEventListener(ev, () => clearTimeout(lp)));
+brandBtn.addEventListener('click', () => { if (!longPressed) playIntro(); });
+brandBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('is-on'), 1600); }
+function switchVariant() {
+  variant = variant === '3d' ? 'foto' : '3d';
+  localStorage.setItem('bc-variant', variant); applyVariant();
+  if (variant === '3d' && hero) { anchorHero(); hero.go(PRESET[idx], { snap: true }); hero.start(); onb.classList.add('gl-on'); }
+  if (variant === 'foto' && hero) hero.stop();
+  toast(variant === 'foto' ? 'Wariant: zdjęcia' : 'Wariant: obiekt 3D');
+  if (navigator.vibrate) navigator.vibrate(10);
+}
+window.addEventListener('pointermove', (e) => {
+  if (variant !== 'foto') return;
+  onb.style.setProperty('--px', ((e.clientX / innerWidth) - 0.5).toFixed(3));
+  onb.style.setProperty('--py', ((e.clientY / innerHeight) - 0.5).toFixed(3));
+}, { passive: true });
 
 /* ---------------- Light sheets: native iOS page sheet + push between steps ---------------- */
 let openSheet = null;
@@ -239,17 +267,29 @@ function setResult(kind, title, sub) {
   res.querySelector('.result__icon').innerHTML = kind === 'ok' ? ICONS.check : kind === 'warn' ? ICONS.alert : '';
   res.querySelector('b').textContent = title; res.querySelector('small').textContent = sub;
 }
+const paycard = $('#paycard'), slots = $$('#pc-num i');
+function renderCard(digits) {
+  slots.forEach((el, i) => {
+    const d = digits[i];
+    if (d !== undefined) { if (el.textContent !== d) { el.textContent = d; el.classList.remove('is-set'); void el.offsetWidth; el.classList.add('is-set'); } }
+    else { el.textContent = '•'; el.classList.remove('is-set'); }
+    el.classList.toggle('is-caret', i === Math.min(digits.length, 7));
+  });
+}
 bin.addEventListener('input', () => {
   const digits = bin.value.replace(/\D/g, '').slice(0, 8);
-  bin.value = digits.length > 4 ? digits.slice(0, 4) + ' ' + digits.slice(4) : digits;
+  bin.value = digits; renderCard(digits);
   clearTimeout(checkTimer); next1.disabled = true;
+  paycard.classList.remove('is-mc', 'is-visa', 'is-unknown', 'is-checking');
   if (digits.length < 8) { res.className = 'result'; return; }
   setResult('loading', 'Sprawdzamy kartę', 'Chwila');
+  paycard.classList.add('is-checking');
   bin.blur();
   checkTimer = setTimeout(() => {
-    if (/^[25]/.test(digits)) { setResult('ok', 'Twoja karta bierze udział', 'Bank przykładowy • Mastercard Debit'); next1.disabled = false; }
-    else if (/^4/.test(digits)) setResult('warn', 'To karta Visa', 'Program działa z kartami Mastercard. Spróbuj innej karty.');
-    else setResult('warn', 'Nie rozpoznajemy tej karty', 'Sprawdź numer albo listę banków w programie.');
+    paycard.classList.remove('is-checking');
+    if (/^[25]/.test(digits)) { paycard.classList.add('is-mc'); setResult('ok', 'Twoja karta bierze udział', 'Bank przykładowy • Mastercard Debit'); next1.disabled = false; }
+    else if (/^4/.test(digits)) { paycard.classList.add('is-visa'); setResult('warn', 'To karta Visa', 'Program działa z kartami Mastercard. Spróbuj innej karty.'); }
+    else { paycard.classList.add('is-unknown'); setResult('warn', 'Nie rozpoznajemy tej karty', 'Sprawdź numer albo listę banków w programie.'); }
   }, 900);
 });
 next1.addEventListener('click', () => showStep(2));
@@ -275,7 +315,7 @@ goalGo.addEventListener('click', () => {
 
 function resetJoin() {
   clearTimeout(checkTimer);
-  bin.value = ''; res.className = 'result'; next1.disabled = true;
+  bin.value = ''; res.className = 'result'; next1.disabled = true; paycard.classList.remove('is-mc', 'is-visa', 'is-unknown', 'is-checking'); renderCard('');
   $$('.goal-tile', join).forEach((x) => x.classList.remove('is-selected')); goalGo.disabled = true; goal = '';
   showStep(1);
 }

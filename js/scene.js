@@ -160,9 +160,10 @@ export function createScene(canvas) {
     renderer.render(scene, camera);
   }
 
-  function start() { if (running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
-  function stop() { running = false; cancelAnimationFrame(raf); }
-  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  let wanted = false;
+  function start() { wanted = true; if (running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
+  function stop(keepWanted) { if (!keepWanted) wanted = false; running = false; cancelAnimationFrame(raf); }
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop(true) : wanted && start()));
   window.addEventListener('resize', resize);
   resize();
 

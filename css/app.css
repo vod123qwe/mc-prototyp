@@ -253,3 +253,80 @@
 .done-tick { width: 88px; height: 88px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(135deg, var(--mc-yellow), var(--mc-red)); margin-bottom: var(--space-4); transform: scale(0.6); opacity: 0; transition: transform 600ms var(--ease-out), opacity 300ms; }
 .done-tick .ic { width: 40px; height: 40px; stroke-width: 2.2; }
 .pane.is-current .done-tick { transform: none; opacity: 1; transition-delay: 220ms; }
+
+/* Card as the input: digits land on the card, the network appears when recognised */
+.paycard {
+  position: relative; display: block; width: 100%; aspect-ratio: 1.586; border-radius: 20px; overflow: hidden; cursor: text;
+  background: radial-gradient(120% 90% at 100% 0%, #2B2B30 0%, #151517 55%, #0E0E10 100%);
+  color: #F4F1EC; box-shadow: 0 18px 40px rgba(17, 17, 18, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  transform-style: preserve-3d; transition: box-shadow 400ms var(--ease-out), transform 500ms var(--ease-out);
+}
+.paycard:focus-within { box-shadow: 0 22px 48px rgba(17, 17, 18, 0.28), 0 0 0 2px #111 , 0 0 0 5px rgba(255, 95, 0, 0.18); }
+.paycard__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; caret-color: transparent; color: transparent; border: 0; background: none; z-index: 3; }
+.paycard__chip { position: absolute; left: 7.5%; top: 34%; width: 13%; aspect-ratio: 1.35; border-radius: 6px; background: linear-gradient(135deg, #D9C79A, #9C8857); opacity: 0.9; }
+.paycard__bank { position: absolute; left: 7.5%; top: 10%; font: 700 0.8125rem/1 var(--font-sans); letter-spacing: 0.01em; opacity: 0; transform: translateY(-4px); transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out); }
+.paycard__num { position: absolute; left: 7.5%; right: 7.5%; top: 58%; display: flex; justify-content: space-between; font: 600 1.25rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.pc-group { display: flex; gap: 0.12em; }
+.pc-group i { font-style: normal; width: 0.68em; text-align: center; color: rgba(244, 241, 236, 0.28); transition: color 160ms; position: relative; }
+.pc-group i.is-set { color: #F4F1EC; animation: digit-in 260ms var(--ease-out); }
+.pc-group:nth-child(n+3) i { color: rgba(244, 241, 236, 0.16); }
+@keyframes digit-in { from { transform: translateY(6px); opacity: 0; } }
+.paycard:focus-within .pc-group i.is-caret::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -6px; height: 2px; border-radius: 1px; background: var(--mc-orange); animation: caret 1s steps(1) infinite; }
+.paycard__label { position: absolute; left: 7.5%; bottom: 10%; font: 600 0.6875rem/1 var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: rgba(244, 241, 236, 0.5); transition: opacity 300ms; }
+.paycard__net { position: absolute; right: 7%; bottom: 8%; width: 22%; aspect-ratio: 1.6; }
+.paycard__net svg { width: 100%; height: 100%; overflow: visible; }
+.pn-o { fill: none; stroke: rgba(244, 241, 236, 0.28); stroke-width: 2.5; stroke-dasharray: 6 7; transition: transform 600ms var(--ease-out), opacity 300ms; transform-box: fill-box; transform-origin: center; }
+.pn-f, .pn-l { opacity: 0; transition: opacity 420ms var(--ease-out); }
+.paycard__visa { position: absolute; inset: 0; display: grid; place-items: center end; font: 800 italic 1.25rem/1 var(--font-sans); letter-spacing: 0.02em; color: rgba(244, 241, 236, 0.75); opacity: 0; transition: opacity 300ms; }
+.paycard__shine { position: absolute; inset: -20%; z-index: 2; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.22) 50%, transparent 62%); transform: translateX(-120%); }
+
+/* Recognised Mastercard: the outlines slide together and fill, like the intro */
+.paycard.is-mc .pn-o--a { transform: translateX(6px); opacity: 0; }
+.paycard.is-mc .pn-o--b { transform: translateX(-6px); opacity: 0; }
+.paycard.is-mc .pn-f--a { opacity: 1; transition-delay: 120ms; }
+.paycard.is-mc .pn-f--b { opacity: 1; transition-delay: 260ms; }
+.paycard.is-mc .pn-l { opacity: 1; transition-delay: 420ms; }
+.paycard.is-mc .paycard__bank { opacity: 1; transform: none; transition-delay: 200ms; }
+.paycard.is-mc .paycard__label { opacity: 0; }
+.paycard.is-mc { animation: card-ok 900ms var(--ease-out); }
+.paycard.is-mc .paycard__shine { animation: shine 1100ms 150ms var(--ease-out); }
+@keyframes card-ok { 0% { transform: none; } 35% { transform: perspective(900px) rotateX(7deg) rotateY(-9deg) scale(1.02); } 100% { transform: none; } }
+@keyframes shine { to { transform: translateX(120%); } }
+
+.paycard.is-visa .pn-o { opacity: 0; }
+.paycard.is-visa .paycard__visa { opacity: 1; }
+.paycard.is-visa, .paycard.is-unknown { animation: card-no 420ms var(--ease-in-out); }
+@keyframes card-no { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } 100% { transform: none; } }
+.paycard.is-checking .pn-o { animation: ring-wait 900ms var(--ease-in-out) infinite alternate; }
+@keyframes ring-wait { to { opacity: 0.35; } }
+
+/* ---------- Variant "Zdjęcia" ---------- */
+.ph { display: none; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.onb.v-foto .ph { display: block; }
+.onb.v-foto .onb__gl, .onb.v-foto .onb__bg { display: none; }
+.ph__stage { position: absolute; left: 0; right: 0; top: 0; height: 74%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%); }
+.ph__img { position: absolute; inset: -6%; background-size: cover; background-position: center; opacity: 0;
+  transform: translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -8px), 0) scale(1.14);
+  transition: opacity 900ms var(--ease-out), transform 1400ms var(--ease-out); filter: saturate(1.05) contrast(1.04); }
+.ph__img.is-active { opacity: 1; transform: translate3d(calc(var(--px, 0) * -10px + var(--dragx, 0px) * 0.18), calc(var(--py, 0) * -8px), 0) scale(1.06); animation: kenburns 9s var(--ease-in-out) infinite alternate; }
+@keyframes kenburns { to { background-position: 54% 46%; } }
+.onb.is-pre .ph__img.is-active { transform: scale(1.16); opacity: 0; }
+.ph__stage::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 30%, transparent 40%, rgba(10, 10, 11, 0.55) 100%); }
+
+.ph__rings { position: absolute; width: 380px; left: 50%; top: 18%; margin-left: -190px; fill: none; stroke: rgba(244, 241, 236, 0.32); stroke-width: 0.35;
+  transform: translate3d(calc(var(--px, 0) * 14px + var(--dragx, 0px) * 0.35), calc(var(--py, 0) * 10px), 0); transition: transform 900ms var(--ease-out), opacity 1200ms var(--ease-out); animation: rings-drift 14s var(--ease-in-out) infinite alternate; }
+@keyframes rings-drift { to { margin-left: -176px; margin-top: 10px; } }
+.onb.is-pre .ph__rings { opacity: 0; }
+
+.ph__chips { position: absolute; left: var(--space-6); right: var(--space-6); top: 46%; height: 60px; }
+.ph__chip { position: absolute; left: 0; display: inline-flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 16px;
+  background: rgba(20, 20, 22, 0.42); border: 1px solid rgba(244, 241, 236, 0.18); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  opacity: 0; transform: translateY(14px); transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out); }
+.ph__chip b { font: 800 1rem/1.1 var(--font-sans); color: #fff; }
+.ph__chip span { font: 600 0.75rem/1.2 var(--font-sans); color: rgba(244, 241, 236, 0.75); }
+.onb:not(.is-pre) .ph__chip.is-active { opacity: 1; transform: translate3d(calc(var(--px, 0) * 6px + var(--dragx, 0px) * 0.5), 0, 0); transition-delay: 450ms; animation: bob 4.5s 1.2s var(--ease-in-out) infinite alternate; }
+@keyframes bob { to { margin-top: -6px; } }
+
+.toast { position: absolute; z-index: 40; left: 50%; top: calc(var(--safe-top) + 56px); transform: translate(-50%, -8px); padding: 8px 14px; border-radius: 999px; background: rgba(244, 241, 236, 0.95); color: #111; font: 700 0.8125rem/1 var(--font-sans); opacity: 0; pointer-events: none; transition: opacity 250ms, transform 300ms var(--ease-out); }
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }

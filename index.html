@@ -26,6 +26,12 @@
 
   <section class="screen onb is-pre" id="onb" aria-label="Poznaj program Bezcenne Chwile">
     <canvas class="onb__gl" id="gl" aria-hidden="true"></canvas>
+    <!-- Variant "Zdjęcia": photos (Unsplash, free licence, hotlinked) with soft parallax -->
+    <div class="ph" id="ph" aria-hidden="true">
+      <div class="ph__stage"><div class="ph__img is-active" style="background-image:url(https://images.unsplash.com/photo-1784037076368-fb4a699076e5?w=900&h=1300&fit=crop&q=72&auto=format)"></div><div class="ph__img" style="background-image:url(https://images.unsplash.com/photo-1767570076534-abf94ea2ec61?w=900&h=1300&fit=crop&q=72&auto=format)"></div><div class="ph__img" style="background-image:url(https://images.unsplash.com/photo-1664979602939-8455c677a87d?w=900&h=1300&fit=crop&q=72&auto=format)"></div></div>
+      <svg class="ph__rings" viewBox="0 0 160 100"><circle cx="50" cy="50" r="49"/><circle cx="110" cy="50" r="49"/></svg>
+      <div class="ph__chips"><div class="ph__chip is-active"><b>+8 pkt</b><span>Kolacja na mieście</span></div><div class="ph__chip"><b>800 pkt</b><span>Bilet na koncert</span></div><div class="ph__chip"><b>Fast Track</b><span>Strefa Premium</span></div></div>
+    </div>
     <div class="onb__bg" aria-hidden="true">
       <span class="orbit orbit--a"></span>
       <span class="orbit orbit--b"></span>
@@ -123,9 +129,21 @@
           <p class="eyebrow">Krok 1 z 3</p>
           <h1 class="sheet__title">Sprawdź swoją kartę</h1>
           <p class="sheet__lead">Wystarczy 8 pierwszych cyfr. Po nich poznamy Twój bank i sprawdzimy, czy karta bierze udział.</p>
-          <label class="field" for="bin">
-            <span class="field__label">Pierwsze 8 cyfr karty</span>
-            <input class="field__input" id="bin" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="9" placeholder="0000 0000">
+          <label class="paycard" for="bin" id="paycard">
+            <input class="paycard__input" id="bin" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="8" aria-label="Pierwsze 8 cyfr karty">
+            <span class="paycard__shine" aria-hidden="true"></span>
+            <span class="paycard__bank" aria-hidden="true">Bank przykładowy</span>
+            <span class="paycard__chip" aria-hidden="true"></span>
+            <span class="paycard__num" id="pc-num" aria-hidden="true"><span class="pc-group"><i data-i="0">•</i><i data-i="1">•</i><i data-i="2">•</i><i data-i="3">•</i></span><span class="pc-group"><i data-i="4">•</i><i data-i="5">•</i><i data-i="6">•</i><i data-i="7">•</i></span><span class="pc-group"><i data-i="8">•</i><i data-i="9">•</i><i data-i="10">•</i><i data-i="11">•</i></span><span class="pc-group"><i data-i="12">•</i><i data-i="13">•</i><i data-i="14">•</i><i data-i="15">•</i></span></span>
+            <span class="paycard__label" aria-hidden="true">Wpisz pierwsze 8 cyfr</span>
+            <span class="paycard__net" aria-hidden="true">
+              <svg viewBox="0 0 160 100">
+                <circle class="pn-o pn-o--a" cx="50" cy="50" r="48"/><circle class="pn-o pn-o--b" cx="110" cy="50" r="48"/>
+                <circle class="pn-f pn-f--a" cx="50" cy="50" r="50" fill="#EB001B"/><circle class="pn-f pn-f--b" cx="110" cy="50" r="50" fill="#F79E1B"/>
+                <path class="pn-l" d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/>
+              </svg>
+              <span class="paycard__visa">VISA</span>
+            </span>
           </label>
           <div class="result" id="bin-result" aria-live="polite">
             <span class="result__icon"></span>
@@ -205,6 +223,8 @@
       <button class="btn btn--primary" type="button">Sprawdź kartę</button>
     </div>
   </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Intro: outlines draw, fill, go hollow, hand over to the 3D rings -->
   <section class="intro" id="intro" aria-label="Ładowanie">
