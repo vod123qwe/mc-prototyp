@@ -37,12 +37,6 @@
       <video class="rv__video" id="rvid" muted playsinline loop preload="auto" poster="assets/hero-render.jpg"><source src="assets/hero-render.mp4" type="video/mp4"></video>
       <span class="rv__light rv__light--a"></span><span class="rv__light rv__light--b"></span>
     </div>
-    <!-- Light: a glass lens hanging in space, casting warm light; AirDrop-like wave on slide change -->
-    <div class="aura" id="aura" aria-hidden="true">
-      <span class="aura__beam"></span>
-      <span class="aura__ring"></span><span class="aura__ring aura__ring--2"></span>
-      <span class="aura__glass"><i></i></span>
-    </div>
     <div class="onb__bg" aria-hidden="true">
       <span class="orbit orbit--a"></span>
       <span class="orbit orbit--b"></span>
@@ -73,9 +67,9 @@
               <span class="ctx-card__num">•••• 0839</span>
               <span class="ctx-card__mark"><svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg></span>
             </div>
-            <span class="ctx-pt" style="--i:0;--x:-118px;--y:-104px"><b>+8 pkt</b><small>Kawiarnia</small></span>
-            <span class="ctx-pt" style="--i:1;--x:96px;--y:-128px"><b>+5 pkt</b><small>Kino</small></span>
-            <span class="ctx-pt" style="--i:2;--x:110px;--y:92px"><b>+2 pkt</b><small>Stacja paliw</small></span>
+            <span class="ctx-pt" style="--i:0;--x:-118px;--y:-104px"><span class="ctx-pt__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v4a5 5 0 01-5 5H10a5 5 0 01-5-5V9zM16 10h1.5a2.5 2.5 0 010 5H16M8 3.5v2M11 3v2.5M14 3.5v2"/></svg></span><span class="ctx-pt__t"><b>+8 pkt</b><small>Kawiarnia</small></span></span>
+            <span class="ctx-pt" style="--i:1;--x:96px;--y:-128px"><span class="ctx-pt__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M8 5v14M16 5v14M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5"/></svg></span><span class="ctx-pt__t"><b>+5 pkt</b><small>Kino</small></span></span>
+            <span class="ctx-pt" style="--i:2;--x:110px;--y:92px"><span class="ctx-pt__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V6a2 2 0 012-2h6a2 2 0 012 2v14M4 20h12M7.5 8h5M15 10l3 2.5V17a1.5 1.5 0 003 0V9l-3-3"/></svg></span><span class="ctx-pt__t"><b>+2 pkt</b><small>Stacja paliw</small></span></span>
           </div>
         </div>
         <div class="slide__text">
@@ -89,12 +83,14 @@
             <span class="ctx-glow"></span>
             <svg class="ctx-ring" viewBox="0 0 240 240">
               <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F79E1B"/><stop offset=".55" stop-color="#FF5F00"/><stop offset="1" stop-color="#EB001B"/></linearGradient></defs>
+              <circle class="ctx-ring__ticks" cx="120" cy="120" r="114"/>
               <circle class="ctx-ring__track" cx="120" cy="120" r="100"/>
               <circle class="ctx-ring__val" cx="120" cy="120" r="100" stroke="url(#cg)"/>
+              <circle class="ctx-ring__dot" cx="120" cy="20" r="7"/>
             </svg>
             <div class="ctx-ring__label"><b><span class="ctx-count" data-to="600">0</span><i> / 800 pkt</i></b><small>Bilet do kina 2D</small></div>
-            <span class="ctx-pt ctx-pt--reward" style="--i:0;--x:-122px;--y:-92px"><b>Audiobook</b><small>2 600 pkt</small></span>
-            <span class="ctx-pt ctx-pt--reward" style="--i:1;--x:112px;--y:104px"><b>Voucher 50 zł</b><small>4 000 pkt</small></span>
+            <span class="ctx-pt ctx-pt--reward" style="--i:0;--x:-122px;--y:-92px"><span class="ctx-pt__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-2a8 8 0 0116 0v2"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/></svg></span><span class="ctx-pt__t"><b>Audiobook</b><small>2 600 pkt</small></span></span>
+            <span class="ctx-pt ctx-pt--reward" style="--i:1;--x:112px;--y:104px"><span class="ctx-pt__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l-1 12h-11l-1-12zM9 8V6.5a3 3 0 016 0V8"/></svg></span><span class="ctx-pt__t"><b>Voucher 50 zł</b><small>4 000 pkt</small></span></span>
           </div>
         </div>
         <div class="slide__text">
@@ -106,9 +102,9 @@
         <div class="slide__visual" aria-hidden="true">
           <div class="ctx ctx--offers" aria-hidden="true">
             <span class="ctx-glow"></span>
-            <div class="ctx-offer" style="--i:2"><span class="ctx-offer__ic ctx-offer__ic--c"></span><span><b>Strefa Premium</b><small>Fast Track na lotniskach</small></span></div>
-            <div class="ctx-offer" style="--i:1"><span class="ctx-offer__ic ctx-offer__ic--b"></span><span><b>Super Okazja</b><small>Tylko przez weekend</small></span></div>
-            <div class="ctx-offer" style="--i:0"><span class="ctx-offer__ic ctx-offer__ic--a"></span><span><b>Oferta specjalna</b><small>Więcej punktów u Partnera</small></span><em>Nowa</em></div>
+            <div class="ctx-offer" style="--i:2"><span class="ctx-offer__ic ctx-offer__ic--c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13.5l7-1.5L14.5 4l2 .5-2 7.5 5-1 1.5-2 1.5.5-1 4-4 1.5-6 3.5-2-.5 2.5-4-5 1-1.5-1.5z"/></svg></span><span><b>Strefa Premium</b><small>Fast Track na lotniskach</small></span></div>
+            <div class="ctx-offer" style="--i:1"><span class="ctx-offer__ic ctx-offer__ic--b"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg></span><span><b>Super Okazja</b><small>Tylko przez weekend</small></span></div>
+            <div class="ctx-offer" style="--i:0"><span class="ctx-offer__ic ctx-offer__ic--a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5l2.5 2.5M15 15l2.5 2.5M17.5 6.5L15 9M9 15l-2.5 2.5"/></svg></span><span><b>Oferta specjalna</b><small>Więcej punktów u Partnera</small></span><em>Nowa</em></div>
           </div>
         </div>
         <div class="slide__text">

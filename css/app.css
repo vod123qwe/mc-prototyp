@@ -132,7 +132,7 @@
 :root { --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); }
 
 .sheet {
-  position: absolute; z-index: 21; left: 0; right: 0; bottom: 0; padding-bottom: var(--kb, 0px);
+  position: absolute; z-index: 21; left: 0; right: 0; bottom: 0;
   top: 0;
   display: flex; flex-direction: column;
   background: var(--l-bg); color: var(--l-text);
@@ -402,13 +402,6 @@
 .field.is-mc { border-color: transparent; background: var(--l-surface); }
 .field.is-checking .field__label::after { content: " • sprawdzamy"; color: var(--l-accent-text); }
 
-/* Keyboard open: the screen gives the field room (nothing hides under the keyboard) */
-#join .sheet__lead, #join .eyebrow, #join .hint, #join .sheet__foot { transition: max-height 360ms var(--ease-out), opacity 240ms var(--ease-out), margin 360ms var(--ease-out), padding 360ms var(--ease-out); max-height: 140px; }
-.app.kb-open #join .pane[data-step="1"] .sheet__lead,
-.app.kb-open #join .pane[data-step="1"] .eyebrow,
-.app.kb-open #join .pane[data-step="1"] .hint { max-height: 0; opacity: 0; margin: 0; overflow: hidden; }
-.app.kb-open #join .pane[data-step="1"] .sheet__foot { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
-
 /* ---------- Variant "Kontekst": card, goal and offers slide in ---------- */
 .ctx { display: none; position: relative; width: 100%; height: 100%; place-items: center; }
 .onb.v-ctx .ctx { display: grid; }
@@ -493,38 +486,39 @@ html.is-light, html.is-light body { background: var(--l-bg); }
 @keyframes ph-out { to { opacity: 0; transform: translateY(-0.25em); } }
 
 
-/* ---------- Light glass (variant Kontekst) ---------- */
-.aura { display: none; position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; --aura-rgb: 255, 95, 0; --gy: calc(var(--safe-top) + 104px); }
-.onb.v-ctx .aura { display: block; }
-.aura > * { transition: opacity 1400ms var(--ease-out); }
-.onb.is-pre .aura > * { opacity: 0 !important; }
-
-/* Warm light falling from the glass onto the scene */
-.aura__beam { position: absolute; left: 50%; top: var(--gy); width: 420px; height: 520px; margin-left: -210px;
-  background: radial-gradient(ellipse 42% 62% at 50% 0%, rgba(var(--aura-rgb), 0.42), rgba(var(--aura-rgb), 0.10) 48%, transparent 72%);
-  filter: blur(22px); mix-blend-mode: screen; opacity: 0.85; transform-origin: 50% 0;
-  transform: translate3d(calc(var(--px, 0) * 14px), 0, 0) rotate(calc(var(--px, 0) * -4deg));
-  animation: beam-breathe 7s var(--ease-in-out) infinite alternate; transition: background 1200ms var(--ease-out), opacity 1400ms; }
-@keyframes beam-breathe { from { opacity: 0.7; } to { opacity: 0.95; } }
-
-/* The glass: a small pill of frosted glass with a specular edge */
-.aura__glass { position: absolute; left: 50%; top: var(--gy); width: 118px; height: 34px; margin: -17px 0 0 -59px; border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.04) 60%, rgba(var(--aura-rgb), 0.10));
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -8px 16px rgba(var(--aura-rgb), 0.18), 0 10px 40px rgba(var(--aura-rgb), 0.35), 0 0 80px rgba(var(--aura-rgb), 0.18);
-  transform: translate3d(calc(var(--px, 0) * 8px), calc(var(--py, 0) * 5px), 0);
-  animation: glass-float 6s var(--ease-in-out) infinite alternate; transition: box-shadow 1200ms var(--ease-out); }
-.aura__glass i { position: absolute; left: 14%; right: 14%; top: 3px; height: 9px; border-radius: 999px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent); opacity: 0.7; }
-@keyframes glass-float { to { margin-top: -21px; } }
-
-/* AirDrop-like wave, only on slide change */
-.aura__ring { position: absolute; left: 50%; top: var(--gy); width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%;
-  border: 1px solid rgba(var(--aura-rgb), 0.55); box-shadow: 0 0 26px rgba(var(--aura-rgb), 0.25), inset 0 0 26px rgba(var(--aura-rgb), 0.12);
-  opacity: 0; transform: scale(0.25); }
-.aura.is-pulse .aura__ring { animation: ripple 1900ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.aura.is-pulse .aura__ring--2 { animation-delay: 260ms; }
-@keyframes ripple { 0% { opacity: 0; transform: scale(0.25); } 12% { opacity: 0.55; } 100% { opacity: 0; transform: scale(2.6); } }
 
 /* Light screen open: the app itself is cream, so iOS never reveals dark under the keyboard */
 html.is-light .app { background: var(--l-bg); }
+
+/* ---------- Kontekst: finer craft ---------- */
+/* Fine film grain over the dark background (premium paper feel, barely visible) */
+.onb.v-ctx::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 160px; opacity: 0.05; mix-blend-mode: overlay; }
+.onb.v-ctx::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(120% 70% at 50% 28%, transparent 40%, rgba(0, 0, 0, 0.35) 100%); }
+
+/* Card: grain in the metal, a slow light sweep, a lit bottom edge and a light pool under it */
+.ctx-card__brush { background: repeating-linear-gradient(95deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: auto, 120px; opacity: 0.32; mix-blend-mode: overlay; }
+.ctx-card { box-shadow: 0 46px 70px -18px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 -2px 0 rgba(0, 0, 0, 0.35) inset, 0 18px 40px -20px rgba(255, 95, 0, 0.35); }
+.slide.is-active .ctx-card__sheen { animation: card-sweep 7s 1.2s var(--ease-in-out) infinite; }
+@keyframes card-sweep { 0%, 70% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+.ctx-card__label { text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 -1px 0 rgba(255, 255, 255, 0.08); }
+.ctx-card__num { text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7); }
+.ctx--pay .ctx-glow { width: 240px; height: 70px; transform: translateY(118px); background: radial-gradient(closest-side, rgba(255, 95, 0, 0.5), rgba(235, 0, 27, 0.15) 60%, transparent); filter: blur(16px); }
+
+/* Pills: icon + text, hairline gradient border */
+.ctx-pt { grid-template-columns: auto auto; align-items: center; column-gap: 10px; padding: 8px 14px 8px 8px; border-color: transparent; position: relative; }
+.ctx-pt::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.05) 45%, rgba(255, 95, 0, 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.ctx-pt__ic { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, rgba(255, 158, 27, 0.22), rgba(235, 0, 27, 0.18)); color: #FFC9A3; }
+.ctx-pt__ic svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ctx-pt__t { display: grid; gap: 1px; }
+
+/* Ring: fine ticks around, glowing end point */
+.ctx-ring__ticks { fill: none; stroke: rgba(244, 241, 236, 0.16); stroke-width: 4; stroke-dasharray: 1 8.94; }
+.ctx-ring__dot { fill: #FFF3E8; opacity: 0; filter: drop-shadow(0 0 8px rgba(255, 95, 0, 0.9)); transition: opacity 400ms 1800ms; }
+.onb:not(.is-pre) .slide.is-active .ctx-ring__dot { opacity: 1; }
+
+/* Offers: glyphs in the circles, deeper stack */
+.ctx-offer__ic { display: grid; place-items: center; color: #fff; }
+.ctx-offer__ic svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ctx-offer { box-shadow: 0 22px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
