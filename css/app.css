@@ -686,3 +686,39 @@ html.is-light .app { background: var(--l-bg); }
 .onb.v-light .ctx-orb--b { opacity: 0.3 !important; }
 .onb.v-light .ctx-glass { color: var(--l-text); background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25)); }
 .onb.v-light .ctx-glass__top b, .onb.v-light .ctx-glass__foot, .onb.v-light .ctx-glass__pts small { color: var(--l-text-muted); }
+
+/* ---------- Kontekst slide 1: one card, real material, real thickness ---------- */
+@property --sweep { syntax: '<number>'; inherits: true; initial-value: 0; }
+.c3 { position: relative; width: min(74%, 272px); aspect-ratio: 1.586; transform-style: preserve-3d; z-index: 1;
+  opacity: 0; transform: perspective(1000px) translateY(70px) rotateX(34deg) rotateY(-24deg) rotateZ(-16deg) scale(0.86);
+  transition: transform 1200ms cubic-bezier(0.2, 1.05, 0.3, 1), opacity 500ms var(--ease-out); }
+.onb:not(.is-pre) .slide.is-active .c3 { opacity: 1;
+  transform: perspective(1000px) rotateX(calc(18deg + var(--py, 0) * -10deg)) rotateY(calc(-22deg + var(--px, 0) * 20deg)) rotateZ(-7deg); }
+/* card corner radius in real proportion (3.18 mm on 85.6 mm) */
+.c3-face, .c3-edge { position: absolute; inset: 0; border-radius: 11px; }
+/* edge: 8 stacked layers make the side wall. Real 0.76 mm would be 2.4 px and vanish at this tilt,
+   so the depth is pushed to about 5 px to read as a card a half millimetre thick */
+.c3-edge { background: linear-gradient(160deg, #D9CEC0 0%, #8F8478 30%, #4A443D 62%, #A59A8C 100%); transform: translateZ(calc(var(--z) * -0.65px)); }
+.c3-edge[style*="--z:8"] { box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.6); }
+.c3-face { overflow: hidden; background: #1E1C1A; transform: translateZ(0.5px);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 244, 230, 0.26), inset 0 1px 0 rgba(255, 244, 230, 0.22), inset 0 -1px 0 rgba(255, 244, 230, 0.10); }
+.c3-tex { position: absolute; inset: 0; background: url("../assets/card-metal.jpg") center / cover; }
+/* brushed metal reflects as a soft band across the brushing; it drifts slowly and follows the finger */
+.c3-light { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background:
+    linear-gradient(98deg, transparent calc(8% + var(--sweep) * 46% + var(--px, 0) * 30%), rgba(255, 226, 196, 0.20) calc(22% + var(--sweep) * 46% + var(--px, 0) * 30%), rgba(255, 246, 236, 0.32) calc(26% + var(--sweep) * 46% + var(--px, 0) * 30%), rgba(255, 226, 196, 0.16) calc(31% + var(--sweep) * 46% + var(--px, 0) * 30%), transparent calc(46% + var(--sweep) * 46% + var(--px, 0) * 30%)),
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.10), transparent 55%),
+    radial-gradient(90% 70% at 100% 110%, rgba(255, 95, 0, 0.16), transparent 60%);
+  animation: sweep 9s var(--ease-in-out) infinite alternate; }
+@keyframes sweep { from { --sweep: 0; } to { --sweep: 1; } }
+.c3-debit { position: absolute; right: 7%; bottom: 33%; font: 600 0.5625rem/1 var(--font-sans); letter-spacing: 0.08em; color: rgba(244, 241, 236, 0.55); }
+.c3 .ctx-card__label { left: 7.5%; top: 11%; }
+.c3 .ctx-card__num { left: 7.5%; bottom: 12%; font-size: 0.8125rem; }
+.c3 .ctx-card__mark { right: 6.5%; bottom: 9%; width: 20%; }
+.c3 .ctx-card__chip { left: 7.5%; top: 37%; width: 14%; }
+/* contact shadow + warm light pool under the card */
+.c3-shadow { width: 64%; height: 46px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.3) 60%, transparent);
+  transform: translateY(118px) scaleX(1.05); filter: blur(8px); opacity: 0; transition: opacity 900ms 300ms var(--ease-out); }
+.onb:not(.is-pre) .slide.is-active .c3-shadow { opacity: 1; }
+.ctx--pay .ctx-glow { width: 300px; height: 90px; transform: translateY(112px); background: radial-gradient(closest-side, rgba(255, 95, 0, 0.38), rgba(235, 0, 27, 0.12) 60%, transparent); filter: blur(20px); }
+.ctx--pay .ctx-pt { z-index: 3; }
