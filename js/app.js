@@ -14,8 +14,13 @@ const area = $('#slides');
 const slides = $$('.slide', onb);
 const bars = $$('.stories__bar', onb);
 const PRESET = ['s0', 's1', 's2'];
+/* Titles: split into words so they can rise one after another */
+let wordIdx = 0;
+$$('.slide__title').forEach((t) => { wordIdx = 0; $$('.ln > span', t).forEach((line) => { line.innerHTML = line.textContent.split(' ').map((w) => `<span class="w" style="--wi:${wordIdx++}">${w}</span>`).join(' '); }); });
 const qv = new URLSearchParams(location.search).get('v');
-let variant = ['foto', '3d', 'render', 'kontekst', 'marka'].includes(qv) ? qv : (localStorage.getItem('bc-variant-v2') || 'kontekst');
+const VARIANTS = ['foto', '3d', 'render', 'kontekst', 'jasny'];
+const storedV = localStorage.getItem('bc-variant-v2');
+let variant = VARIANTS.includes(qv) ? qv : (VARIANTS.includes(storedV) ? storedV : 'kontekst');
 const ph = $('#ph'), phImgs = $$('.ph__img'), phChips = $$('.ph__chip');
 const rvid = $('#rvid');
 /* Light chrome (status bar, page and home-indicator area) when the visible screen is light */
@@ -23,15 +28,15 @@ const themeMeta = document.querySelector('meta[name="theme-color"]');
 function setThemeColor(c) { if (themeMeta) themeMeta.setAttribute('content', c); }
 function syncChrome(sheetOpen) {
   const open = sheetOpen === undefined ? app.classList.contains('has-sheet') : sheetOpen;
-  const light = open || variant === 'marka';
+  const light = open || variant === 'jasny';
   document.documentElement.classList.toggle('is-light', light);
   setThemeColor(light ? '#FBF9F6' : '#0E0D0C');
 }
 function applyVariant() {
   onb.classList.toggle('v-foto', variant === 'foto');
   onb.classList.toggle('v-render', variant === 'render');
-  onb.classList.toggle('v-ctx', variant === 'kontekst');
-  onb.classList.toggle('v-mk', variant === 'marka');
+  onb.classList.toggle('v-ctx', variant === 'kontekst' || variant === 'jasny');
+  onb.classList.toggle('v-light', variant === 'jasny');
   syncChrome();
   if (rvid) { if (variant === 'render') rvid.play().catch(() => {}); else rvid.pause(); }
 }
@@ -72,10 +77,10 @@ function goTo(i) {
   onb.style.setProperty('--rv-s', ['1', '0.93', '1.05'][idx]);
 }
 function countUp() {
-  const el = slides[idx].querySelector('.ctx-count'); if (!el || variant !== 'kontekst') return;
+  const els = $$('.ctx-count', slides[idx]); if (!els.length || !(variant === 'kontekst' || variant === 'jasny')) return; const el = els[0];
   const to = +el.dataset.to, t0 = performance.now() + 250, dur = 1700;
   const ease = (x) => 1 - Math.pow(1 - x, 3);
-  (function f(now) { const p = Math.min(Math.max((now - t0) / dur, 0), 1); el.textContent = Math.round(to * ease(p)).toLocaleString('pl-PL'); if (p < 1) requestAnimationFrame(f); })(performance.now());
+  (function f(now) { const p = Math.min(Math.max((now - t0) / dur, 0), 1); const v = Math.round(to * ease(p)).toLocaleString('pl-PL'); els.forEach((e) => (e.textContent = v)); if (p < 1) requestAnimationFrame(f); })(performance.now());
 }
 function tick(t) {
   const dt = last ? t - last : 0; last = t;
@@ -136,7 +141,7 @@ async function playIntro() {
   stopSlider(); await closeSheets();
   onb.classList.add('is-pre'); onb.classList.remove('gl-on');
   goTo(0);
-  intro.hidden = false; intro.className = 'intro' + (variant === 'marka' ? ' intro--light' : '');
+  intro.hidden = false; intro.className = 'intro' + (variant === 'jasny' ? ' intro--light' : '');
 
   if (reduce) {
     intro.hidden = true;
@@ -151,7 +156,7 @@ async function playIntro() {
   await wait(800);
   intro.classList.add('is-fill');          // colours fill one by one, lens last
   await wait(1150);
-  if (variant !== 'marka') { intro.classList.add('is-hollow'); await wait(520); } // colour leaves, outlines stay
+  if (variant !== 'jasny') { intro.classList.add('is-hollow'); await wait(520); } // colour leaves, outlines stay
   else await wait(200);
 
   if (use3d()) {
@@ -179,25 +184,40 @@ brandBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 $('#devzone').addEventListener('click', () => openPanel());
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('is-on'), 1600); }
 
+/* Segmented control on the login screen */
+$$('.seg button').forEach((b) => b.addEventListener('click', () => {
+  const seg = b.closest('.seg'), v = b.dataset.seg;
+  seg.classList.toggle('is-mail', v === 'mail');
+  $$('button', seg).forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  $$('.seg-pane').forEach((p) => (p.hidden = p.dataset.segPane !== v));
+}));
+/* Two-finger tap anywhere opens the panel (iOS does not always pass status-bar taps to web apps) */
+let twoT = 0;
+document.addEventListener('touchstart', (e) => { if (e.touches.length === 2) twoT = performance.now(); }, { passive: true });
+document.addEventListener('touchend', (e) => { if (twoT && e.touches.length === 0 && performance.now() - twoT < 400) { twoT = 0; openPanel(); } }, { passive: true });
 /* Prototype panel: this screen first, global settings next to it */
 const panel = $('#panel');
 let loginV = localStorage.getItem('bc-login') || 'kafle';
 let cardV = localStorage.getItem('bc-card') || 'pole';
 function applyScreens() {
   $('#login').classList.toggle('login--lista', loginV === 'lista');
+  $('#login').dataset.lv = loginV;
   $('#join').classList.toggle('card--podglad', cardV === 'podglad');
 }
 applyScreens();
 const PAGES = {
   onboarding: { title: 'Onboarding', get: () => variant, set: (v) => setVariant(v), opts: [
     ['kontekst', 'Kontekst', 'Karta, cel i oferty, które wjeżdżają'],
-    ['marka', 'Marka Mastercard', 'Jasny, zdjęcia w kołach, jak mastercard.com'],
+    ['jasny', 'Kontekst jasny', 'Kremowy, duże pigułki zamiast kół'],
     ['3d', 'Obiekt 3D na żywo', 'WebGL, obręcze zmieniają formę'],
     ['render', 'Render z Blendera', 'Pętla wideo i światło za palcem'],
     ['foto', 'Zdjęcia', 'Pełny kadr z paralaksą'] ] },
   login: { title: 'Logowanie: wybór sposobu', get: () => loginV, set: (v) => { loginV = v; localStorage.setItem('bc-login', v); applyScreens(); }, opts: [
     ['kafle', 'Duże kafle z ikonami', 'Obecne'],
-    ['lista', 'Lista z obrysem', 'Zwarta, pierwsza wersja'] ] },
+    ['lista', 'Lista z obrysem', 'Zwarta, pierwsza wersja'],
+    ['pigulki', 'Duże pigułki', 'Jak przyciski Mastercard'],
+    ['glowny', 'Jeden główny sposób', 'Karta jako przycisk, e-mail jako link'],
+    ['segment', 'Przełącznik i pola', 'Karta lub e-mail, od razu formularz'] ] },
   card: { title: 'Rejestracja: pole karty', get: () => cardV, set: (v) => { cardV = v; localStorage.setItem('bc-card', v); applyScreens(); }, opts: [
     ['pole', 'Minimalne pole', 'Obecne, sygnet pojawia się w polu'],
     ['podglad', 'Pole z podglądem karty', 'Szkic karty wypełnia się cyframi'] ] },
