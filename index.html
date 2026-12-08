@@ -19,15 +19,14 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/app.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 </head>
 <body>
 <div class="app" id="app">
 
-  <!-- Onboarding (under the intro; revealed through the lens mask) -->
-  <section class="screen onb" id="onb" aria-label="Poznaj program Bezcenne Chwile">
+  <section class="screen onb is-pre" id="onb" aria-label="Poznaj program Bezcenne Chwile">
+    <canvas class="onb__gl" id="gl" aria-hidden="true"></canvas>
     <div class="onb__bg" aria-hidden="true">
-      <span class="glow glow--red"></span>
-      <span class="glow glow--yellow"></span>
       <span class="orbit orbit--a"></span>
       <span class="orbit orbit--b"></span>
     </div>
@@ -45,52 +44,24 @@
     </header>
 
     <div class="slides" id="slides">
-      <!-- 1. Pay and collect -->
       <article class="slide is-active" data-slide="0">
-        <div class="slide__visual v-card" aria-hidden="true">
-          <div class="pay-card">
-            <span class="pay-card__chip"></span>
-            <span class="pay-card__num">•••• 0839</span>
-            <svg class="pay-card__signet" viewBox="0 0 160 100"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg>
-          </div>
-          <span class="pts pts--1">+8 pkt</span>
-          <span class="pts pts--2">+2 pkt</span>
-          <span class="pts pts--3">+5 pkt</span>
-        </div>
+        <div class="slide__visual" aria-hidden="true"></div>
         <div class="slide__text">
-          <h1 class="slide__title">Płać kartą.<br>Zbieraj punkty.</h1>
+          <h1 class="slide__title"><span class="ln"><span>Płać kartą.</span></span><span class="ln"><span>Zbieraj punkty.</span></span></h1>
           <p class="slide__lead">Każda płatność kartą Mastercard u Partnerów programu zamienia się w punkty. Bez kart lojalnościowych i bez skanowania.</p>
         </div>
       </article>
-
-      <!-- 2. Rewards -->
       <article class="slide" data-slide="1">
-        <div class="slide__visual v-goal" aria-hidden="true">
-          <svg class="goal" viewBox="0 0 220 220">
-            <defs><linearGradient id="g-goal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F79E1B"/><stop offset="1" stop-color="#EB001B"/></linearGradient></defs>
-            <circle cx="110" cy="110" r="94" class="goal__track"/>
-            <circle cx="110" cy="110" r="94" class="goal__value" stroke="url(#g-goal)"/>
-          </svg>
-          <div class="goal__label">
-            <b>600<span> / 800 pkt</span></b>
-            <small>Bilet do kina 2D</small>
-          </div>
-        </div>
+        <div class="slide__visual" aria-hidden="true"></div>
         <div class="slide__text">
-          <h1 class="slide__title">Ponad 150 nagród<br>na wyciągnięcie ręki</h1>
+          <h1 class="slide__title"><span class="ln"><span>Ponad 150 nagród</span></span><span class="ln"><span>na wyciągnięcie ręki</span></span></h1>
           <p class="slide__lead">Kino, podróże, vouchery i gaming. Wybierz cel i patrz, jak się do niego zbliżasz.</p>
         </div>
       </article>
-
-      <!-- 3. Offers -->
       <article class="slide" data-slide="2">
-        <div class="slide__visual v-offers" aria-hidden="true">
-          <div class="offer offer--3"><span class="offer__dot"></span>Strefa Premium<small>Fast Track na lotniskach</small></div>
-          <div class="offer offer--2"><span class="offer__dot"></span>Super Okazje<small>Tylko przez ograniczony czas</small></div>
-          <div class="offer offer--1"><span class="offer__dot"></span>Oferta specjalna<small>Więcej punktów u Partnera</small></div>
-        </div>
+        <div class="slide__visual" aria-hidden="true"></div>
         <div class="slide__text">
-          <h1 class="slide__title">Szybciej<br>z ofertami specjalnymi</h1>
+          <h1 class="slide__title"><span class="ln"><span>Szybciej</span></span><span class="ln"><span>z ofertami specjalnymi</span></span></h1>
           <p class="slide__lead">Limitowane oferty u Partnerów dają więcej punktów, a w Strefie Premium czekają dodatkowe korzyści.</p>
         </div>
       </article>
@@ -102,7 +73,6 @@
     </footer>
   </section>
 
-  <!-- Next steps (stubs for the following iteration) -->
   <section class="screen sub" id="login" aria-label="Logowanie" hidden>
     <header class="sub__top"><button class="icon-btn" type="button" data-back aria-label="Wstecz"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></header>
     <div class="sub__body">
@@ -126,19 +96,19 @@
     </div>
   </section>
 
-  <!-- Intro: signet loader + lens transition -->
+  <!-- Intro: outlines draw, fill, go hollow, hand over to the 3D rings -->
   <section class="intro" id="intro" aria-label="Ładowanie">
     <svg class="intro__logo" id="intro-logo" viewBox="0 0 160 100" aria-hidden="true">
-      <circle class="intro__c intro__c--red" cx="50" cy="50" r="50" fill="#EB001B"/>
-      <circle class="intro__c intro__c--yellow" cx="110" cy="50" r="50" fill="#F79E1B"/>
+      <circle class="intro__f" cx="50" cy="50" r="50" fill="#EB001B"/>
+      <circle class="intro__f" cx="110" cy="50" r="50" fill="#F79E1B"/>
       <path class="intro__lens" d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/>
-      <circle class="intro__trace intro__trace--a" cx="50" cy="50" r="49"/>
-      <circle class="intro__trace intro__trace--b" cx="110" cy="50" r="49"/>
+      <circle class="intro__o intro__o--red" cx="50" cy="50" r="49"/>
+      <circle class="intro__o intro__o--yellow" cx="110" cy="50" r="49"/>
     </svg>
     <p class="intro__word">Bezcenne Chwile</p>
   </section>
 
 </div>
-<script src="js/app.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
