@@ -93,10 +93,70 @@ export function createCard(canvas, { texUrl }) {
   /* ---------- dust: the Skate workshop's motes (js/dust.js), lit only where the light falls ---------- */
   // light comes from the top left, the same side as the glint on the card
   const beam = { from: new THREE.Vector3(-3.2, 3.0, 1.2), dir: new THREE.Vector3(1.1, -1.0, -0.35), radius: 1.4, gain: 2.4 };
-  const DUST = { count: 150, size: 0.034, speed: 1.6, drift: 1.6, opacity: 0.85, color: '#ffe8cc', soft: 0.15, shimmer: 0.35, beam };
-  const dustFx = createDust(THREE, { ...DUST, box: { x0: -2.6, x1: 2.6, y0: -1.9, y1: 1.9, z0: -1.6, z1: 1.8 } });
-  scene.add(dustFx.points);
-  const dustMat = dustFx.points.material;
+  const DUST = { count: 150, size: 0.034, speed: 1.6, drift: 1.6, opacity: 0.7, color: '#ffe8cc', soft: 0.15, shimmer: 0.35, beam };
+  const dustFx = createDust(THREE, { ...DUST, count: 190, box: { x0: -2.6, x1: 2.6, y0: -1.9, y1: 1.9, z0: -2.4, z1: 3.6 } });
+  const dustScene = new THREE.Scene(); dustScene.add(dustFx.points);
+  // same motion and light-shaft brightness as the workshop (dust.js fills the colour attribute),
+  // drawn with a lens: sharp on the card's plane, wider and softer the further a mote is from it
+  const dustMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending,
+    uniforms: { uSize: { value: DUST.size }, uScale: { value: 400 }, uFocus: { value: 7 }, uOpacity: { value: 1 }, uCol: { value: new THREE.Color(DUST.color) } },
+    vertexShader: `
+      attribute vec3 color; uniform float uSize, uScale, uFocus; varying float vLit, vCoc;
+      void main(){
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        float d = -mv.z;
+        vCoc = clamp(abs(d - uFocus) / 2.4, 0.0, 1.0);          // 0 in focus, 1 far out of focus
+        vLit = color.r;
+        gl_PointSize = uSize * uScale / d * (1.0 + vCoc * 7.0);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform float uOpacity; uniform vec3 uCol; varying float vLit, vCoc;
+      void main(){
+        float r = length(gl_PointCoord - 0.5) * 2.0;
+        // in focus: a small crisp speck; out of focus: a soft round glow that fades to nothing at its rim
+        float a = mix(1.0 - smoothstep(0.55, 1.0, r), exp(-r * r * 3.2) * (1.0 - smoothstep(0.85, 1.0, r)), vCoc);
+        // the same light spread over a bigger disc: fainter, like a lens does
+        a *= vLit * uOpacity / (1.0 + vCoc * 7.0);
+        gl_FragColor = vec4(uCol * a, a);
+      }`,
+  });
+  dustFx.points.material = dustMat;
+
+  /* ---------- depth of field: the card is sharp where the eye rests, its far corner softens ---------- */
+  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });   // linear light, tone mapped in the pass
+  rt.depthTexture = new THREE.DepthTexture(4, 4);
+  const dof = new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    uniforms: { tC: { value: rt.texture }, tD: { value: rt.depthTexture }, uRes: { value: new THREE.Vector2(4, 4) }, uNear: { value: 0.1 }, uFar: { value: 50 }, uFocus: { value: 7 }, uMax: { value: 5 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `
+      uniform sampler2D tC, tD; uniform vec2 uRes; uniform float uNear, uFar, uFocus, uMax; varying vec2 vUv;
+      float viewZ(float z){ return (uNear * uFar) / ((uFar - uNear) * z - uFar); }
+      float coc(vec2 uv){ float z = texture2D(tD, uv).x; if (z >= 1.0) return 0.0; return clamp(abs(-viewZ(z) - uFocus) / 1.1, 0.0, 1.0); }
+      void main(){
+        vec4 base = texture2D(tC, vUv);
+        float c = coc(vUv);
+        float rad = c * uMax;
+        vec4 acc = base; float w = 1.0;
+        for (int i = 0; i < 24; i++) {
+          float fi = float(i);
+          float ang = fi * 2.39996; float rr = sqrt((fi + 0.5) / 24.0) * rad;
+          acc += texture2D(tC, vUv + vec2(cos(ang), sin(ang)) * rr / uRes); w += 1.0;
+        }
+        gl_FragColor = acc / w;
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), dof); quad.frustumCulled = false;
+  const quadScene = new THREE.Scene(); quadScene.add(quad);
+  const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  // the card again, depth only, so motes behind it stay hidden
+  const depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false });
+  const _v = new THREE.Vector3();
 
   /* ---------- motion: critically damped springs, no bounce ---------- */
   const state = { dirty: true, running: false, wanted: false, t0: performance.now(),
@@ -106,6 +166,10 @@ export function createCard(canvas, { texUrl }) {
     const r = canvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
     renderer.setSize(r.width, r.height, false);
+    const pr = renderer.getPixelRatio(), w = Math.round(r.width * pr), h = Math.round(r.height * pr);
+    rt.setSize(w, h); dof.uniforms.uRes.value.set(w, h);
+    dof.uniforms.uMax.value = 3.2 * pr;                      // the widest blur, in device pixels
+    dustMat.uniforms.uScale.value = h / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     camera.aspect = r.width / r.height;
     // keep the card at ~74 % of the narrow side, whatever the canvas shape
     const fitW = 2 / 0.74 / camera.aspect;
@@ -140,9 +204,26 @@ export function createCard(canvas, { texUrl }) {
     pivot.position.set(state.drag * 0.6, off * 0.9 + Math.sin(t * 0.6) * 0.02, -off * 0.5);
     cardGroup.visible = e > 0.002;
     dustFx.update(dt, t);
-    dustMat.opacity = DUST.opacity * (1 - DUST.soft * 0.55) * state.dust * Math.min(e * 1.4, 1);
-    dustFx.points.visible = dustMat.opacity > 0.001;
+    dustMat.uniforms.uOpacity.value = DUST.opacity * state.dust * Math.min(e * 1.4, 1);
+    dustFx.points.visible = dustMat.uniforms.uOpacity.value > 0.001;
+    // focus on the middle of the card
+    const focus = camera.position.distanceTo(pivot.getWorldPosition(_v));
+    dof.uniforms.uFocus.value = focus; dustMat.uniforms.uFocus.value = focus;
+    dof.uniforms.uNear.value = camera.near; dof.uniforms.uFar.value = camera.far;
+    // 1) metal, edge and chip into the target; 2) blurred by depth onto the screen;
+    // 3) card depth only; 4) the printed layer on top, sharp and in exact brand colours; 5) the motes
+    printMesh.visible = false;
+    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear();
     renderer.render(scene, camera);
+    renderer.setRenderTarget(null); renderer.clear();
+    renderer.autoClear = false;
+    renderer.render(quadScene, quadCam);
+    scene.overrideMaterial = depthOnly; renderer.render(scene, camera); scene.overrideMaterial = null;
+    card.visible = false; chip.visible = false; printMesh.visible = true;
+    renderer.render(scene, camera);
+    card.visible = true; chip.visible = true;
+    if (dustFx.points.visible) renderer.render(dustScene, camera);
+    renderer.autoClear = true;
     if (!state.wanted && Math.abs(state.enter - state.enterTo) < 0.001 && Math.abs(state.drag) < 0.001) stopNow();
   }
   function stopNow() { cancelAnimationFrame(raf); state.running = false; last = 0; }
