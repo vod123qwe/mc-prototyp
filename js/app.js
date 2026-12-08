@@ -15,12 +15,13 @@ const slides = $$('.slide', onb);
 const bars = $$('.stories__bar', onb);
 const PRESET = ['s0', 's1', 's2'];
 const qv = new URLSearchParams(location.search).get('v');
-let variant = ['foto', '3d', 'render'].includes(qv) ? qv : (localStorage.getItem('bc-variant') || '3d');
+let variant = ['foto', '3d', 'render', 'kontekst'].includes(qv) ? qv : (localStorage.getItem('bc-variant-v2') || 'kontekst');
 const ph = $('#ph'), phImgs = $$('.ph__img'), phChips = $$('.ph__chip');
 const rvid = $('#rvid');
 function applyVariant() {
   onb.classList.toggle('v-foto', variant === 'foto');
   onb.classList.toggle('v-render', variant === 'render');
+  onb.classList.toggle('v-ctx', variant === 'kontekst');
   if (rvid) { if (variant === 'render') rvid.play().catch(() => {}); else rvid.pause(); }
 }
 applyVariant();
@@ -56,7 +57,14 @@ function goTo(i) {
   phImgs.forEach((el, n) => el.classList.toggle('is-active', n === idx));
   phChips.forEach((el, n) => el.classList.toggle('is-active', n === idx));
   onb.style.setProperty('--lx', ['0px', '46px', '-34px'][idx]);
+  countUp();
   onb.style.setProperty('--rv-s', ['1', '0.93', '1.05'][idx]);
+}
+function countUp() {
+  const el = slides[idx].querySelector('.ctx-count'); if (!el || variant !== 'kontekst') return;
+  const to = +el.dataset.to, t0 = performance.now() + 250, dur = 1700;
+  const ease = (x) => 1 - Math.pow(1 - x, 3);
+  (function f(now) { const p = Math.min(Math.max((now - t0) / dur, 0), 1); el.textContent = Math.round(to * ease(p)).toLocaleString('pl-PL'); if (p < 1) requestAnimationFrame(f); })(performance.now());
 }
 function tick(t) {
   const dt = last ? t - last : 0; last = t;
@@ -167,7 +175,7 @@ function syncPanel() {
   $$('[data-group="subs"] button', panel).forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.val === 'dark') === darkSubs)));
 }
 function setVariant(v) {
-  variant = v; localStorage.setItem('bc-variant', v); applyVariant();
+  variant = v; localStorage.setItem('bc-variant-v2', v); applyVariant();
   if (v === '3d' && hero) { anchorHero(); hero.go(PRESET[idx], { snap: true }); hero.start(); onb.classList.add('gl-on'); }
   else if (hero) hero.stop();
   syncPanel();
@@ -191,6 +199,8 @@ window.addEventListener('pointermove', (e) => {
 
 /* ---------------- Light sheets: native iOS page sheet + push between steps ---------------- */
 let openSheet = null;
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+function setThemeColor(c) { if (themeMeta) themeMeta.setAttribute('content', c); }
 const ICONS = {
   check: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   alert: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6.5M12 17v.3"/></svg>',
@@ -206,6 +216,7 @@ function presentSheet(id) {
   app.style.setProperty('--sheet-p', 1);
   if (id === 'join' && step === 1) bin.focus({ preventScroll: true }); // keyboard opens in the same tap
   requestAnimationFrame(() => requestAnimationFrame(() => { sheet.classList.add('is-open'); app.classList.add('has-sheet'); }));
+  setThemeColor('#FFFFFF');
 }
 
 function dismissSheet() {
@@ -215,6 +226,7 @@ function dismissSheet() {
   sheet.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1);
   sheet.classList.remove('is-open');
   app.classList.remove('has-sheet');
+  setThemeColor('#0A0A0B');
   const done = () => { sheet.hidden = true; resetJoin(); };
   if (reduce) done(); else sheet.addEventListener('transitionend', function te(e) { if (e.target !== sheet) return; sheet.removeEventListener('transitionend', te); done(); });
   startSlider();
@@ -295,29 +307,19 @@ function setResult(kind, title, sub) {
   res.querySelector('.result__icon').innerHTML = kind === 'ok' ? ICONS.check : kind === 'warn' ? ICONS.alert : '';
   res.querySelector('b').textContent = title; res.querySelector('small').textContent = sub;
 }
-const paycard = $('#paycard'), slots = $$('#pc-num i');
-function renderCard(digits) {
-  slots.forEach((el, i) => {
-    const d = digits[i];
-    if (d !== undefined) { if (el.textContent !== d) { el.textContent = d; el.classList.remove('is-set'); void el.offsetWidth; el.classList.add('is-set'); } }
-    else { el.textContent = '•'; el.classList.remove('is-set'); }
-    el.classList.toggle('is-caret', i === Math.min(digits.length, 7));
-  });
-}
+const binfield = $('#binfield');
+function fieldState(k) { binfield.classList.remove('is-mc', 'is-visa', 'is-unknown', 'is-checking'); if (k) { void binfield.offsetWidth; binfield.classList.add(k); } }
 bin.addEventListener('input', () => {
   const digits = bin.value.replace(/\D/g, '').slice(0, 8);
-  bin.value = digits; renderCard(digits);
-  clearTimeout(checkTimer); next1.disabled = true;
-  paycard.classList.remove('is-mc', 'is-visa', 'is-unknown', 'is-checking');
+  bin.value = digits.length > 4 ? digits.slice(0, 4) + ' ' + digits.slice(4) : digits;
+  clearTimeout(checkTimer); next1.disabled = true; fieldState('');
   if (digits.length < 8) { res.className = 'result'; return; }
-  setResult('loading', 'Sprawdzamy kartę', 'Chwila');
-  paycard.classList.add('is-checking');
+  setResult('loading', 'Sprawdzamy kartę', 'Chwila'); fieldState('is-checking');
   bin.blur();
   checkTimer = setTimeout(() => {
-    paycard.classList.remove('is-checking');
-    if (/^[25]/.test(digits)) { paycard.classList.add('is-mc'); setResult('ok', 'Twoja karta bierze udział', 'Bank przykładowy • Mastercard Debit'); next1.disabled = false; }
-    else if (/^4/.test(digits)) { paycard.classList.add('is-visa'); setResult('warn', 'To karta Visa', 'Program działa z kartami Mastercard. Spróbuj innej karty.'); }
-    else { paycard.classList.add('is-unknown'); setResult('warn', 'Nie rozpoznajemy tej karty', 'Sprawdź numer albo listę banków w programie.'); }
+    if (/^[25]/.test(digits)) { fieldState('is-mc'); setResult('ok', 'Twoja karta bierze udział', 'Bank przykładowy • Mastercard Debit'); next1.disabled = false; }
+    else if (/^4/.test(digits)) { fieldState('is-visa'); setResult('warn', 'To karta Visa', 'Program działa z kartami Mastercard. Spróbuj innej karty.'); }
+    else { fieldState('is-unknown'); setResult('warn', 'Nie rozpoznajemy tej karty', 'Sprawdź numer albo listę banków w programie.'); }
   }, 900);
 });
 next1.addEventListener('click', () => showStep(2));
@@ -343,7 +345,7 @@ goalGo.addEventListener('click', () => {
 
 function resetJoin() {
   clearTimeout(checkTimer);
-  bin.value = ''; res.className = 'result'; next1.disabled = true; paycard.classList.remove('is-mc', 'is-visa', 'is-unknown', 'is-checking'); renderCard('');
+  bin.value = ''; res.className = 'result'; next1.disabled = true; fieldState('');
   $$('.goal-tile', join).forEach((x) => x.classList.remove('is-selected')); goalGo.disabled = true; goal = '';
   showStep(1);
 }

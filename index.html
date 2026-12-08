@@ -56,21 +56,55 @@
 
     <div class="slides" id="slides">
       <article class="slide is-active" data-slide="0">
-        <div class="slide__visual" aria-hidden="true"></div>
+        <div class="slide__visual" aria-hidden="true">
+          <div class="ctx ctx--pay" aria-hidden="true">
+            <span class="ctx-glow"></span>
+            <div class="ctx-card">
+              <span class="ctx-card__brush"></span><span class="ctx-card__sheen"></span>
+              <span class="ctx-card__label">bezcenne chwile</span>
+              <svg class="ctx-card__nfc" viewBox="0 0 24 24"><path d="M8.5 7.5a7 7 0 010 9M12 5.5a10 10 0 010 13M5 9.5a3.5 3.5 0 010 5"/></svg>
+              <span class="ctx-card__chip"><i></i><i></i><i></i></span>
+              <span class="ctx-card__num">•••• 0839</span>
+              <span class="ctx-card__mark"><svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg></span>
+            </div>
+            <span class="ctx-pt" style="--i:0;--x:-118px;--y:-104px"><b>+8 pkt</b><small>Kawiarnia</small></span>
+            <span class="ctx-pt" style="--i:1;--x:96px;--y:-128px"><b>+5 pkt</b><small>Kino</small></span>
+            <span class="ctx-pt" style="--i:2;--x:110px;--y:92px"><b>+2 pkt</b><small>Stacja paliw</small></span>
+          </div>
+        </div>
         <div class="slide__text">
           <h1 class="slide__title"><span class="ln"><span>Płać kartą.</span></span><span class="ln"><span>Zbieraj punkty.</span></span></h1>
           <p class="slide__lead">Każda płatność kartą Mastercard u Partnerów programu zamienia się w punkty. Bez kart lojalnościowych i bez skanowania.</p>
         </div>
       </article>
       <article class="slide" data-slide="1">
-        <div class="slide__visual" aria-hidden="true"></div>
+        <div class="slide__visual" aria-hidden="true">
+          <div class="ctx ctx--goal" aria-hidden="true">
+            <span class="ctx-glow"></span>
+            <svg class="ctx-ring" viewBox="0 0 240 240">
+              <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F79E1B"/><stop offset=".55" stop-color="#FF5F00"/><stop offset="1" stop-color="#EB001B"/></linearGradient></defs>
+              <circle class="ctx-ring__track" cx="120" cy="120" r="100"/>
+              <circle class="ctx-ring__val" cx="120" cy="120" r="100" stroke="url(#cg)"/>
+            </svg>
+            <div class="ctx-ring__label"><b><span class="ctx-count" data-to="600">0</span><i> / 800 pkt</i></b><small>Bilet do kina 2D</small></div>
+            <span class="ctx-pt ctx-pt--reward" style="--i:0;--x:-122px;--y:-92px"><b>Audiobook</b><small>2 600 pkt</small></span>
+            <span class="ctx-pt ctx-pt--reward" style="--i:1;--x:112px;--y:104px"><b>Voucher 50 zł</b><small>4 000 pkt</small></span>
+          </div>
+        </div>
         <div class="slide__text">
           <h1 class="slide__title"><span class="ln"><span>Ponad 150 nagród</span></span><span class="ln"><span>na wyciągnięcie ręki</span></span></h1>
           <p class="slide__lead">Kino, podróże, vouchery i gaming. Wybierz cel i patrz, jak się do niego zbliżasz.</p>
         </div>
       </article>
       <article class="slide" data-slide="2">
-        <div class="slide__visual" aria-hidden="true"></div>
+        <div class="slide__visual" aria-hidden="true">
+          <div class="ctx ctx--offers" aria-hidden="true">
+            <span class="ctx-glow"></span>
+            <div class="ctx-offer" style="--i:2"><span class="ctx-offer__ic ctx-offer__ic--c"></span><span><b>Strefa Premium</b><small>Fast Track na lotniskach</small></span></div>
+            <div class="ctx-offer" style="--i:1"><span class="ctx-offer__ic ctx-offer__ic--b"></span><span><b>Super Okazja</b><small>Tylko przez weekend</small></span></div>
+            <div class="ctx-offer" style="--i:0"><span class="ctx-offer__ic ctx-offer__ic--a"></span><span><b>Oferta specjalna</b><small>Więcej punktów u Partnera</small></span><em>Nowa</em></div>
+          </div>
+        </div>
         <div class="slide__text">
           <h1 class="slide__title"><span class="ln"><span>Szybciej</span></span><span class="ln"><span>z ofertami specjalnymi</span></span></h1>
           <p class="slide__lead">Limitowane oferty u Partnerów dają więcej punktów, a w Strefie Premium czekają dodatkowe korzyści.</p>
@@ -134,20 +168,11 @@
           <p class="eyebrow">Krok 1 z 3</p>
           <h1 class="sheet__title">Sprawdź swoją kartę</h1>
           <p class="sheet__lead">Wystarczy 8 pierwszych cyfr. Po nich poznamy Twój bank i sprawdzimy, czy karta bierze udział.</p>
-          <label class="paycard" for="bin" id="paycard">
-            <input class="paycard__input" id="bin" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="8" aria-label="Pierwsze 8 cyfr karty">
-            <span class="paycard__shine" aria-hidden="true"></span>
-            <span class="paycard__bank" aria-hidden="true">Bank przykładowy</span>
-            <span class="paycard__chip" aria-hidden="true"></span>
-            <span class="paycard__num" id="pc-num" aria-hidden="true"><span class="pc-group"><i data-i="0">•</i><i data-i="1">•</i><i data-i="2">•</i><i data-i="3">•</i></span><span class="pc-group"><i data-i="4">•</i><i data-i="5">•</i><i data-i="6">•</i><i data-i="7">•</i></span><span class="pc-group"><i data-i="8">•</i><i data-i="9">•</i><i data-i="10">•</i><i data-i="11">•</i></span><span class="pc-group"><i data-i="12">•</i><i data-i="13">•</i><i data-i="14">•</i><i data-i="15">•</i></span></span>
-            <span class="paycard__label" aria-hidden="true">Wpisz pierwsze 8 cyfr</span>
-            <span class="paycard__net" aria-hidden="true">
-              <svg viewBox="0 0 160 100">
-                <circle class="pn-o pn-o--a" cx="50" cy="50" r="48"/><circle class="pn-o pn-o--b" cx="110" cy="50" r="48"/>
-                <circle class="pn-f pn-f--a" cx="50" cy="50" r="50" fill="#EB001B"/><circle class="pn-f pn-f--b" cx="110" cy="50" r="50" fill="#F79E1B"/>
-                <path class="pn-l" d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/>
-              </svg>
-              <span class="paycard__visa">VISA</span>
+          <label class="field" for="bin" id="binfield">
+            <span class="field__label">Pierwsze 8 cyfr karty</span>
+            <span class="field__row">
+              <input class="field__input" id="bin" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="9" placeholder="0000 0000">
+              <span class="field__net" aria-hidden="true"><svg viewBox="0 0 160 100"><circle class="nf-a" cx="50" cy="50" r="50" fill="#EB001B"/><circle class="nf-b" cx="110" cy="50" r="50" fill="#F79E1B"/><path class="nf-l" d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg><span class="field__visa">VISA</span></span>
             </span>
           </label>
           <div class="result" id="bin-result" aria-live="polite">
@@ -237,6 +262,7 @@
       <h2 class="panel__title">Panel prototypu</h2>
       <p class="panel__group">Onboarding</p>
       <div class="panel__opts" data-group="variant">
+        <button type="button" data-val="kontekst"><b>Kontekst</b><small>Karta, cel i oferty, które wjeżdżają</small></button>
         <button type="button" data-val="3d"><b>Obiekt 3D na żywo</b><small>WebGL, obręcze zmieniają formę</small></button>
         <button type="button" data-val="render"><b>Render z Blendera</b><small>Pętla wideo i światło za palcem</small></button>
         <button type="button" data-val="foto"><b>Zdjęcia</b><small>Paralaksa i szklane etykiety</small></button>
