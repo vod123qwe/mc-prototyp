@@ -15,13 +15,24 @@ const slides = $$('.slide', onb);
 const bars = $$('.stories__bar', onb);
 const PRESET = ['s0', 's1', 's2'];
 const qv = new URLSearchParams(location.search).get('v');
-let variant = ['foto', '3d', 'render', 'kontekst'].includes(qv) ? qv : (localStorage.getItem('bc-variant-v2') || 'kontekst');
+let variant = ['foto', '3d', 'render', 'kontekst', 'marka'].includes(qv) ? qv : (localStorage.getItem('bc-variant-v2') || 'kontekst');
 const ph = $('#ph'), phImgs = $$('.ph__img'), phChips = $$('.ph__chip');
 const rvid = $('#rvid');
+/* Light chrome (status bar, page and home-indicator area) when the visible screen is light */
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+function setThemeColor(c) { if (themeMeta) themeMeta.setAttribute('content', c); }
+function syncChrome(sheetOpen) {
+  const open = sheetOpen === undefined ? app.classList.contains('has-sheet') : sheetOpen;
+  const light = open || variant === 'marka';
+  document.documentElement.classList.toggle('is-light', light);
+  setThemeColor(light ? '#FBF9F6' : '#0E0D0C');
+}
 function applyVariant() {
   onb.classList.toggle('v-foto', variant === 'foto');
   onb.classList.toggle('v-render', variant === 'render');
   onb.classList.toggle('v-ctx', variant === 'kontekst');
+  onb.classList.toggle('v-mk', variant === 'marka');
+  syncChrome();
   if (rvid) { if (variant === 'render') rvid.play().catch(() => {}); else rvid.pause(); }
 }
 applyVariant();
@@ -125,7 +136,7 @@ async function playIntro() {
   stopSlider(); await closeSheets();
   onb.classList.add('is-pre'); onb.classList.remove('gl-on');
   goTo(0);
-  intro.hidden = false; intro.className = 'intro';
+  intro.hidden = false; intro.className = 'intro' + (variant === 'marka' ? ' intro--light' : '');
 
   if (reduce) {
     intro.hidden = true;
@@ -140,8 +151,8 @@ async function playIntro() {
   await wait(800);
   intro.classList.add('is-fill');          // colours fill one by one, lens last
   await wait(1150);
-  intro.classList.add('is-hollow');        // colour leaves, outlines stay
-  await wait(520);
+  if (variant !== 'marka') { intro.classList.add('is-hollow'); await wait(520); } // colour leaves, outlines stay
+  else await wait(200);
 
   if (use3d()) {
     anchorHero();
@@ -168,29 +179,70 @@ brandBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 $('#devzone').addEventListener('click', () => openPanel());
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('is-on'), 1600); }
 
-/* Prototype panel: variants side by side, one tap away */
+/* Prototype panel: this screen first, global settings next to it */
 const panel = $('#panel');
-function syncPanel() {
-  $$('[data-group="variant"] button', panel).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.val === variant)));
+let loginV = localStorage.getItem('bc-login') || 'kafle';
+let cardV = localStorage.getItem('bc-card') || 'pole';
+function applyScreens() {
+  $('#login').classList.toggle('login--lista', loginV === 'lista');
+  $('#join').classList.toggle('card--podglad', cardV === 'podglad');
+}
+applyScreens();
+const PAGES = {
+  onboarding: { title: 'Onboarding', get: () => variant, set: (v) => setVariant(v), opts: [
+    ['kontekst', 'Kontekst', 'Karta, cel i oferty, które wjeżdżają'],
+    ['marka', 'Marka Mastercard', 'Jasny, zdjęcia w kołach, jak mastercard.com'],
+    ['3d', 'Obiekt 3D na żywo', 'WebGL, obręcze zmieniają formę'],
+    ['render', 'Render z Blendera', 'Pętla wideo i światło za palcem'],
+    ['foto', 'Zdjęcia', 'Pełny kadr z paralaksą'] ] },
+  login: { title: 'Logowanie: wybór sposobu', get: () => loginV, set: (v) => { loginV = v; localStorage.setItem('bc-login', v); applyScreens(); }, opts: [
+    ['kafle', 'Duże kafle z ikonami', 'Obecne'],
+    ['lista', 'Lista z obrysem', 'Zwarta, pierwsza wersja'] ] },
+  card: { title: 'Rejestracja: pole karty', get: () => cardV, set: (v) => { cardV = v; localStorage.setItem('bc-card', v); applyScreens(); }, opts: [
+    ['pole', 'Minimalne pole', 'Obecne, sygnet pojawia się w polu'],
+    ['podglad', 'Pole z podglądem karty', 'Szkic karty wypełnia się cyframi'] ] },
+};
+function currentPage() {
+  if (!openSheet) return 'onboarding';
+  if (openSheet.id === 'login') return 'login';
+  if (openSheet.id === 'join' && step === 1) return 'card';
+  return null;
+}
+function renderPanel(tab) {
+  const conf = PAGES[currentPage()];
+  tab = tab || (conf ? 'page' : 'global');
+  $$('.panel__tab', panel).forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  $$('.panel__pane', panel).forEach((p) => (p.hidden = p.dataset.pane !== tab));
+  const box = $('#panel-page');
+  if (conf) {
+    box.innerHTML = `<p class="panel__group">${conf.title}</p><div class="panel__opts">${conf.opts.map(([v, t, d]) => `<button type="button" data-val="${v}" aria-pressed="${conf.get() === v}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`;
+    $$('button', box).forEach((b) => b.addEventListener('click', () => { conf.set(b.dataset.val); renderPanel('page'); }));
+  } else box.innerHTML = '<p class="panel__empty">Ten ekran nie ma jeszcze wariantów. Ustawienia globalne są w drugiej zakładce.</p>';
   $$('[data-group="subs"] button', panel).forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.val === 'dark') === darkSubs)));
 }
 function setVariant(v) {
   variant = v; localStorage.setItem('bc-variant-v2', v); applyVariant();
   if (v === '3d' && hero) { anchorHero(); hero.go(PRESET[idx], { snap: true }); hero.start(); onb.classList.add('gl-on'); }
   else if (hero) hero.stop();
-  syncPanel();
 }
-function setSubs(v) { darkSubs = v === 'dark'; localStorage.setItem('bc-subs', v); syncPanel(); }
+function setSubs(v) { darkSubs = v === 'dark'; localStorage.setItem('bc-subs', v); renderPanel('global'); }
 function openPanel() {
   if (navigator.vibrate) navigator.vibrate(10);
-  syncPanel(); panel.hidden = false; paused = true;
+  renderPanel(); panel.hidden = false; paused = true;
   requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open')));
 }
 function closePanel() { panel.classList.remove('is-open'); paused = false; setTimeout(() => (panel.hidden = true), 420); }
-$$('[data-group="variant"] button', panel).forEach((b) => b.addEventListener('click', () => setVariant(b.dataset.val)));
+$$('.panel__tab', panel).forEach((b) => b.addEventListener('click', () => renderPanel(b.dataset.tab)));
 $$('[data-group="subs"] button', panel).forEach((b) => b.addEventListener('click', () => setSubs(b.dataset.val)));
 $$('[data-panel-close]', panel).forEach((b) => b.addEventListener('click', closePanel));
 panel.querySelector('[data-replay]').addEventListener('click', () => { closePanel(); setTimeout(playIntro, 320); });
+panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-variant-v2', 'bc-variant', 'bc-login', 'bc-card', 'bc-subs'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
+// Fallback for the status-bar tap: long press on the header of the light screens
+$$('.sheet__top').forEach((h) => {
+  let t = 0;
+  h.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; t = setTimeout(openPanel, 550); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => h.addEventListener(ev, () => clearTimeout(t)));
+});
 window.addEventListener('pointermove', (e) => {
   if (variant === '3d') return;
   onb.style.setProperty('--px', ((e.clientX / innerWidth) - 0.5).toFixed(3));
@@ -200,8 +252,6 @@ window.addEventListener('pointermove', (e) => {
 /* ---------------- Light sheets: native iOS page sheet + push between steps ---------------- */
 let openSheet = null;
 let onbHideT = 0;
-const themeMeta = document.querySelector('meta[name="theme-color"]');
-function setThemeColor(c) { if (themeMeta) themeMeta.setAttribute('content', c); }
 const ICONS = {
   check: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   alert: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6.5M12 17v.3"/></svg>',
@@ -218,7 +268,7 @@ function presentSheet(id) {
   requestAnimationFrame(() => requestAnimationFrame(() => { sheet.classList.add('is-open'); app.classList.add('has-sheet'); }));
   // once the screen covers everything, take the dark onboarding out (nothing can show through the keyboard)
   clearTimeout(onbHideT); onbHideT = setTimeout(() => { if (openSheet) onb.style.visibility = 'hidden'; }, 520);
-  setThemeColor('#FBF9F6'); document.documentElement.classList.add('is-light');
+  syncChrome(true);
 }
 
 function dismissSheet() {
@@ -229,7 +279,7 @@ function dismissSheet() {
   clearTimeout(onbHideT); onb.style.visibility = '';
   sheet.classList.remove('is-open');
   app.classList.remove('has-sheet');
-  setThemeColor('#0E0D0C'); document.documentElement.classList.remove('is-light');
+  syncChrome(false);
   const done = () => { sheet.hidden = true; resetJoin(); };
   if (reduce) done(); else sheet.addEventListener('transitionend', function te(e) { if (e.target !== sheet) return; sheet.removeEventListener('transitionend', te); done(); });
   startSlider();
@@ -237,7 +287,7 @@ function dismissSheet() {
 async function closeSheets() { // instant, used when the intro replays
   if (!openSheet) return;
   openSheet.classList.remove('is-open'); openSheet.hidden = true; openSheet = null;
-  app.classList.remove('has-sheet'); document.documentElement.classList.remove('is-light'); clearTimeout(onbHideT); onb.style.visibility = ''; resetJoin();
+  app.classList.remove('has-sheet'); syncChrome(false); clearTimeout(onbHideT); onb.style.visibility = ''; resetJoin();
 }
 
 $$('[data-go]').forEach((b) => b.addEventListener('click', () => presentSheet(b.dataset.go)));
@@ -315,7 +365,20 @@ const binfield = $('#binfield');
 const holdStill = () => { if (window.scrollY || document.scrollingElement.scrollTop) window.scrollTo(0, 0); };
 bin.addEventListener('focus', () => { holdStill(); setTimeout(holdStill, 60); setTimeout(holdStill, 320); });
 window.addEventListener('scroll', holdStill, { passive: true });
-function fieldState(k) { binfield.classList.remove('is-mc', 'is-visa', 'is-unknown', 'is-checking'); if (k) { void binfield.offsetWidth; binfield.classList.add(k); } }
+const paycardEl = $('#paycard'), pcSlots = $$('#pc-num i');
+function fieldState(k) {
+  [binfield, paycardEl].forEach((el) => { el.classList.remove('is-mc', 'is-visa', 'is-unknown', 'is-checking'); if (k) { void el.offsetWidth; el.classList.add(k); } });
+}
+function renderCard(digits) {
+  pcSlots.forEach((el, i) => {
+    const d = digits[i];
+    if (d !== undefined) { if (el.textContent !== d) { el.textContent = d; el.classList.remove('is-set'); void el.offsetWidth; el.classList.add('is-set'); } }
+    else { el.textContent = '•'; el.classList.remove('is-set'); }
+    el.classList.toggle('is-caret', i === Math.min(digits.length, 7));
+  });
+}
+bin.addEventListener('focus', () => paycardEl.classList.add('is-focus'));
+bin.addEventListener('blur', () => paycardEl.classList.remove('is-focus'));
 const digitsEl = $('#bin-digits');
 const PH = '0000 0000';
 let shown = '';
@@ -333,7 +396,7 @@ renderDigits('');
 bin.addEventListener('input', () => {
   const digits = bin.value.replace(/\D/g, '').slice(0, 8);
   bin.value = digits.length > 4 ? digits.slice(0, 4) + ' ' + digits.slice(4) : digits;
-  renderDigits(bin.value);
+  renderDigits(bin.value); renderCard(digits);
   clearTimeout(checkTimer); next1.disabled = true; fieldState('');
   if (digits.length < 8) { res.className = 'result'; return; }
   setResult('loading', 'Sprawdzamy kartę', 'Chwila'); fieldState('is-checking');
@@ -367,7 +430,7 @@ goalGo.addEventListener('click', () => {
 
 function resetJoin() {
   clearTimeout(checkTimer);
-  bin.value = ''; res.className = 'result'; next1.disabled = true; fieldState(''); renderDigits('');
+  bin.value = ''; res.className = 'result'; next1.disabled = true; fieldState(''); renderDigits(''); renderCard('');
   $$('.goal-tile', join).forEach((x) => x.classList.remove('is-selected')); goalGo.disabled = true; goal = '';
   showStep(1);
 }

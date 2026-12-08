@@ -57,6 +57,11 @@
     <div class="slides" id="slides">
       <article class="slide is-active" data-slide="0">
         <div class="slide__visual" aria-hidden="true">
+          <div class="mk">
+            <div class="mk__circle"><span class="mk__img" style="background-image:url(https://images.unsplash.com/photo-1784037076368-fb4a699076e5?w=800&h=800&fit=crop&q=72&auto=format)"></span></div>
+            <svg class="mk__orbit" viewBox="0 0 400 400" preserveAspectRatio="none"><path d="M-10 300 C 90 60, 300 10, 410 150"/></svg>
+            <span class="mk__pill"><i></i>Kolacja na mieście<b>+8 pkt</b></span>
+          </div>
           <div class="ctx ctx--pay" aria-hidden="true">
             <span class="ctx-glow"></span>
             <div class="ctx-card">
@@ -79,6 +84,11 @@
       </article>
       <article class="slide" data-slide="1">
         <div class="slide__visual" aria-hidden="true">
+          <div class="mk">
+            <div class="mk__circle"><span class="mk__img" style="background-image:url(https://images.unsplash.com/photo-1767570076534-abf94ea2ec61?w=800&h=800&fit=crop&q=72&auto=format)"></span></div>
+            <svg class="mk__orbit" viewBox="0 0 400 400" preserveAspectRatio="none"><path d="M-10 300 C 90 60, 300 10, 410 150"/></svg>
+            <span class="mk__pill"><i></i>Bilet na koncert<b>800 pkt</b></span>
+          </div>
           <div class="ctx ctx--goal" aria-hidden="true">
             <span class="ctx-glow"></span>
             <svg class="ctx-ring" viewBox="0 0 240 240">
@@ -100,6 +110,11 @@
       </article>
       <article class="slide" data-slide="2">
         <div class="slide__visual" aria-hidden="true">
+          <div class="mk">
+            <div class="mk__circle"><span class="mk__img" style="background-image:url(https://images.unsplash.com/photo-1664979602939-8455c677a87d?w=800&h=800&fit=crop&q=72&auto=format)"></span></div>
+            <svg class="mk__orbit" viewBox="0 0 400 400" preserveAspectRatio="none"><path d="M-10 300 C 90 60, 300 10, 410 150"/></svg>
+            <span class="mk__pill"><i></i>Fast Track<b>Strefa Premium</b></span>
+          </div>
           <div class="ctx ctx--offers" aria-hidden="true">
             <span class="ctx-glow"></span>
             <div class="ctx-offer" style="--i:2"><span class="ctx-offer__ic ctx-offer__ic--c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13.5l7-1.5L14.5 4l2 .5-2 7.5 5-1 1.5-2 1.5.5-1 4-4 1.5-6 3.5-2-.5 2.5-4-5 1-1.5-1.5z"/></svg></span><span><b>Strefa Premium</b><small>Fast Track na lotniskach</small></span></div>
@@ -170,6 +185,13 @@
           <p class="eyebrow">Krok 1 z 3</p>
           <h1 class="sheet__title">Sprawdź swoją kartę</h1>
           <p class="sheet__lead">Wystarczy 8 pierwszych cyfr. Po nich poznamy Twój bank i sprawdzimy, czy karta bierze udział.</p>
+          <div class="paycard paycard--preview" id="paycard" aria-hidden="true">
+            <span class="paycard__shine"></span>
+            <span class="paycard__bank">Bank przykładowy</span>
+            <span class="paycard__chip"></span>
+            <span class="paycard__num" id="pc-num"><span class="pc-group"><i data-i="0">•</i><i data-i="1">•</i><i data-i="2">•</i><i data-i="3">•</i></span><span class="pc-group"><i data-i="4">•</i><i data-i="5">•</i><i data-i="6">•</i><i data-i="7">•</i></span><span class="pc-group"><i data-i="8">•</i><i data-i="9">•</i><i data-i="10">•</i><i data-i="11">•</i></span><span class="pc-group"><i data-i="12">•</i><i data-i="13">•</i><i data-i="14">•</i><i data-i="15">•</i></span></span>
+            <span class="paycard__net"><svg viewBox="0 0 160 100"><circle class="pn-f pn-f--a" cx="50" cy="50" r="50" fill="#EB001B"/><circle class="pn-f pn-f--b" cx="110" cy="50" r="50" fill="#F79E1B"/><path class="pn-l" d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg><span class="paycard__visa">VISA</span></span>
+          </div>
           <label class="field" for="bin" id="binfield">
             <span class="field__label">Pierwsze 8 cyfr karty</span>
             <span class="field__row">
@@ -261,18 +283,18 @@
     <div class="panel__scrim" data-panel-close></div>
     <div class="panel__card" role="dialog" aria-label="Panel prototypu">
       <span class="panel__grab" aria-hidden="true"></span>
-      <h2 class="panel__title">Panel prototypu</h2>
-      <p class="panel__group">Onboarding</p>
-      <div class="panel__opts" data-group="variant">
-        <button type="button" data-val="kontekst"><b>Kontekst</b><small>Karta, cel i oferty, które wjeżdżają</small></button>
-        <button type="button" data-val="3d"><b>Obiekt 3D na żywo</b><small>WebGL, obręcze zmieniają formę</small></button>
-        <button type="button" data-val="render"><b>Render z Blendera</b><small>Pętla wideo i światło za palcem</small></button>
-        <button type="button" data-val="foto"><b>Zdjęcia</b><small>Paralaksa i szklane etykiety</small></button>
+      <div class="panel__tabs" role="tablist">
+        <button class="panel__tab" type="button" role="tab" data-tab="page">Ten ekran</button>
+        <button class="panel__tab" type="button" role="tab" data-tab="global">Globalne</button>
       </div>
-      <p class="panel__group">Logowanie i rejestracja</p>
-      <div class="panel__opts" data-group="subs">
-        <button type="button" data-val="light"><b>Jasne, pełny ekran</b><small>Domyślne</small></button>
-        <button type="button" data-val="dark"><b>Ciemne</b><small>Kopia rezerwowa</small></button>
+      <div class="panel__pane" data-pane="page"><div id="panel-page"></div></div>
+      <div class="panel__pane" data-pane="global" hidden>
+        <p class="panel__group">Logowanie i rejestracja</p>
+        <div class="panel__opts" data-group="subs">
+          <button type="button" data-val="light"><b>Jasne, pełny ekran</b><small>Domyślne</small></button>
+          <button type="button" data-val="dark"><b>Ciemne</b><small>Kopia rezerwowa</small></button>
+        </div>
+        <button class="btn btn--secondary panel__reset" type="button" data-reset>Wyczyść ustawienia prototypu</button>
       </div>
       <div class="panel__actions">
         <button class="btn btn--secondary" type="button" data-replay>Odtwórz intro</button>
@@ -280,6 +302,7 @@
       </div>
     </div>
   </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Intro: outlines draw, fill, go hollow, hand over to the 3D rings -->
