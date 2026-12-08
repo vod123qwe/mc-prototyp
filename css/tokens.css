@@ -8,15 +8,15 @@
 
   /* Primitives: neutrals */
   --n-0: #000000;
-  --n-950: #0A0A0B;
-  --n-900: #121214;
-  --n-850: #18181B;
-  --n-800: #202024;
-  --n-700: #2C2C31;
-  --n-500: #6E6A64;
-  --n-300: #A7A29A;
-  --n-100: #E9E5DE;
-  --n-50: #F4F1EC;
+  --n-950: #0E0D0C;
+  --n-900: #161513;
+  --n-850: #1D1B19;
+  --n-800: #26231F;
+  --n-700: #34302B;
+  --n-500: #78716A;
+  --n-300: #AFA89F;
+  --n-100: #ECE6DE;
+  --n-50: #F6F2EC;
 
   /* Semantic: surfaces */
   --color-bg: var(--n-950);
@@ -82,14 +82,14 @@
   --dur-slide: 5000ms;
 
   /* Light theme (forms after onboarding) */
-  --l-bg: #FFFFFF;
-  --l-surface: #F6F4F0;
-  --l-surface-2: #EFECE6;
-  --l-line: rgba(17, 17, 17, 0.10);
-  --l-line-strong: rgba(17, 17, 17, 0.18);
-  --l-text: #111112;
-  --l-text-muted: #66625B;
-  --l-accent-text: #C24100;   /* orange for text on white, 4.6:1 */
+  --l-bg: #FBF9F6;
+  --l-surface: #F2EEE8;
+  --l-surface-2: #E8E2D9;
+  --l-line: rgba(26, 23, 20, 0.10);
+  --l-line-strong: rgba(26, 23, 20, 0.18);
+  --l-text: #1A1714;
+  --l-text-muted: #6B645C;
+  --l-accent-text: #C24100;   /* orange for text on the warm white, 4.9:1 */
 
   /* Safe areas */
   --safe-top: env(safe-area-inset-top, 0px);

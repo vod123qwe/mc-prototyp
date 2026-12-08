@@ -216,7 +216,7 @@ function presentSheet(id) {
   app.style.setProperty('--sheet-p', 1);
   if (id === 'join' && step === 1) bin.focus({ preventScroll: true }); // keyboard opens in the same tap
   requestAnimationFrame(() => requestAnimationFrame(() => { sheet.classList.add('is-open'); app.classList.add('has-sheet'); }));
-  setThemeColor('#FFFFFF');
+  setThemeColor('#FBF9F6');
 }
 
 function dismissSheet() {
@@ -226,7 +226,7 @@ function dismissSheet() {
   sheet.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1);
   sheet.classList.remove('is-open');
   app.classList.remove('has-sheet');
-  setThemeColor('#0A0A0B');
+  setThemeColor('#0E0D0C');
   const done = () => { sheet.hidden = true; resetJoin(); };
   if (reduce) done(); else sheet.addEventListener('transitionend', function te(e) { if (e.target !== sheet) return; sheet.removeEventListener('transitionend', te); done(); });
   startSlider();
