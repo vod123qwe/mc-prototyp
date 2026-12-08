@@ -19,7 +19,7 @@ let wordIdx = 0;
 $$('.slide__title').forEach((t) => { wordIdx = 0; $$('.ln > span', t).forEach((line) => { line.innerHTML = line.textContent.split(' ').map((w) => `<span class="w" style="--wi:${wordIdx++}">${w}</span>`).join(' '); }); });
 const qv = new URLSearchParams(location.search).get('v');
 const VARIANTS = ['foto', '3d', 'render', 'kontekst', 'jasny'];
-const storedV = localStorage.getItem('bc-variant-v2');
+const storedV = localStorage.getItem('bc-variant-v3');
 let variant = VARIANTS.includes(qv) ? qv : (VARIANTS.includes(storedV) ? storedV : 'kontekst');
 const ph = $('#ph'), phImgs = $$('.ph__img'), phChips = $$('.ph__chip');
 const rvid = $('#rvid');
@@ -241,7 +241,7 @@ function renderPanel(tab) {
   $$('[data-group="subs"] button', panel).forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.val === 'dark') === darkSubs)));
 }
 function setVariant(v) {
-  variant = v; localStorage.setItem('bc-variant-v2', v); applyVariant();
+  variant = v; localStorage.setItem('bc-variant-v3', v); applyVariant();
   if (v === '3d' && hero) { anchorHero(); hero.go(PRESET[idx], { snap: true }); hero.start(); onb.classList.add('gl-on'); }
   else if (hero) hero.stop();
 }
@@ -256,7 +256,7 @@ $$('.panel__tab', panel).forEach((b) => b.addEventListener('click', () => render
 $$('[data-group="subs"] button', panel).forEach((b) => b.addEventListener('click', () => setSubs(b.dataset.val)));
 $$('[data-panel-close]', panel).forEach((b) => b.addEventListener('click', closePanel));
 panel.querySelector('[data-replay]').addEventListener('click', () => { closePanel(); setTimeout(playIntro, 320); });
-panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-variant-v2', 'bc-variant', 'bc-login', 'bc-card', 'bc-subs'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
+panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-variant-v3', 'bc-variant-v2', 'bc-variant', 'bc-login', 'bc-card', 'bc-subs'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
 // Fallback for the status-bar tap: long press on the header of the light screens
 $$('.sheet__top').forEach((h) => {
   let t = 0;

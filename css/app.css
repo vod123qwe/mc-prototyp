@@ -627,3 +627,62 @@ html.is-light .app { background: var(--l-bg); }
 .fake-field { display: grid; gap: 6px; padding: 14px 16px; border-radius: 16px; background: var(--l-surface); }
 .fake-field span { font: 600 0.75rem/1 var(--font-sans); color: var(--l-text-muted); }
 .fake-field b { font: 600 1.0625rem/1.2 var(--font-sans); color: #B2A99E; letter-spacing: 0.04em; }
+
+/* ---------- Kontekst, slide 1: light, metal card, glass card ---------- */
+/* Two soft lights in brand colours: the glass in front blurs and bends them */
+.ctx-orb { width: 150px; height: 150px; border-radius: 50%; filter: blur(30px); opacity: 0; transition: opacity 1400ms var(--ease-out); }
+.ctx-orb--a { background: #EB001B; transform: translate(-58px, -12px); animation: orb-a 9s var(--ease-in-out) infinite alternate; }
+.ctx-orb--b { background: #F79E1B; transform: translate(52px, 18px); animation: orb-b 11s var(--ease-in-out) infinite alternate; }
+@keyframes orb-a { to { transform: translate(-44px, -26px) scale(1.08); } }
+@keyframes orb-b { to { transform: translate(40px, 30px) scale(0.94); } }
+.onb:not(.is-pre) .slide.is-active .ctx-orb--a { opacity: 0.55; }
+.onb:not(.is-pre) .slide.is-active .ctx-orb--b { opacity: 0.42; }
+
+/* Metal card sits behind, turned a little more */
+.ctx--pay .ctx-card { width: min(66%, 248px); z-index: 1; }
+.onb:not(.is-pre) .slide.is-active .ctx--pay .ctx-card {
+  transform: perspective(900px) translate(-40px, -46px) rotateX(calc(var(--py, 0) * -8deg)) rotateY(calc(var(--px, 0) * 12deg)) rotateZ(-13deg); }
+.ctx-card__chip { width: 15%; height: auto; aspect-ratio: 4 / 3; background: none !important; padding: 0; display: block; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.5)); }
+.ctx-card__light { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle at calc(30% + var(--px, 0) * 70%) calc(18% + var(--py, 0) * 50%), rgba(255, 214, 170, 0.22), transparent 42%),
+              radial-gradient(120% 60% at 0% 100%, rgba(255, 95, 0, 0.16), transparent 60%);
+  transition: background 500ms var(--ease-out); }
+.ctx-card__num { background: linear-gradient(180deg, #F7F1E8 0%, #C9C0B4 55%, #8E867C 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.8)); font-size: 0.8125rem; }
+.ctx-card__label { letter-spacing: 0.14em; }
+
+/* Glass card in front: blur, light edge, a hint of dispersion */
+.ctx-glass { position: relative; z-index: 2; width: min(68%, 254px); aspect-ratio: 1.586; border-radius: 18px; overflow: hidden; padding: 14px 16px;
+  display: grid; grid-template-rows: auto 1fr auto auto; gap: 6px; color: #fff;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.03));
+  -webkit-backdrop-filter: blur(20px) saturate(1.8) brightness(1.06); backdrop-filter: blur(20px) saturate(1.8) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 1px 0 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+              inset 3px 0 8px -2px rgba(235, 0, 27, 0.30), inset -3px 0 8px -2px rgba(247, 158, 27, 0.30),
+              0 34px 60px -22px rgba(0, 0, 0, 0.7);
+  opacity: 0; transform: perspective(900px) translate(70px, 90px) rotateZ(4deg) scale(0.94);
+  transition: transform 1000ms 140ms cubic-bezier(0.2, 1.1, 0.3, 1), opacity 600ms 140ms var(--ease-out); }
+.onb:not(.is-pre) .slide.is-active .ctx-glass { opacity: 1;
+  transform: perspective(900px) translate(30px, 66px) rotateX(calc(var(--py, 0) * -7deg)) rotateY(calc(var(--px, 0) * 11deg)) rotateZ(-3deg); }
+.ctx-glass::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.ctx-glass__spec { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(70% 55% at calc(20% + var(--px, 0) * 60%) -10%, rgba(255, 255, 255, 0.28), transparent 60%),
+              linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.10) 50%, transparent 60%);
+  background-size: 100% 100%, 260% 100%; background-position: 0 0, calc(120% - var(--px, 0) * 40%) 0; transition: background-position 600ms var(--ease-out); }
+.ctx-glass > :not(.ctx-glass__spec) { position: relative; }
+.ctx-glass__top { display: flex; justify-content: space-between; align-items: center; }
+.ctx-glass__top b { font: 700 0.625rem/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); }
+.ctx-glass__top i { font: 700 0.625rem/1 var(--font-sans); font-style: normal; padding: 5px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.18); }
+.ctx-glass__pts { align-self: end; display: flex; align-items: baseline; gap: 6px; }
+.ctx-glass__pts b { font: 800 1.875rem/1 var(--font-sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25); }
+.ctx-glass__pts small { font: 700 0.8125rem/1 var(--font-sans); color: rgba(255, 255, 255, 0.7); }
+.ctx-glass__bar { height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.ctx-glass__bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #F79E1B, #FF5F00, #EB001B); box-shadow: 0 0 10px rgba(255, 95, 0, 0.7); transition: width 1600ms 700ms var(--ease-out); }
+.onb:not(.is-pre) .slide.is-active .ctx-glass__bar i { width: 88%; }
+.ctx-glass__foot { font: 600 0.6875rem/1.2 var(--font-sans); color: rgba(255, 255, 255, 0.72); }
+.ctx--pay .ctx-pt { z-index: 3; }
+/* light variant: glass reads on cream too */
+.onb.v-light .ctx-orb--a { opacity: 0.35 !important; }
+.onb.v-light .ctx-orb--b { opacity: 0.3 !important; }
+.onb.v-light .ctx-glass { color: var(--l-text); background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25)); }
+.onb.v-light .ctx-glass__top b, .onb.v-light .ctx-glass__foot, .onb.v-light .ctx-glass__pts small { color: var(--l-text-muted); }
