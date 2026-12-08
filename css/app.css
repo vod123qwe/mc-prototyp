@@ -735,7 +735,7 @@ html.is-light .app { background: var(--l-bg); }
 /* points: same material family as the card, float at their own depth */
 .ctx-pt--card { background: linear-gradient(160deg, rgba(48, 44, 40, 0.78), rgba(24, 22, 20, 0.82)); border: 0;
   box-shadow: inset 0 0.5px 0 rgba(255, 244, 230, 0.28), inset 0 0 0 0.5px rgba(255, 244, 230, 0.12), 0 10px 24px -8px rgba(0, 0, 0, 0.7);
-  padding: 7px 14px 7px 7px; border-radius: 13px; column-gap: 9px; }
+  padding: 8px 20px 8px 8px; border-radius: 14px; column-gap: 11px; }
 .ctx-pt--card::before { display: none; }
 .ctx-pt--card .ctx-pt__ic { width: 28px; height: 28px; border-radius: 9px; background: rgba(255, 95, 0, 0.14); color: #FFB27A; box-shadow: inset 0 0 0 0.5px rgba(255, 158, 27, 0.3); }
 .ctx-pt--card .ctx-pt__ic svg { width: 16px; height: 16px; }

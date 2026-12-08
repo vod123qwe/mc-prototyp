@@ -1,8 +1,9 @@
 // Slide 1 hero: one real payment card rendered in WebGL.
 // ISO/IEC 7810 ID-1 proportions: 85.60 x 53.98 mm, corner radius 3.18 mm, 0.76 mm thick.
 // Brushed graphite face (anisotropic metal), polished metal edge, printed details, gold chip.
-// Optional floating dust: soft out-of-focus specks that give the scene depth.
+// Optional dust motes from the Skate workshop (js/dust.js), lit by a soft shaft of light from the top left.
 import * as THREE from 'three';
+import { createDust } from './dust.js';
 
 const MM = 2 / 85.6;                       // scene units per millimetre (card is 2 units wide)
 const W = 85.6 * MM, H = 53.98 * MM, R = 3.18 * MM, T = 0.76 * MM;
@@ -89,47 +90,13 @@ export function createCard(canvas, { texUrl }) {
   cardGroup.add(card, printMesh, chip);
   const pivot = new THREE.Group(); pivot.add(cardGroup); scene.add(pivot);
 
-  /* ---------- dust: out-of-focus specks in front of and behind the card ---------- */
-  const N = 38;
-  const pos = new Float32Array(N * 3), seed = new Float32Array(N);
-  for (let i = 0; i < N; i++) {
-    pos[i * 3] = (Math.random() - 0.5) * 4.2;
-    pos[i * 3 + 1] = (Math.random() - 0.5) * 3.4;
-    pos[i * 3 + 2] = (Math.random() - 0.5) * 4.5;
-    seed[i] = Math.random();
-  }
-  const dustGeo = new THREE.BufferGeometry();
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  dustGeo.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
-  const dustMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, premultipliedAlpha: true,
-    uniforms: { uTime: { value: 0 }, uPx: { value: renderer.getPixelRatio() }, uOn: { value: 1 } },
-    vertexShader: `
-      attribute float seed; uniform float uTime, uPx; varying float vA, vBlur;
-      void main(){
-        vec3 p = position;
-        p.y = mod(position.y + 1.7 + uTime * (0.035 + seed * 0.05), 3.4) - 1.7;
-        p.x += sin(uTime * 0.3 + seed * 20.0) * 0.08;
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        float dist = -mv.z;
-        float defocus = abs(dist - 7.2);            // camera focuses on the card plane
-        vBlur = clamp(defocus / 2.2, 0.0, 1.0);
-        gl_PointSize = uPx * (1.6 + defocus * 7.0) * (0.6 + seed * 0.6);
-        vA = (0.42 - vBlur * 0.3) * (0.35 + seed * 0.65) * smoothstep(1.7, 1.2, abs(p.y));
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: `
-      uniform float uOn; varying float vA, vBlur;
-      void main(){
-        float d = length(gl_PointCoord - 0.5) * 2.0;
-        float edge = mix(0.15, 0.9, vBlur);
-        float a = smoothstep(1.0, 1.0 - edge, d);
-        float A = a * vA * uOn;
-        gl_FragColor = vec4(vec3(1.0, 0.8, 0.62) * A, A);
-      }`,
-  });
-  const dust = new THREE.Points(dustGeo, dustMat);
-  scene.add(dust);
+  /* ---------- dust: the Skate workshop's motes (js/dust.js), lit only where the light falls ---------- */
+  // light comes from the top left, the same side as the glint on the card
+  const beam = { from: new THREE.Vector3(-3.2, 3.0, 1.2), dir: new THREE.Vector3(1.1, -1.0, -0.35), radius: 1.4, gain: 2.4 };
+  const DUST = { count: 150, size: 0.034, speed: 1.6, drift: 1.6, opacity: 0.85, color: '#ffe8cc', soft: 0.15, shimmer: 0.35, beam };
+  const dustFx = createDust(THREE, { ...DUST, box: { x0: -2.6, x1: 2.6, y0: -1.9, y1: 1.9, z0: -1.6, z1: 1.8 } });
+  scene.add(dustFx.points);
+  const dustMat = dustFx.points.material;
 
   /* ---------- motion: critically damped springs, no bounce ---------- */
   const state = { dirty: true, running: false, wanted: false, t0: performance.now(),
@@ -172,8 +139,9 @@ export function createCard(canvas, { texUrl }) {
     );
     pivot.position.set(state.drag * 0.6, off * 0.9 + Math.sin(t * 0.6) * 0.02, -off * 0.5);
     cardGroup.visible = e > 0.002;
-    dustMat.uniforms.uTime.value = t;
-    dustMat.uniforms.uOn.value = state.dust * Math.min(e * 1.4, 1);
+    dustFx.update(dt, t);
+    dustMat.opacity = DUST.opacity * (1 - DUST.soft * 0.55) * state.dust * Math.min(e * 1.4, 1);
+    dustFx.points.visible = dustMat.opacity > 0.001;
     renderer.render(scene, camera);
     if (!state.wanted && Math.abs(state.enter - state.enterTo) < 0.001 && Math.abs(state.drag) < 0.001) stopNow();
   }
