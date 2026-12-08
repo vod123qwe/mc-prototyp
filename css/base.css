@@ -1,6 +1,9 @@
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+/* App feel: the page itself never scrolls, pans or rubber-bands. Screens scroll inside. */
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
 body {
+  position: fixed; inset: 0; width: 100%;
+  touch-action: manipulation;
   background: var(--color-bg);
   color: var(--color-text);
   font: var(--text-body);

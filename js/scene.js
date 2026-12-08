@@ -105,6 +105,7 @@ export function createScene(canvas) {
 
   // Parallax from finger / pointer
   const par = { x: 0, y: 0, tx: 0, ty: 0 };
+  let drag = 0, dragT = 0;
   window.addEventListener('pointermove', (e) => { par.tx = (e.clientX / window.innerWidth - 0.5) * 2; par.ty = (e.clientY / window.innerHeight - 0.5) * 2; }, { passive: true });
   window.addEventListener('pointerup', () => { par.tx = 0; par.ty = 0; }, { passive: true });
 
@@ -119,11 +120,12 @@ export function createScene(canvas) {
     KEYS.forEach((k) => { const a = stiff * (tgt[k] - cur[k]) - c * vel[k]; vel[k] += a * dt; cur[k] += vel[k] * dt; });
     par.x += (par.tx - par.x) * Math.min(dt * 3, 1); par.y += (par.ty - par.y) * Math.min(dt * 3, 1);
     spinAcc += cur.spin * dt;
+    drag += (dragT - drag) * Math.min(dt * 12, 1);
 
     const breathe = Math.sin(t * 0.8) * 0.04 * Math.min(cur.spin * 3, 1);
     group.position.set(cur.x, cur.y + breathe * 0.5, 0);
     group.scale.setScalar(Math.max(cur.s, 0.0001));
-    group.rotation.set(cur.rx + par.y * 0.12, cur.ry + par.x * 0.22 + Math.sin(spinAcc * 0.6) * 0.18 * Math.min(cur.spin * 3, 1), cur.rz);
+    group.rotation.set(cur.rx + par.y * 0.12, cur.ry + drag * 1.1 + par.x * 0.22 + Math.sin(spinAcc * 0.6) * 0.18 * Math.min(cur.spin * 3, 1), cur.rz);
     pivA.position.set(-cur.sep, 0, 0); pivB.position.set(cur.sep, 0, 0);
     pivA.rotation.set(0, cur.ta, 0); pivB.rotation.set(0, cur.tb + spinAcc * 0.5 * cur.w1, 0);
 
@@ -164,5 +166,5 @@ export function createScene(canvas) {
   window.addEventListener('resize', resize);
   resize();
 
-  return { go, introFrom, setHeroAnchor, resize, start, stop, renderOnce: () => renderer.render(scene, camera) };
+  return { go, introFrom, setHeroAnchor, resize, start, stop, setDrag: (v) => { dragT = v; }, renderOnce: () => renderer.render(scene, camera) };
 }
