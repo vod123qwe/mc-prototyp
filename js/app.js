@@ -137,105 +137,149 @@ async function playIntro() {
 }
 $('#replay').addEventListener('click', playIntro);
 
-/* ---------------- Light sheets: the tapped button grows into the sheet ---------------- */
-let openSheet = null, openFrom = null;
-const radiusOf = (el) => Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 28, el.getBoundingClientRect().height / 2);
+/* ---------------- Light sheets: native iOS page sheet + push between steps ---------------- */
+let openSheet = null;
+const ICONS = {
+  check: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  alert: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6.5M12 17v.3"/></svg>',
+};
 
-async function morph(fromRect, toRect, r0, r1, dur) {
-  const a = app.getBoundingClientRect();
-  const m = document.createElement('div'); m.className = 'morph'; app.appendChild(m);
-  const box = (r, rad) => ({ left: `${r.left - a.left}px`, top: `${r.top - a.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: rad });
-  const frames = [box(fromRect, r0), box(toRect, r1)];
-  const anim = m.animate(frames, { duration: dur, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
-  await anim.finished.catch(() => {});
-  return m;
-}
-
-async function openSheetFrom(id, btn) {
+function presentSheet(id) {
   if (darkSubs) return openDark(id + '-dark');
-  const sheet = document.getElementById(id); if (!sheet || openSheet) return;
+  const sheet = document.getElementById(id); if (!sheet) return;
   stopSlider();
-  openSheet = sheet; openFrom = btn;
-  sheet.hidden = false; sheet.classList.remove('is-open', 'is-closing');
-  const target = sheet.getBoundingClientRect();
-  sheet.style.visibility = 'hidden';
-  app.classList.add('has-sheet');
-  const from = btn.getBoundingClientRect();
-  if (reduce) { sheet.style.visibility = ''; sheet.classList.add('is-open'); onSheetOpen(sheet); return; }
-  const m = await morph(from, target, `${radiusOf(btn)}px`, '26px 26px 0 0', 560);
-  sheet.style.visibility = '';
-  await frame(); m.remove();
-  sheet.classList.add('is-open');
-  onSheetOpen(sheet);
+  if (openSheet && openSheet !== sheet) { openSheet.classList.remove('is-open'); openSheet.hidden = true; }
+  openSheet = sheet;
+  sheet.hidden = false;
+  app.style.setProperty('--sheet-p', 1);
+  requestAnimationFrame(() => requestAnimationFrame(() => { sheet.classList.add('is-open'); app.classList.add('has-sheet'); }));
 }
 
-// Instant close (used when the intro replays)
-async function closeSheets() {
+function dismissSheet() {
   const sheet = openSheet; if (!sheet) return;
-  openSheet = null; openFrom = null; resetCardCheck();
-  sheet.hidden = true; sheet.classList.remove('is-open', 'is-closing'); app.classList.remove('has-sheet');
-}
-
-// Sheet shrinks back into the button it came from
-async function closeToButton() {
-  const sheet = openSheet; if (!sheet) return;
-  const btn = openFrom; openSheet = null; openFrom = null;
-  resetCardCheck();
-  if (reduce || !btn) { sheet.hidden = true; app.classList.remove('has-sheet'); startSlider(); return; }
-  sheet.classList.add('is-closing');
-  await wait(170);
-  const a = app.getBoundingClientRect();
-  const s = sheet.getBoundingClientRect();
-  const m = document.createElement('div'); m.className = 'morph'; app.appendChild(m);
-  sheet.hidden = true; sheet.classList.remove('is-open', 'is-closing');
+  openSheet = null;
+  document.activeElement && document.activeElement.blur();
+  sheet.style.removeProperty('--sheet-dy');
+  sheet.classList.remove('is-open');
   app.classList.remove('has-sheet');
-  await frame();
-  const b = btn.getBoundingClientRect();
-  const box = (r, rad) => ({ left: `${r.left - a.left}px`, top: `${r.top - a.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: rad });
-  const isWhite = btn.classList.contains('btn--primary');
-  const anim = m.animate([
-    { ...box(s, '26px 26px 0 0'), opacity: 1 },
-    { ...box(b, `${radiusOf(btn)}px`), opacity: isWhite ? 1 : 0 },
-  ], { duration: 460, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
-  await anim.finished.catch(() => {});
-  m.animate([{ opacity: isWhite ? 1 : 0 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }).finished.then(() => m.remove());
+  const done = () => { sheet.hidden = true; resetJoin(); };
+  if (reduce) done(); else sheet.addEventListener('transitionend', function te(e) { if (e.target !== sheet) return; sheet.removeEventListener('transitionend', te); done(); });
   startSlider();
 }
+async function closeSheets() { // instant, used when the intro replays
+  if (!openSheet) return;
+  openSheet.classList.remove('is-open'); openSheet.hidden = true; openSheet = null;
+  app.classList.remove('has-sheet'); resetJoin();
+}
 
-$$('[data-go]').forEach((b) => b.addEventListener('click', () => openSheetFrom(b.dataset.go, b)));
-$$('.sheet [data-back]').forEach((b) => b.addEventListener('click', closeToButton));
-$$('[data-switch]').forEach((b) => b.addEventListener('click', async () => {
-  const to = b.dataset.switch;
-  const btn = $(`[data-go="${to}"]`);
-  const cur = openSheet; cur.classList.add('is-closing'); await wait(170);
-  cur.hidden = true; cur.classList.remove('is-open', 'is-closing');
-  const next = document.getElementById(to); next.hidden = false; openSheet = next; openFrom = btn;
-  await frame(); next.classList.add('is-open'); onSheetOpen(next);
+$$('[data-go]').forEach((b) => b.addEventListener('click', () => presentSheet(b.dataset.go)));
+$$('.sheet [data-close]').forEach((b) => b.addEventListener('click', dismissSheet));
+$$('[data-switch]').forEach((b) => b.addEventListener('click', () => presentSheet(b.dataset.switch)));
+
+/* Swipe the sheet down to dismiss (grabber / header area), follows the finger */
+$$('.sheet').forEach((sheet) => {
+  const handle = sheet.querySelector('.sheet__top');
+  let d = null;
+  const start = (e) => { if (e.target.closest('button')) return; d = { y: e.clientY, t: performance.now(), dy: 0 }; app.classList.add('is-dragging'); handle.setPointerCapture(e.pointerId); };
+  const move = (e) => {
+    if (!d) return;
+    const dy = Math.max(0, e.clientY - d.y); d.dy = dy;
+    const rubber = dy; // free downwards
+    sheet.style.setProperty('--sheet-dy', `${rubber}px`);
+    app.style.setProperty('--sheet-p', Math.max(0, 1 - dy / sheet.clientHeight));
+  };
+  const end = () => {
+    if (!d) return;
+    const { dy, t } = d; d = null; app.classList.remove('is-dragging');
+    const v = dy / Math.max(performance.now() - t, 1);
+    if (dy > 140 || (dy > 30 && v > 0.6)) { app.style.setProperty('--sheet-p', 1); dismissSheet(); }
+    else { sheet.style.removeProperty('--sheet-dy'); app.style.setProperty('--sheet-p', 1); }
+  };
+  handle.addEventListener('pointerdown', start);
+  handle.addEventListener('pointermove', move);
+  handle.addEventListener('pointerup', end);
+  handle.addEventListener('pointercancel', end);
+});
+
+/* Keyboard: keep the footer button above it (iOS overlays the keyboard) */
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const onVV = () => {
+    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    app.style.setProperty('--kb', `${kb}px`);
+    app.classList.toggle('kb-open', kb > 80);
+  };
+  vv.addEventListener('resize', onVV); vv.addEventListener('scroll', onVV);
+}
+
+/* ---------- Join flow ---------- */
+const join = $('#join');
+const panes = $$('.pane', join);
+const stepBars = $$('#stepper i');
+const backBtn = join.querySelector('[data-step-back]');
+let step = 1;
+function showStep(n) {
+  step = n;
+  panes.forEach((p) => {
+    const s = +p.dataset.step;
+    p.classList.toggle('is-current', s === n);
+    p.classList.toggle('is-past', s < n);
+  });
+  stepBars.forEach((b, i) => b.classList.toggle('is-on', i < Math.min(n, 3)));
+  backBtn.hidden = n === 1 || n === 4;
+  $('#stepper').style.visibility = n === 4 ? 'hidden' : '';
+}
+backBtn.addEventListener('click', () => showStep(Math.max(1, step - 1)));
+
+// Step 1: first 8 digits, formatted "1234 5678", checked locally
+const bin = $('#bin'), res = $('#bin-result'), next1 = $('#bin-next');
+let checkTimer = 0;
+function setResult(kind, title, sub) {
+  res.className = 'result is-on result--' + kind;
+  res.querySelector('.result__icon').innerHTML = kind === 'ok' ? ICONS.check : kind === 'warn' ? ICONS.alert : '';
+  res.querySelector('b').textContent = title; res.querySelector('small').textContent = sub;
+}
+bin.addEventListener('input', () => {
+  const digits = bin.value.replace(/\D/g, '').slice(0, 8);
+  bin.value = digits.length > 4 ? digits.slice(0, 4) + ' ' + digits.slice(4) : digits;
+  clearTimeout(checkTimer); next1.disabled = true;
+  if (digits.length < 8) { res.className = 'result'; return; }
+  setResult('loading', 'Sprawdzamy kartę', 'Chwila');
+  bin.blur();
+  checkTimer = setTimeout(() => {
+    if (/^[25]/.test(digits)) { setResult('ok', 'Twoja karta bierze udział', 'Bank przykładowy • Mastercard Debit'); next1.disabled = false; }
+    else if (/^4/.test(digits)) setResult('warn', 'To karta Visa', 'Program działa z kartami Mastercard. Spróbuj innej karty.');
+    else setResult('warn', 'Nie rozpoznajemy tej karty', 'Sprawdź numer albo listę banków w programie.');
+  }, 900);
+});
+next1.addEventListener('click', () => showStep(2));
+
+// Step 2: hand-off to the bank (simulated return)
+const bankGo = $('#bank-go');
+bankGo.addEventListener('click', () => {
+  bankGo.classList.add('is-busy'); bankGo.querySelector('.btn__label').textContent = 'Czekamy na potwierdzenie w banku';
+  setTimeout(() => { bankGo.classList.remove('is-busy'); bankGo.querySelector('.btn__label').textContent = 'Otwórz aplikację banku'; showStep(3); }, 1600);
+});
+
+// Step 3: choose a goal
+const goalGo = $('#goal-go');
+let goal = '';
+$$('.goal-tile', join).forEach((t) => t.addEventListener('click', () => {
+  $$('.goal-tile', join).forEach((x) => x.classList.toggle('is-selected', x === t));
+  goal = t.dataset.goal; goalGo.disabled = false;
 }));
+goalGo.addEventListener('click', () => {
+  $('#done-lead').textContent = `Zbierasz na: ${goal}. Płać kartą u Partnerów, a punkty pojawią się w aplikacji.`;
+  showStep(4);
+});
 
-/* Card check demo: digits type themselves, bank result appears */
-let ccTimer = 0;
-function resetCardCheck() {
-  clearTimeout(ccTimer);
-  $('#cc-typed').textContent = ''; $('#cc-rest').textContent = '•••• ••••  •••• ••••';
-  $('#cardcheck').classList.remove('is-focus'); $('#cc-result').classList.remove('is-on'); $('#cc-next').disabled = true;
+function resetJoin() {
+  clearTimeout(checkTimer);
+  bin.value = ''; res.className = 'result'; next1.disabled = true;
+  $$('.goal-tile', join).forEach((x) => x.classList.remove('is-selected')); goalGo.disabled = true; goal = '';
+  showStep(1);
 }
-function onSheetOpen(sheet) {
-  if (sheet.id !== 'join') return;
-  resetCardCheck();
-  const digits = '5100 0012';
-  const rest = '  •••• ••••';
-  const cc = $('#cardcheck'); let n = 0;
-  ccTimer = setTimeout(function type() {
-    cc.classList.add('is-focus');
-    n++;
-    $('#cc-typed').textContent = digits.slice(0, n);
-    $('#cc-rest').textContent = n >= digits.length ? rest : '•••• ••••  •••• ••••'.slice(n);
-    if (n < digits.length) ccTimer = setTimeout(type, digits[n] === ' ' ? 40 : 95 + Math.random() * 60);
-    else ccTimer = setTimeout(() => { cc.classList.remove('is-focus'); $('#cc-result').classList.add('is-on'); $('#cc-next').disabled = false; }, 450);
-  }, 700);
-}
-$('#cardcheck').addEventListener('click', () => onSheetOpen($('#join')));
+resetJoin();
 
 /* Backup: dark sub screens (?sub=dark) slide in from the right */
 function openDark(id) {

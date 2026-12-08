@@ -73,61 +73,113 @@
     </footer>
   </section>
 
-  <!-- Light sheets after onboarding -->
+  <!-- Light sheets: present from the bottom like an iOS page sheet -->
   <section class="sheet" id="login" aria-label="Logowanie" hidden>
+    <svg class="sheet__accent" viewBox="0 0 160 100" aria-hidden="true"><defs><linearGradient id="gal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F79E1B"/><stop offset="1" stop-color="#EB001B"/></linearGradient></defs><circle cx="50" cy="50" r="49" stroke="url(#gal)"/><circle cx="110" cy="50" r="49" stroke="url(#gal)"/></svg>
+    <span class="sheet__grabber" aria-hidden="true"></span>
     <header class="sheet__top">
-      <button class="icon-btn" type="button" data-back aria-label="Wstecz"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="icon-btn" type="button" data-step-back aria-label="Wstecz" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      
+      <button class="icon-btn" type="button" data-close aria-label="Zamknij"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
-    <div class="sheet__scroll">
-      <svg class="sheet__accent" viewBox="0 0 160 100" aria-hidden="true"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F79E1B"/><stop offset="1" stop-color="#EB001B"/></linearGradient></defs><circle cx="50" cy="50" r="49" stroke="url(#ga)"/><circle cx="110" cy="50" r="49" stroke="url(#ga)"/></svg>
-      <div class="sheet__body stagger">
-        <h1 class="sheet__title">Witaj ponownie</h1>
-        <p class="sheet__lead">Wybierz, jak chcesz się zalogować.</p>
-        <button class="option" type="button">
-          <span class="option__icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15h4"/></svg></span>
-          <span class="option__text"><b>Kartą i datą urodzenia</b><small>Gdy dołączasz przez aplikację banku</small></span>
-          <span class="option__tag">Najczęściej</span>
-          <svg class="ic option__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-        <button class="option" type="button">
-          <span class="option__icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></span>
-          <span class="option__text"><b>E-mailem i hasłem</b><small>Konto założone w Bezcennych Chwilach</small></span>
-          <svg class="ic option__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-        <p class="hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>Nigdy nie poprosimy o PIN ani kod CVC Twojej karty.</p>
+    <div class="panes">
+      <div class="pane is-current">
+        <div class="pane__scroll"><div class="sheet__body">
+          <h1 class="sheet__title">Witaj ponownie</h1>
+          <p class="sheet__lead">Wybierz, jak chcesz się zalogować.</p>
+          <div class="options">
+            <button class="option" type="button">
+              <span class="option__tag">Najczęściej</span>
+              <span class="option__icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15h4"/></svg></span>
+              <b>Kartą i datą urodzenia</b>
+              <small>Gdy dołączasz przez aplikację swojego banku</small>
+            </button>
+            <button class="option" type="button">
+              <span class="option__icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></span>
+              <b>E-mailem i hasłem</b>
+              <small>Gdy konto zakładasz w Bezcennych Chwilach</small>
+            </button>
+          </div>
+          <p class="hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>Nigdy nie poprosimy o PIN ani kod CVC Twojej karty.</p>
+        </div></div>
+        <footer class="sheet__foot">
+          <p class="sheet__switch">Nie masz jeszcze konta? <button type="button" data-switch="join">Dołącz do programu</button></p>
+        </footer>
       </div>
     </div>
-    <footer class="sheet__foot">
-      <p class="sheet__switch">Nie masz jeszcze konta? <button type="button" data-switch="join">Dołącz do programu</button></p>
-    </footer>
   </section>
 
   <section class="sheet" id="join" aria-label="Dołącz do programu" hidden>
+    <svg class="sheet__accent" viewBox="0 0 160 100" aria-hidden="true"><defs><linearGradient id="gaj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F79E1B"/><stop offset="1" stop-color="#EB001B"/></linearGradient></defs><circle cx="50" cy="50" r="49" stroke="url(#gaj)"/><circle cx="110" cy="50" r="49" stroke="url(#gaj)"/></svg>
+    <span class="sheet__grabber" aria-hidden="true"></span>
     <header class="sheet__top">
-      <button class="icon-btn" type="button" data-back aria-label="Wstecz"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="stepper" aria-label="Krok 1 z 3"><i class="is-on"></i><i></i><i></i></div>
+      <button class="icon-btn" type="button" data-step-back aria-label="Wstecz" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="stepper" id="stepper" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button class="icon-btn" type="button" data-close aria-label="Zamknij"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
-    <div class="sheet__scroll">
-      <svg class="sheet__accent" viewBox="0 0 160 100" aria-hidden="true"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F79E1B"/><stop offset="1" stop-color="#EB001B"/></linearGradient></defs><circle cx="50" cy="50" r="49" stroke="url(#ga)"/><circle cx="110" cy="50" r="49" stroke="url(#ga)"/></svg>
-      <div class="sheet__body stagger">
-        <p class="eyebrow">Krok 1 z 3</p>
-        <h1 class="sheet__title">Sprawdź swoją kartę</h1>
-        <p class="sheet__lead">Wystarczy 8 pierwszych cyfr. Po nich poznamy Twój bank i sprawdzimy, czy karta bierze udział.</p>
-        <div class="cardcheck" id="cardcheck" role="img" aria-label="Przykładowe sprawdzenie karty">
-          <span class="cardcheck__label">Numer karty</span>
-          <span class="cardcheck__value"><span id="cc-typed"></span><span class="cardcheck__rest" id="cc-rest">•••• ••••  •••• ••••</span><span class="cardcheck__caret"></span></span>
-        </div>
-        <div class="result" id="cc-result">
-          <span class="result__icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-          <span><b>Twoja karta bierze udział</b><small>Bank przykładowy • Mastercard Debit</small></span>
-        </div>
-        <p class="hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>Numer służy tylko do sprawdzenia, czy karta bierze udział w programie.</p>
+    <div class="panes">
+      <div class="pane is-current" data-step="1">
+        <div class="pane__scroll"><div class="sheet__body">
+          <p class="eyebrow">Krok 1 z 3</p>
+          <h1 class="sheet__title">Sprawdź swoją kartę</h1>
+          <p class="sheet__lead">Wystarczy 8 pierwszych cyfr. Po nich poznamy Twój bank i sprawdzimy, czy karta bierze udział.</p>
+          <label class="field" for="bin">
+            <span class="field__label">Pierwsze 8 cyfr karty</span>
+            <input class="field__input" id="bin" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="9" placeholder="0000 0000">
+          </label>
+          <div class="result" id="bin-result" aria-live="polite">
+            <span class="result__icon"></span>
+            <span><b></b><small></small></span>
+          </div>
+          <p class="hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>Numer służy tylko do sprawdzenia, czy karta bierze udział. W prototypie nic nie jest wysyłane.</p>
+        </div></div>
+        <footer class="sheet__foot">
+          <button class="btn btn--dark" type="button" id="bin-next" disabled>Dalej</button>
+        </footer>
+      </div>
+
+      <div class="pane" data-step="2">
+        <div class="pane__scroll"><div class="sheet__body">
+          <p class="eyebrow">Krok 2 z 3</p>
+          <h1 class="sheet__title">Potwierdź w aplikacji banku</h1>
+          <p class="sheet__lead">Otworzymy aplikację Twojego banku. Tam zaakceptujesz zgody i potwierdzisz PIN-em, a potem wrócisz tutaj.</p>
+          <div class="handoff" aria-hidden="true">
+            <span class="handoff__app handoff__app--bc"><svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg></span>
+            <span class="handoff__line"><i></i></span>
+            <span class="handoff__app handoff__app--bank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span>
+          </div>
+          <ol class="mini-steps"><li>Zgody programu</li><li>Wybór karty</li><li>Potwierdzenie PIN-em</li></ol>
+        </div></div>
+        <footer class="sheet__foot">
+          <button class="btn btn--dark" type="button" id="bank-go"><span class="btn__label">Otwórz aplikację banku</span></button>
+          <p class="sheet__note">W prototypie powrót z banku jest symulowany.</p>
+        </footer>
+      </div>
+
+      <div class="pane" data-step="3">
+        <div class="pane__scroll"><div class="sheet__body">
+          <div class="result result--ok is-on"><span class="result__icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Program aktywny</b><small>Zostało już tylko wybrać cel</small></span></div>
+          <p class="eyebrow">Krok 3 z 3</p>
+          <h1 class="sheet__title">Na co zbierasz?</h1>
+          <p class="sheet__lead">Wybierz pierwszy cel. Możesz go zmienić w każdej chwili.</p>
+          <div class="goal-grid"><button class="goal-tile" type="button" data-goal="Bilet do kina 2D"><span class="goal-tile__img"></span><b>Bilet do kina 2D</b><small>800 pkt</small><span class="goal-tile__tick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="goal-tile" type="button" data-goal="Audiobook do wyboru"><span class="goal-tile__img"></span><b>Audiobook do wyboru</b><small>2 600 pkt</small><span class="goal-tile__tick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="goal-tile" type="button" data-goal="Voucher 50 zł na zakupy"><span class="goal-tile__img"></span><b>Voucher 50 zł na zakupy</b><small>4 000 pkt</small><span class="goal-tile__tick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="goal-tile" type="button" data-goal="Paliwo za 50 zł"><span class="goal-tile__img"></span><b>Paliwo za 50 zł</b><small>4 000 pkt</small><span class="goal-tile__tick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div>
+        </div></div>
+        <footer class="sheet__foot">
+          <button class="btn btn--dark" type="button" id="goal-go" disabled>Zbieram na ten cel</button>
+        </footer>
+      </div>
+
+      <div class="pane" data-step="4">
+        <div class="pane__scroll"><div class="sheet__body sheet__body--center">
+          <span class="done-tick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <h1 class="sheet__title">Wszystko gotowe</h1>
+          <p class="sheet__lead" id="done-lead">Płać kartą u Partnerów, a punkty pojawią się w aplikacji.</p>
+        </div></div>
+        <footer class="sheet__foot">
+          <button class="btn btn--dark" type="button" data-close>Zaczynam</button>
+        </footer>
       </div>
     </div>
-    <footer class="sheet__foot">
-      <button class="btn btn--dark" type="button" id="cc-next" disabled>Dalej</button>
-      <p class="sheet__note">Aktywację potwierdzisz w aplikacji swojego banku.</p>
-    </footer>
   </section>
 
   <!-- Backup: dark sub screens (?sub=dark) -->
