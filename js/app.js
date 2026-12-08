@@ -284,7 +284,8 @@ $$('.sheet').forEach((sheet) => {
 if (window.visualViewport) {
   const vv = window.visualViewport;
   const onVV = () => {
-    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    const raw = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    const kb = raw > 120 ? raw : 0; // iOS reports small leftovers after the keyboard hides
     app.style.setProperty('--kb', `${kb}px`);
     app.classList.toggle('kb-open', kb > 80);
   };

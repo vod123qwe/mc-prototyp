@@ -94,4 +94,6 @@
   /* Safe areas */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Bottom of the last button: just above the home indicator, like native iOS (8 pt), 20 px without one */
+  --edge-bottom: max(var(--space-5), calc(var(--safe-bottom) + 8px));
 }
