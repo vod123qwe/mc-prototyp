@@ -1,7 +1,7 @@
 /* App shell: phone column, centered on desktop */
 .app {
   position: relative;
-  height: 100dvh; max-width: 480px; margin: 0 auto;
+  height: 100%; max-width: 480px; margin: 0 auto;
   overflow: hidden; background: var(--color-bg);
 }
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -132,7 +132,7 @@
 :root { --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); }
 
 .sheet {
-  position: absolute; z-index: 21; left: 0; right: 0; bottom: var(--kb, 0px);
+  position: absolute; z-index: 21; left: 0; right: 0; bottom: 0; padding-bottom: var(--kb, 0px);
   top: 0;
   display: flex; flex-direction: column;
   background: var(--l-bg); color: var(--l-text);
@@ -187,7 +187,7 @@
 }
 .option:active { transform: scale(0.98); background: var(--l-surface); }
 .option:focus-visible { border-color: var(--l-text); }
-.option__icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; background: var(--l-text); color: var(--mc-orange); margin-bottom: auto; }
+.option__icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; background: rgba(255, 95, 0, 0.08); color: var(--l-accent-text); margin-bottom: auto; }
 .option__icon .ic { width: 26px; height: 26px; stroke-width: 1.8; }
 .option b { font: 700 1.1875rem/1.2 var(--font-sans); margin-top: var(--space-5); }
 .option small { font: 500 0.875rem/1.4 var(--font-sans); color: var(--l-text-muted); }
@@ -475,3 +475,20 @@
 .ctx-offer__ic--c { background: linear-gradient(135deg, #78716A, #34302B); }
 .onb:not(.is-pre) .slide.is-active .ctx-offer { opacity: calc(1 - var(--i) * 0.18); transform: translate(calc(var(--px, 0) * (6px + var(--i) * 4px)), calc(var(--i) * -64px + 64px)) scale(calc(1 - var(--i) * 0.05)); transition-delay: calc(200ms + (2 - var(--i)) * 120ms); }
 .slide:not(.is-active) .ctx, .onb.is-pre .ctx { pointer-events: none; }
+
+/* Page background follows the screen (iOS tints the status bar and home-indicator area with it) */
+html.is-light, html.is-light body { background: var(--l-bg); }
+.sheet { transition: transform 480ms var(--ease-sheet), padding-bottom 260ms var(--ease-out); }
+
+/* Card number: digits rise softly into place; the real input keeps the caret */
+.field__box { position: relative; flex: 1; min-width: 0; display: block; }
+.field__box .field__input { position: relative; z-index: 1; width: 100%; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--mc-orange); }
+.field__digits { position: absolute; inset: 0; display: flex; align-items: center; white-space: pre; pointer-events: none;
+  font: 600 1.5rem/1.2 var(--font-sans); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; color: var(--l-text); }
+.field__digits .d { display: inline-block; }
+.field__digits .d.is-in { animation: digit-rise 320ms var(--ease-out) both; }
+.field__digits .d-ph { color: #C2B9AE; }
+.field__digits .d-ph.is-out { animation: ph-out 200ms var(--ease-out) both; }
+@keyframes digit-rise { from { transform: translateY(0.55em); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; filter: none; } }
+@keyframes ph-out { to { opacity: 0; transform: translateY(-0.25em); } }
+

@@ -214,9 +214,8 @@ function presentSheet(id) {
   openSheet = sheet;
   sheet.hidden = false;
   app.style.setProperty('--sheet-p', 1);
-  if (id === 'join' && step === 1) bin.focus({ preventScroll: true }); // keyboard opens in the same tap
   requestAnimationFrame(() => requestAnimationFrame(() => { sheet.classList.add('is-open'); app.classList.add('has-sheet'); }));
-  setThemeColor('#FBF9F6');
+  setThemeColor('#FBF9F6'); document.documentElement.classList.add('is-light');
 }
 
 function dismissSheet() {
@@ -226,7 +225,7 @@ function dismissSheet() {
   sheet.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1);
   sheet.classList.remove('is-open');
   app.classList.remove('has-sheet');
-  setThemeColor('#0E0D0C');
+  setThemeColor('#0E0D0C'); document.documentElement.classList.remove('is-light');
   const done = () => { sheet.hidden = true; resetJoin(); };
   if (reduce) done(); else sheet.addEventListener('transitionend', function te(e) { if (e.target !== sheet) return; sheet.removeEventListener('transitionend', te); done(); });
   startSlider();
@@ -234,7 +233,7 @@ function dismissSheet() {
 async function closeSheets() { // instant, used when the intro replays
   if (!openSheet) return;
   openSheet.classList.remove('is-open'); openSheet.hidden = true; openSheet = null;
-  app.classList.remove('has-sheet'); resetJoin();
+  app.classList.remove('has-sheet'); document.documentElement.classList.remove('is-light'); resetJoin();
 }
 
 $$('[data-go]').forEach((b) => b.addEventListener('click', () => presentSheet(b.dataset.go)));
@@ -309,9 +308,24 @@ function setResult(kind, title, sub) {
 }
 const binfield = $('#binfield');
 function fieldState(k) { binfield.classList.remove('is-mc', 'is-visa', 'is-unknown', 'is-checking'); if (k) { void binfield.offsetWidth; binfield.classList.add(k); } }
+const digitsEl = $('#bin-digits');
+const PH = '0000 0000';
+let shown = '';
+function renderDigits(val) {
+  const html = [];
+  for (let i = 0; i < PH.length; i++) {
+    const c = val[i];
+    if (c !== undefined) html.push(`<span class="d${c !== shown[i] ? ' is-in' : ''}">${c}</span>`);
+    else html.push(`<span class="d-ph">${PH[i]}</span>`);
+  }
+  digitsEl.innerHTML = html.join('');
+  shown = val;
+}
+renderDigits('');
 bin.addEventListener('input', () => {
   const digits = bin.value.replace(/\D/g, '').slice(0, 8);
   bin.value = digits.length > 4 ? digits.slice(0, 4) + ' ' + digits.slice(4) : digits;
+  renderDigits(bin.value);
   clearTimeout(checkTimer); next1.disabled = true; fieldState('');
   if (digits.length < 8) { res.className = 'result'; return; }
   setResult('loading', 'Sprawdzamy kartę', 'Chwila'); fieldState('is-checking');
@@ -345,7 +359,7 @@ goalGo.addEventListener('click', () => {
 
 function resetJoin() {
   clearTimeout(checkTimer);
-  bin.value = ''; res.className = 'result'; next1.disabled = true; fieldState('');
+  bin.value = ''; res.className = 'result'; next1.disabled = true; fieldState(''); renderDigits('');
   $$('.goal-tile', join).forEach((x) => x.classList.remove('is-selected')); goalGo.disabled = true; goal = '';
   showStep(1);
 }
