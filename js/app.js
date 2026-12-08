@@ -99,6 +99,7 @@ function fitTap() {
   // scene's centre) to the terminal's foot (142 px below), so it is fitted and centred on that span, not on the box
   const vr = v.getBoundingClientRect(), top = Math.max(vr.top, $('.onb__top').getBoundingClientRect().bottom + 10), bottom = txt.getBoundingClientRect().top - 14;
   const avail = bottom - top; if (avail <= 0) return;
+  onb.style.setProperty('--vis-cy', `${((top + bottom) / 2 - onb.getBoundingClientRect().top).toFixed(1)}px`);   // the middle of the illustration's room, for the photo's dark disc
   const k = Math.max(0.4, Math.min(1, avail / 300, (vr.width + 24) / 330));
   // sit a little high: whatever room is left over goes mostly under the terminal, up to 28 px
   const spare = Math.max(0, avail - 300 * k), centreY = (top + bottom) / 2 + 7.5 * k - Math.min(28, spare / 2);
