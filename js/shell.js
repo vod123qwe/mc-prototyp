@@ -135,7 +135,13 @@ const CMP = [
   { id: 'join-flow', title: 'Rejestracja: nasza czy obecna', start: 'join-2', A: ['Nasza: od razu cele', { 'bc-join-flow': 'ours' }], B: ['Obecna: powitanie', { 'bc-join-flow': 'theirs' }],
     bet: 'Jeśli zaraz po aktywacji pokażemy cele z filtrami, więcej osób wybierze cel i zrobi to szybciej niż po powitaniu i wyborze pasji.',
     goals: [['80%', 'nowych osób kończy rejestrację z wybranym celem'], ['< 1 min', 'od aktywacji do wybranego celu (mediana)'], ['bez wzrostu', 'zmian celu w pierwszym tygodniu', 'guard']],
-    how: 'Test A/B na nowych kontach, ruch po równo. Liczymy zdarzenia: aktywacja, ekran celów, cel wybrany.' },
+    how: 'Test A/B na nowych kontach, ruch po równo. Liczymy zdarzenia: aktywacja, ekran celów, cel wybrany.',
+    run: ['od aktywacji do wybranego celu', 'leave', (w) => w === 'home'] },
+  { id: 'onb-look', title: 'Onboarding: jasny czy marka', start: 'onb-0', A: ['Jasny: terminal i karta', { 'bc-preset-v2': 'jasny' }], B: ['Marka: zdjęcia nagród', { 'bc-preset-v2': 'marka' }],
+    bet: 'Jeśli od pierwszego ekranu pokażemy zdjęcia prawdziwych nagród, więcej osób zacznie rejestrację, bo od razu widzą, na co zbierają.',
+    goals: [['+10%', 'osób, które z onboardingu wybierają „Dołącz do programu”'], ['70%', 'ogląda wszystkie trzy slajdy'], ['bez spadku', 'ukończonych rejestracji', 'guard']],
+    how: 'Test A/B na nowych instalacjach, ruch po równo. Liczymy zdarzenia: slajd 1, 2 i 3, wybór „Dołącz” albo „Zaloguj się”.',
+    run: ['od dotknięcia do „Dołącz” lub „Zaloguj się”', 'tap', (w) => /^(join|login)/.test(w)] },
 ];
 const srcOf = (ov) => `index.html?app=1&ov=${encodeURIComponent(JSON.stringify(ov))}&r=${Date.now()}`;
 function whenReady(f, fn, tries = 80) { const a = bcOf(f); if (a) return setTimeout(() => fn(a), 500); if (tries) setTimeout(() => whenReady(f, fn, tries - 1), 150); }
@@ -200,20 +206,22 @@ function testCard() {
   const col = (k) => `<div class="tc-run" data-run="${k}"><span class="tc-run__k"><i>${k}</i><em data-r="st">Czeka</em></span>
       <span class="tc-num"><b data-r="t">0:00</b><small>czas</small></span><span class="tc-num"><b data-r="n">0</b><small>dotknięcia</small></span><span class="tc-num"><b data-r="s">0</b><small>ekrany</small></span></div>`;
   return `<div class="tc"><b class="map__head">Karta testu</b>
-    <div class="tc-sec tc-sec--run"><span class="tc-lbl">Ten przebieg <small>od aktywacji do wybranego celu</small></span>${col('A')}${col('B')}</div>
+    <div class="tc-sec tc-sec--run"><span class="tc-lbl">Ten przebieg <small>${c.run[0]}</small></span>${col('A')}${col('B')}</div>
     <div class="tc-sec"><span class="tc-lbl">Zakład</span><p class="tc-bet">${c.bet}</p></div>
     <div class="tc-sec"><span class="tc-lbl">Miara sukcesu</span><div class="tc-goals">${c.goals.map((g) => `<div class="tc-goal${g[2] ? ' is-guard' : ''}"><b>${g[0]}</b><span>${g[2] ? '<em>Bezpiecznik</em> ' : ''}${g[1]}</span></div>`).join('')}</div></div>
     <div class="tc-sec"><span class="tc-lbl">Jak mierzymy</span><p class="tc-how">${c.how}</p></div></div>`;
 }
 // counting taps inside each phone; the run starts once the card is activated (the phone leaves the start screen)
-function hookTaps(f, k) { f.addEventListener('load', () => { try { f.contentDocument.addEventListener('pointerdown', () => { const r = runs[k]; if (r && r.t0 && !r.t1) r.taps++; }, true); } catch (e) {} }); }
+function hookTaps(f, k) { f.addEventListener('load', () => { try { f.contentDocument.addEventListener('pointerdown', () => { const r = runs[k]; if (!r) return; const c = cmp && CMP.find((x) => x.id === cmp.id);
+      if (!r.t0 && r.atStart && c && c.run[1] === 'tap') r.t0 = Date.now();   // a run that starts with the first touch
+      if (r.t0 && !r.t1) r.taps++; }, true); } catch (e) {} }); }
 hookTaps(frame, 'A'); hookTaps(frameB, 'B');
 setInterval(() => { if (!cmp) return; const c = CMP.find((x) => x.id === cmp.id); if (!c || !c.bet) return;
   [['A', frame], ['B', frameB]].forEach(([k, f]) => { const r = runs[k]; if (!r) return; const a = bcOf(f); let w = ''; try { w = a ? a.where() : ''; } catch (e) {}
     if (w === c.start) r.atStart = true;   // the phone first settles on the start screen, so screens passed while it loads never count
-    if (r.atStart && w && w !== c.start && !r.t0) r.t0 = Date.now();
+    if (r.atStart && w && w !== c.start && !r.t0 && c.run[1] === 'leave') r.t0 = Date.now();
     if (r.t0 && !r.t1 && w && w !== r.last) { r.screens.add(w); r.last = w; }
-    if (r.t0 && !r.t1 && w === 'home') { r.t1 = Date.now(); r.screens.delete('home'); }
+    if (r.t0 && !r.t1 && c.run[2](w)) { r.t1 = Date.now(); r.screens.delete(w); }
     const el = paneCmp.querySelector(`[data-run="${k}"]`); if (!el) return;
     el.querySelector('[data-r="t"]').textContent = r.t0 ? fmt((r.t1 || Date.now()) - r.t0) : '0:00';
     el.querySelector('[data-r="n"]').textContent = r.taps; el.querySelector('[data-r="s"]').textContent = r.screens.size;

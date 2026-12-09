@@ -1025,3 +1025,36 @@ html.in-frame { --safe-top: 50px; --safe-bottom: 28px; }
 /* a phone app shows no scrollbars (Jarek, 09.12): scrolling stays, the bars are hidden everywhere in the prototype */
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* ---------- Onboarding "Marka" (Jarek, 09.12): light, the way Mastercard shows itself: photography in circle and pill masks,
+   thin outlined circles instead of dots, the symbol in full colour on white with its clear space, bold black type ---------- */
+.mk { display: none; }
+.onb.v-brand { background: #F3F0EB; }
+.onb.v-brand .slide__visual > .ctx, .onb.v-brand canvas.waves, .onb.v-brand canvas.airwave, .onb.v-brand .onb__gl, .onb.v-brand .onb__bg, .onb.v-brand .bgph, .onb.v-brand .ph { display: none !important; }
+.onb.v-brand .slide__visual { position: relative; }
+.onb.v-brand .mk { display: block; position: absolute; inset: 0; }
+.mk > * { position: absolute; left: calc(50% + var(--x)); top: calc(50% + var(--y)); translate: -50% -50%; }
+.mk-ring { width: var(--s); height: var(--s); border-radius: 50%; border: 1px solid rgba(20, 20, 19, 0.1); opacity: 0; transform: scale(0.92); transition: opacity 300ms, transform 300ms; }
+.mk-ph { margin: 0; width: var(--w); height: var(--h); border-radius: 999px; overflow: hidden; background: #E6E1D9; opacity: 0; transform: scale(0.86); transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out); }
+.mk-ph img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.14); animation: mk-pan 11s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -2.7s); }
+@keyframes mk-pan { from { transform: scale(1.14) translateY(-3.5%); } to { transform: scale(1.14) translateY(3.5%); } }
+.mk-sym { width: 70px; height: 70px; border-radius: 50%; background: #FFFFFF; display: grid; place-items: center; box-shadow: 0 10px 28px -12px rgba(20, 20, 19, 0.25); opacity: 0; transform: scale(0.6); transition: opacity 200ms, transform 200ms; }
+.mk-sym svg { width: 40px; height: 25px; }
+.mk-chip { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 9px 14px 9px 10px; border-radius: 999px; background: #FFFFFF; color: #141413; font-size: 12.5px; box-shadow: 0 12px 30px -14px rgba(20, 20, 19, 0.28); opacity: 0; transform: translateY(10px) scale(0.94); transition: opacity 200ms, transform 200ms; }
+.mk-chip i { width: 10px; height: 10px; border-radius: 50%; background: #FF5F00; flex: none; }
+.mk-chip b { font-weight: 800; }
+.mk-chip span { color: #6B6862; }
+.mk-chip--dark { background: #141413; color: #FFFFFF; }
+.mk-chip--dark span { color: rgba(255, 255, 255, 0.7); }
+/* coming in: rings first, then the photos open out of a smaller shape, then the symbol and the points */
+.onb.v-brand:not(.is-pre) .slide.is-active .mk-ring { opacity: 1; transform: none; transition: opacity 900ms 80ms var(--ease-out), transform 1200ms 80ms var(--ease-out); }
+.onb.v-brand:not(.is-pre) .slide.is-active .mk-ph { opacity: 1; transform: none; transition: opacity 600ms calc(140ms + var(--i) * 110ms) var(--ease-out), transform 900ms calc(140ms + var(--i) * 110ms) var(--ease-out); }
+.onb.v-brand:not(.is-pre) .slide.is-active .mk-sym { opacity: 1; transform: none; transition: opacity 400ms 520ms var(--ease-out), transform 700ms 520ms cubic-bezier(.3, 1.4, .5, 1); }
+.onb.v-brand:not(.is-pre) .slide.is-active .mk-chip { opacity: 1; transform: none; transition: opacity 500ms calc(420ms + var(--i) * 120ms) var(--ease-out), transform 700ms calc(420ms + var(--i) * 120ms) var(--ease-out); }
+/* type and actions: left, bold, black */
+.onb.v-brand.txt-center .slide__text, .onb.v-brand .slide__text { justify-items: start; text-align: left; }
+.onb.v-brand .slide__title { font-size: 2rem; line-height: 1.06; font-weight: 700; letter-spacing: -0.02em; color: #141413; text-wrap: balance; }
+.onb.v-brand .slide__lead { color: #5E5B55; max-width: 33ch; }
+.onb.v-brand .btn--primary { background: #141413; background-image: none; color: #FFFFFF; box-shadow: none; }
+.onb.v-brand .btn--primary::before, .onb.v-brand .btn--primary::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .mk-ph img { animation: none; } }
