@@ -14,8 +14,8 @@ const MAP = [
   { area: 'home', title: 'Po zalogowaniu', items: [['home', 'Pulpit']] },
 ];
 // what can be switched on each screen: [panel section id, item label] (Jarek, 09.12: the "Ekran" tab follows the chosen screen)
-const ONB = [['onboarding', 'Wygląd']], ART = [['login', 'Ilustracja na ekranach stanu']];
-const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB, 'login-main': [['login', 'Odpowiedź po „Zaloguj się”', 'demo']], 'login-sent': ART, 'login-locked': ART, 'join-1': [['join', 'Bank karty']], 'join-2': [['join', 'Po aktywacji'], ['join', 'Bank karty']], 'join-3': [['join', 'Po aktywacji']], 'join-data': [['join', 'Bank karty']] };
+const ONB = [['onboarding', 'Wygląd']];
+const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB, 'login-main': [['login', 'Odpowiedź po „Zaloguj się”', 'demo']], 'join-1': [['join', 'Bank karty']], 'join-2': [['join', 'Po aktywacji'], ['join', 'Bank karty']], 'join-3': [['join', 'Po aktywacji']], 'join-data': [['join', 'Bank karty']] };
 // states that follow from what you type on the screen
 const HINTS = { 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1 nie rozpoznajemy, 2 bank spoza programu, 3 karta Mastercard spoza programu (propozycja zamówienia innej), 4 to nie jest karta Mastercard, 6 karta już w programie z banku (uzupełnij dane), 5 i 7–9 karta bierze udział.',
   'join-data': 'Pojawia się po karcie zaczynającej się od 6: bank dodał ją do programu, brakuje konta w aplikacji.',
@@ -111,7 +111,7 @@ setStage(localStorage.getItem('bc-stage') || 'light');
 const CMP = [
   { id: 'onb-look', title: 'Onboarding: wygląd', start: 'onb-0', A: ['Bez zdjęcia', { 'bc-preset-v2': 'poswiata' }], B: ['Ze zdjęciem', { 'bc-preset-v2': 'zdjecie' }] },
   { id: 'onb-tone', title: 'Onboarding: ciemny czy jasny', start: 'onb-0', A: ['Ciemny', { 'bc-preset-v2': 'poswiata' }], B: ['Jasny', { 'bc-preset-v2': 'jasny' }] },
-  { id: 'art', title: 'Ekrany stanu: ilustracja', start: 'login-sent', A: ['Płaska pigułka', { 'bc-art': 'flat' }], B: ['Pole z kropkami', { 'bc-art': 'hero' }] },
+  { id: 'art', title: 'Ekrany stanu: ilustracja', start: 'login-sent', A: ['Pigułka z kropkami', { 'bc-art': 'dots' }], B: ['Pole z kropkami', { 'bc-art': 'hero' }] },
   { id: 'join-flow', title: 'Rejestracja: nasza czy obecna', start: 'join-2', A: ['Nasza: od razu cele', { 'bc-join-flow': 'ours' }], B: ['Obecna: powitanie', { 'bc-join-flow': 'theirs' }] },
   { id: 'bank', title: 'Rejestracja: instrukcja w banku', start: 'join-2', A: ['VeloBank', { 'bc-join-bank': 'velo' }], B: ['Inny bank', { 'bc-join-bank': 'generic' }] },
 ];

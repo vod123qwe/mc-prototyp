@@ -118,7 +118,7 @@ const ENV = `<svg class="art__env" viewBox="38 26 166 120" aria-hidden="true"><d
   <rect x="38" y="44" width="144" height="96" rx="14" fill="url(#pEnvB)"/><rect class="art__letter" x="56" y="30" width="108" height="64" rx="8" fill="#FFFFFF" stroke="#EDE7E0"/>
   <rect x="70" y="46" width="56" height="6" rx="3" fill="#FF5F00"/><rect x="70" y="58" width="80" height="5" rx="2.5" fill="#E7E1DA"/>
   <path d="M38 58 L110 104 L182 58 L182 126 a14 14 0 0 1 -14 14 H52 a14 14 0 0 1 -14 -14 Z" fill="url(#pEnvF)"/><path d="M40 134 L94 96 M180 134 L126 96" stroke="#D3CABF" stroke-width="1.5" stroke-linecap="round"/></svg>`;
-export function stateArt(v = 'flat', icon = IC.mail, kind = 'mail') {
+export function stateArt(v = 'dots', icon = IC.mail, kind = 'mail') {
   // the house style (Jarek, 09.12): a flat grey pill, an orange circle on it with a white icon
   if (v === 'flat') return `<div class="art art--flat" aria-hidden="true"><span class="art__pill"></span><span class="art__dot">${icon}</span></div>`;
   // the same pill and circle, with the brand's dots (Jarek, 09.12: three takes to compare)

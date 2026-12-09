@@ -4,7 +4,7 @@ const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // decided (Jarek, 09.12), so no longer switchable: tabs for card/e-mail, labels above, outline fields, dots on in brand colours, light sub screens
-['bc-login-sw', 'bc-login-fl', 'bc-login-fv', 'bc-waves', 'bc-waves-c', 'bc-subs'].forEach((k) => localStorage.removeItem(k));
+['bc-login-sw', 'bc-login-fl', 'bc-login-fv', 'bc-waves', 'bc-waves-c', 'bc-subs', 'bc-art'].forEach((k) => localStorage.removeItem(k));   // + state art: the pill with dots
 let darkSubs = new URLSearchParams(location.search).get('sub') === 'dark' || localStorage.getItem('bc-subs') === 'dark';
 
 const app = $('#app');
@@ -291,7 +291,6 @@ const SECTIONS = () => [
     { type: 'seg', label: 'Po aktywacji', get: () => scn('bc-join-flow', 'ours'), set: (v) => fire('bc-join-flow', v, 'bc-join-flow'), opts: [['ours', 'Nasza: od razu cele'], ['theirs', 'Obecna: powitanie']] },
     { type: 'seg', label: 'Bank karty', get: () => scn('bc-join-bank', 'velo'), set: (v) => fire('bc-join-bank', v, 'bc-join-bank'), opts: [['velo', 'VeloBank'], ['generic', 'Inny bank']] }] },
   { id: 'login', title: 'Logowanie', items: [
-    { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'flat'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [['flat', 'Płaska pigułka z ikoną'], ['dots', 'Pigułka z kropkami'], ['halo', 'Kropki rozchodzą się od ikony'], ['hero', 'Pole z kropkami, tekst do lewej'], ['plate', 'Szara pigułka i element'], ['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']] },
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'auto'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['auto', 'Według pierwszej cyfry (1 spoza, 2 zgodność, 3 próby, 6 karta z banku, reszta ok)'], ['ok', 'Zawsze poprawne'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób'], ['factory', 'Karta z banku, bez konta']] }] },
 ];
 function currentPage() {
