@@ -21,6 +21,19 @@ const HINTS = { 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1
   'join-data': 'Pojawia się po karcie zaczynającej się od 6: bank dodał ją do programu, brakuje konta w aplikacji.',
   'login-complete': 'Pojawia się po zalogowaniu kartą zaczynającą się od 6 (albo po wyborze „Karta z banku, bez konta”).',
   'join-3': 'Bez wybranego celu przycisk podpowiada, czego brakuje. Wybrane cele trafiają na pulpit.' };
+// states to play on a screen (Jarek, 09.12): a click puts sample data in and shows the answer on the phone
+const STATES = {
+  'login-mail': [['mail-ok', 'Poprawne dane'], ['mail-bad', 'Zły adres e-mail'], ['mail-empty', 'Puste pola']],
+  'login-complete': [['complete-ok', 'Poprawne dane'], ['complete-empty', 'Puste pola']],
+  'login-code': [['code-ok', 'Kod z poczty'], ['code-bad', 'Zły kod']],
+  'login-pin': [['pin-ok', 'PIN ustawiony'], ['pin-weak', 'Za prosty PIN'], ['pin-mismatch', 'PIN-y się różnią']],
+  'login-reset': [['reset-ok', 'Link wysłany'], ['reset-bad', 'Zły adres e-mail']],
+  'join-1': [['ok', 'Karta bierze udział'], ['factory', 'Karta już w programie (z banku)'], ['type', 'Karta Mastercard spoza programu'], ['bank', 'Bank nie bierze udziału'],
+    ['notmc', 'To nie jest karta Mastercard'], ['unknown', 'Nie rozpoznajemy karty'], ['short', 'Za mało cyfr'], ['empty', 'Puste pole']],
+  'join-data': [['bad', 'Zły e-mail i data'], ['empty', 'Puste pola']],
+  'join-3': [['some', 'Dwa cele wybrane'], ['none', 'Bez wybranego celu'], ['filter', 'Sortuj i filtruj']],
+};
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5v9l7-4.5z"/></svg>';
 const screenName = (id) => { for (const g of MAP) { const f = g.items.find(([k]) => k === id); if (f) return [g.title, f[1]]; } return ['', '']; };
 
 let cmp = null;   // { id, layout: 'side' | 'ab', show: 'A' | 'B' } while comparing
@@ -54,11 +67,12 @@ function renderScreen() {
   const api = bc(); if (!api) { paneScreen.innerHTML = empty('phone', 'Ładuję prototyp…'); return; }
   if (cmp) { if (lastSections !== 'cmp') { lastSections = 'cmp'; paneScreen.innerHTML = empty('split', 'Porównujesz dwa warianty', 'Ustawienia ekranu są stałe dla A i B. Zakończ porównanie, żeby je zmieniać.'); const tn = $('[data-tab="screen"] .tab-n'); if (tn) tn.classList.remove('is-on'); } return; }
   const items = screenItems(api), sig = JSON.stringify([where, items.map((x) => x.it.get())]); if (sig === lastSections) return; lastSections = sig;
-  const [group, name] = screenName(where), hint = HINTS[where];
-  const n = items.length; const tn = $('[data-tab="screen"] .tab-n'); if (tn) { tn.textContent = n || ''; tn.classList.toggle('is-on', !!n); }
+  const [group, name] = screenName(where), hint = HINTS[where], st = STATES[where] || [];
+  const n = items.length + st.length; const tn = $('[data-tab="screen"] .tab-n'); if (tn) { tn.textContent = n || ''; tn.classList.toggle('is-on', !!n); }
   paneScreen.innerHTML = `<div class="scr"><small>${group}</small><b>${name}</b></div>`
-    + (n || hint ? `<div class="grp">${items.map((x) => item(x.sid, x.i, x.it, x.demo)).join('')}${hint ? `<p class="grp__hint">${hint}</p>` : ''}</div>`
-      : empty('sliders', 'Ten ekran nie ma wariantów', 'Wybierz inny ekran na mapie albo zajrzyj do zakładki Porównaj.'));
+    + (items.length || (hint && !st.length) ? `<div class="grp">${items.map((x) => item(x.sid, x.i, x.it, x.demo)).join('')}${hint && !st.length ? `<p class="grp__hint">${hint}</p>` : ''}</div>` : '')
+    + (st.length ? `<div class="grp"><span class="row__label">Stany do przetestowania</span><div class="st-list">${st.map(([k, l]) => `<button type="button" class="st-btn" data-state="${k}"><i>${PLAY}</i>${l}</button>`).join('')}</div>${hint ? `<p class="grp__hint">${hint}</p>` : ''}</div>` : '')
+    + (!n && !hint ? empty('sliders', 'Ten ekran nie ma wariantów', 'Wybierz inny ekran na mapie albo zajrzyj do zakładki Porównaj.') : '');
 }
 function item(sid, i, it, demo) {
   const v = it.get(), key = `${sid}:${i}`, dm = demo ? ` data-demo="${demo}"` : '';
@@ -67,6 +81,7 @@ function item(sid, i, it, demo) {
   return `<div class="row"><span class="row__label">${it.label}</span><div class="${it.type === 'seg' && it.opts.length <= 3 ? 'seg' : 'list'}">${opts}</div></div>`;
 }
 function findItem(key) { const [sid, i] = key.split(':'); const s = bc().sections().find((x) => x.id === sid); return s && s.items[+i]; }
+paneScreen.addEventListener('click', (e) => { const sb = e.target.closest('[data-state]'); if (sb && bc()) { bc().state(where, sb.dataset.state); return; } });
 paneScreen.addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (!b) return; const it = findItem(b.dataset.key); if (!it) return; it.set(b.dataset.val); lastSections = ''; renderScreen(); if (b.dataset.demo === 'demo') bc().demo();
   // ours <-> theirs after activation: the reward choice of one version is the reward choice of the other
   if (b.dataset.demo === 'flow' && /^join-[3567]$/.test(where)) bc().go(b.dataset.val === 'theirs' ? (where === 'join-3' ? 'join-7' : where) : 'join-3'); });
@@ -94,7 +109,7 @@ $('#restart').addEventListener('click', () => { if (cmp) return startCmp(cmp.id)
 const sideBody = $('.side__body'), hl = document.createElement('i');
 hl.className = 'hover-hl'; hl.setAttribute('aria-hidden', 'true'); sideBody.prepend(hl);
 sideBody.addEventListener('pointerover', (e) => {
-  const t = e.target.closest('.map__it, .list .opt'); if (!t) return;
+  const t = e.target.closest('.map__it, .list .opt, .st-btn'); if (!t) return;
   const br = sideBody.getBoundingClientRect(), r = t.getBoundingClientRect();
   const first = !hl.classList.contains('is-on');
   if (first) hl.classList.add('no-anim');   // the first time it appears in place, then it glides

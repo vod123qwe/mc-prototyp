@@ -390,6 +390,25 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   // the desktop panel shows a chosen answer at once: sample card and date go in, then "Zaloguj się" is pressed (Jarek, 09.12)
   sheet._demo = () => { reset(); S.card = scenario().card; S.date = '15041990'; S.reveal = true; cardView(); dateView(); clearMsgs(); showBanner('');
     setTimeout(() => submit.click(), 700); if (scKey() === 'locked') setTimeout(() => submit.click(), 700 + 2800); };
+  // states to play from the desktop panel (Jarek, 09.12): sample data goes in and the screen answers, like a person typing
+  const setVal = (inp, v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
+  const W = (ms) => new Promise((r) => setTimeout(r, ms));
+  sheet._state = async (k) => {
+    if (k.startsWith('mail-')) { reset(); S.autofilled = true; setMode('mail'); await W(350);
+      if (k === 'mail-bad') { setVal(mailIn, 'anna.poczta.pl'); setVal(passIn, 'haslo-demo-2026'); } else if (k === 'mail-ok') { setVal(mailIn, 'anna@poczta.pl'); setVal(passIn, 'haslo-demo-2026'); }
+      await W(250); submit.click(); return; }
+    if (k.startsWith('code-')) { reset(); prepCode(); go('code'); await W(900);
+      if (k === 'code-ok') return fillCode();
+      const wrong = S.codeTarget === '111111' ? '222222' : '111111'; for (const ch of wrong) { codeKey(ch); await W(110); } return; }
+    if (k.startsWith('pin-')) { reset(); go('pin'); await W(700);
+      const seq = { 'pin-weak': '1111', 'pin-mismatch': '13572468', 'pin-ok': '13571357' }[k] || '';
+      for (const ch of seq) { await pinKey(ch); await W(160); } return; }
+    if (k.startsWith('reset-')) { reset(); go('reset'); await W(700); const ri = $('[data-f="remail"] .lg-in', panes);
+      setVal(ri, k === 'reset-bad' ? 'anna@' : 'anna@poczta.pl'); await W(200); $('[data-act="sendlink"]', panes).click(); return; }
+    if (k.startsWith('complete-')) { reset(); go('complete'); await W(700);
+      if (k === 'complete-ok') { setVal(cIn, 'anna@poczta.pl'); cBox.checked = true; cBox.dispatchEvent(new Event('change')); }
+      await W(200); $('[data-complete]', cStep).click(); }
+  };
   sheet._where = () => (bio.classList.contains('is-open') ? 'bio' : current() !== 'main' ? current() : S.mode === 'mail' ? 'mail' : 'main');
   return { reset };
 }

@@ -522,6 +522,9 @@ window.__bc = {
     const lg = $('#login'); if (openSheet === lg) return 'login-' + (lg._where ? lg._where() : 'main');
     return 'onb-' + idx;
   },
+  state(id, key) { const [area, sub] = id.split(/-(.+)/), el = $('#' + (area === 'join' ? 'join' : 'login')); if (!el) return;
+    if (area !== 'join') return el._state && el._state(key);
+    if (sub === '1' && el._state1) el._state1(key); else if (sub === 'data' && el._stateData) el._stateData(key); else if (sub === '3' && el._state3) el._state3(key); },
   demo() { this.go('login-main'); setTimeout(() => { const el = $('#login'); if (el._demo) el._demo(); }, 160); },
   go(id) {
     const [area, sub] = id.split(/-(.+)/);

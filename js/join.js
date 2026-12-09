@@ -77,6 +77,10 @@ export function initJoin({ sheet, next, toast }) {
   // from the login's "Dołącz tą kartą": the card the person already typed comes along and is checked at once
   // (it is a Mastercard the login knew, so the check says it can join, whatever its first digit)
   sheet._prefill = (d8) => { if (!/^\d{8}$/.test(d8)) return; inp.value = fmtCard(d8); S.d = d8; S.known = d8; inp._ghost && inp._ghost(); clearState(); check(d8, true); };
+  // states to play from the desktop panel: each answer of the card check (the first digit decides), too few digits, empty
+  const SAMPLE = { ok: '55556666', factory: '66667777', type: '33334444', bank: '22223333', unknown: '11112222', notmc: '44445555', short: '5123' };
+  sheet._state1 = (k) => { reset(); if (k === 'empty') return btn.click(); const d = SAMPLE[k]; if (!d) return;
+    inp.value = fmtCard(d); inp.dispatchEvent(new Event('input', { bubbles: true })); if (k === 'short') setTimeout(() => btn.click(), 150); };
   function reset() { clearTimeout(S.t); S = { d: '', checked: '', ok: false, t: 0 }; inp.value = ''; clearState(); inp._ghost && inp._ghost(); }
   new MutationObserver(() => { if (!sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();
@@ -116,6 +120,9 @@ export function initJoinRest({ sheet, go, toast, finish }) {
     setTimeout(() => { busy(dataGo, false); if (flow() === 'theirs') return go(5); go(3); setTimeout(() => showResult(act, 'ok', 'Konto gotowe', 'Zostało już tylko wybrać, na co zbierasz.'), 380); }, 900); });
   const resetData = () => { J.email = ''; J.date = ''; iMail.value = ''; iDate.value = ''; iDate._ghost && iDate._ghost(); iRules.checked = false; [fMail, fDate, fRules].forEach((f) => fieldMsg(f, '')); sheet.dataset.j2 = 'bank'; };
   new MutationObserver(() => { if (sheet.hidden) resetData(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] }); resetData();
+  sheet._stateData = (k) => { resetData(); sheet.dataset.j2 = 'data';
+    if (k === 'bad') { iMail.value = 'anna@'; iMail.dispatchEvent(new Event('input', { bubbles: true })); iDate.value = fmtDate('31021990'); iDate.dispatchEvent(new Event('input', { bubbles: true })); }
+    setTimeout(() => dataGo.click(), 200); };
 
   // step 2 follows the bank: its name in the hand-off and its own short steps
   const list2 = $('.bank-list', pane2), lead2 = $('.sheet__lead', pane2), name2 = $$('.handoff2__app small', pane2)[1];
@@ -186,6 +193,8 @@ export function initJoinRest({ sheet, go, toast, finish }) {
     if (!picked.size) { msg.textContent = 'Wybierz co najmniej jeden cel. Możesz też kilka.'; msg.classList.remove('is-on'); void msg.offsetWidth; msg.classList.add('is-on'); buzz(20); return; }
     finish(REWARDS.filter((r) => picked.has(r.id)).map((r) => ({ ...r, have: 0 })));
   });
+  sheet._state3 = (k) => { reset(); if (k === 'none') return setTimeout(() => goBtn.click(), 150); if (k === 'filter') return setTimeout(openSheet, 150);
+    ['kino2d', 'nocleg'].forEach((id) => picked.add(id)); renderGrid(); sync(); };
   function reset() { F = { sort: 'rec', pts: 'all' }; if (fbtn) fbtn.classList.remove('is-set'); closeSheet(); picked.clear(); chips.scrollLeft = 0; setCat(ALL); sync(); msg.classList.remove('is-on'); showResult(act); const sc = grid.closest('.pane__scroll'); if (sc) sc.scrollTop = 0; }
   new MutationObserver(() => { if (sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();

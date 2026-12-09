@@ -170,3 +170,10 @@ body.stage-dark .ab-switch button.is-on { color: var(--ink); }
 .cmp__ab { display: grid; gap: 6px; }
 .cmp__ab span { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .cmp__ab i { flex: none; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font: 800 11px/1 Manrope, sans-serif; font-style: normal; background: var(--surface); color: var(--ink); }
+
+/* states to play on the screen */
+.st-list { display: grid; gap: 2px; }
+.st-btn { position: relative; display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 10px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+.st-btn i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #FFF1E6; color: var(--orange); transition: background-color 200ms, color 200ms; }
+.st-btn i svg { width: 12px; height: 12px; fill: currentColor; margin-left: 1px; }
+.st-btn:active i { background: var(--orange); color: #FFFFFF; }
