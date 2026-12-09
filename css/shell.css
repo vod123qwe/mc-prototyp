@@ -153,3 +153,10 @@ body.stage-dark .ab-switch button.is-on { color: var(--ink); }
 .cmp__it.is-on { background: #FFF1E6; }
 .cmp__stop { width: 100%; height: 40px; border-radius: 12px; background: var(--surface); font-weight: 700; transition: background-color 200ms; }
 .cmp__stop:hover { background: #EBEAE6; }
+
+/* the panel's empty state: a grey box, an icon in a white circle, a title and a quiet line */
+.side-empty { display: grid; justify-items: center; gap: 6px; padding: 24px 20px 22px; border-radius: 18px; background: var(--surface); text-align: center; animation: pane-in 300ms var(--ease); }
+.side-empty__ic { width: 40px; height: 40px; margin-bottom: 4px; border-radius: 50%; display: grid; place-items: center; background: #FFFFFF; color: var(--muted); box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08); }
+.side-empty__ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.side-empty b { font-weight: 700; font-size: 14px; }
+.side-empty span:not(.side-empty__ic) { font-size: 12.5px; line-height: 1.45; color: var(--muted); max-width: 30ch; }

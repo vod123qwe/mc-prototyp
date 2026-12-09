@@ -27,6 +27,10 @@ let cmp = null;   // { id, layout: 'side' | 'ab', show: 'A' | 'B' } while compar
 const primary = () => (cmp && cmp.layout === 'ab' && cmp.show === 'B' ? frameB : frame);
 const bcOf = (f) => { try { return (f.contentWindow && f.contentWindow.__bc) || null; } catch (e) { return null; } };
 const bc = () => bcOf(primary());
+/* one empty state for the whole panel (Jarek, 09.12): a quiet grey box with an icon, a short title and a line, so "nothing here" reads the same everywhere */
+const EIC = { sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  split: '<rect x="3.5" y="4.5" width="7" height="15" rx="2"/><rect x="13.5" y="4.5" width="7" height="15" rx="2"/>', phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>' };
+const empty = (icon, title, text = '') => `<div class="side-empty"><span class="side-empty__ic"><svg viewBox="0 0 24 24" aria-hidden="true">${EIC[icon]}</svg></span><b>${title}</b>${text ? `<span>${text}</span>` : ''}</div>`;
 const areaOf = (id) => (id || '').split('-')[0];
 let where = '', lastSections = '';
 
@@ -47,14 +51,14 @@ setTab(sessionStorage.getItem('bc-shell-tab2') || 'map');
 /* ---------- "Ekran": the variants and states of the screen on the phone ---------- */
 function screenItems(api) { return (PROPS[where] || []).map(([sid, label, demo]) => { const sec = api.sections().find((x) => x.id === sid); const i = sec ? sec.items.findIndex((x) => x.label === label) : -1; return i < 0 ? null : { sid, i, it: sec.items[i], demo }; }).filter(Boolean); }
 function renderScreen() {
-  const api = bc(); if (!api) { paneScreen.innerHTML = '<p class="side__empty">Ładuję prototyp…</p>'; return; }
-  if (cmp) { if (lastSections !== 'cmp') { lastSections = 'cmp'; paneScreen.innerHTML = '<p class="side__empty">Porównujesz dwa warianty, więc ustawienia ekranu są stałe dla A i B. Zakończ porównanie, żeby je zmieniać.</p>'; const tn = $('[data-tab="screen"] .tab-n'); if (tn) tn.classList.remove('is-on'); } return; }
+  const api = bc(); if (!api) { paneScreen.innerHTML = empty('phone', 'Ładuję prototyp…'); return; }
+  if (cmp) { if (lastSections !== 'cmp') { lastSections = 'cmp'; paneScreen.innerHTML = empty('split', 'Porównujesz dwa warianty', 'Ustawienia ekranu są stałe dla A i B. Zakończ porównanie, żeby je zmieniać.'); const tn = $('[data-tab="screen"] .tab-n'); if (tn) tn.classList.remove('is-on'); } return; }
   const items = screenItems(api), sig = JSON.stringify([where, items.map((x) => x.it.get())]); if (sig === lastSections) return; lastSections = sig;
   const [group, name] = screenName(where), hint = HINTS[where];
   const n = items.length; const tn = $('[data-tab="screen"] .tab-n'); if (tn) { tn.textContent = n || ''; tn.classList.toggle('is-on', !!n); }
   paneScreen.innerHTML = `<div class="scr"><small>${group}</small><b>${name}</b></div>`
     + (n || hint ? `<div class="grp">${items.map((x) => item(x.sid, x.i, x.it, x.demo)).join('')}${hint ? `<p class="grp__hint">${hint}</p>` : ''}</div>`
-      : '<p class="side__empty">Ten ekran nie ma wariantów do przełączania. Wybierz inny na mapie.</p>');
+      : empty('sliders', 'Ten ekran nie ma wariantów', 'Wybierz inny ekran na mapie albo zajrzyj do zakładki Porównaj.'));
 }
 function item(sid, i, it, demo) {
   const v = it.get(), key = `${sid}:${i}`, dm = demo ? ' data-demo="1"' : '';
@@ -143,7 +147,7 @@ function renderCmp() {
       <button type="button" class="opt${ly === 'ab' ? ' is-on' : ''}" data-layout="ab">Jeden telefon A/B</button></div></div></div>
     <div class="map"><b class="map__head">Ścieżki do porównania</b><ol>${CMP.map((c) => `<li><button type="button" class="cmp__it${cmp && cmp.id === c.id ? ' is-on' : ''}" data-cmp="${c.id}">
       <b>${c.title}</b><small>A: ${c.A[0]} · B: ${c.B[0]}</small></button></li>`).join('')}</ol></div>
-    ${cmp ? '<button type="button" class="cmp__stop" data-cmp-stop>Zakończ porównanie</button>' : '<p class="side__empty">Wybierz ścieżkę, a pojawi się wariant B. Mapa prowadzi oba telefony na ten sam ekran.</p>'}`;
+    ${cmp ? '<button type="button" class="cmp__stop" data-cmp-stop>Zakończ porównanie</button>' : empty('split', 'Wybierz ścieżkę do porównania', 'Obok pojawi się wariant B. Mapa prowadzi oba telefony na ten sam ekran.')}`;
 }
 paneCmp.addEventListener('click', (e) => {
   const it = e.target.closest('[data-cmp]'); if (it) return startCmp(it.dataset.cmp);
