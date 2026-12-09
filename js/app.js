@@ -41,6 +41,7 @@ function syncChrome(sheetOpen) {
   document.documentElement.classList.toggle('is-light', light);
   setThemeColor(open ? '#FFFFFF' : light ? '#FBF9F6' : '#141413');
 }
+let bstage = null;   // the morphing stage of the light brand look with video (js/brandstage.js)
 function applyVariant() {
   onb.classList.toggle('v-foto', variant === 'foto');
   onb.classList.toggle('v-render', variant === 'render');
@@ -49,7 +50,7 @@ function applyVariant() {
   const brand = variant === 'jasny' && /^marka/.test(preset), vids = brand && preset === 'marka-wideo';
   onb.classList.toggle('v-brand', brand); onb.classList.toggle('v-video', vids);
   // the clips load only in the video look; each plays on its loop (4 s there and back, so the loop has no cut)
-  $$('.mk--v video').forEach((v) => { if (vids) { if (!v.getAttribute('src')) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); });
+  if (bstage) bstage.setOn(vids);
   syncChrome();
   if (rvid) { if (variant === 'render') rvid.play().catch(() => {}); else rvid.pause(); }
 }
@@ -79,6 +80,7 @@ applyOnbOpts();
 const useCard = () => card3d && variant === 'kontekst' && s1 === 'card3d';
 // slide 1: the moment the card touches the terminal (CSS: 200 ms + 36 % of 3.4 s), an AirDrop wave runs out over the screen
 let airwave = null, waveMode = 'airdrop', tapT = 0;
+import('./brandstage.js').then(({ createBrandStage }) => { bstage = createBrandStage(onb); bstage.jump(idx); bstage.setOn(onb.classList.contains('v-video')); }).catch((e) => console.warn('brand stage', e));
 import('./airwave.js').then(({ createAirWave }) => { airwave = createAirWave(onb); onb._wave = airwave; airwave.setTone(variant === 'jasny' ? 'light' : 'dark'); }).catch((e) => console.warn('wave unavailable', e));
 function applyWave() { onb.classList.toggle('wave-air', waveMode === 'airdrop'); }
 applyWave();
@@ -145,6 +147,7 @@ function goTo(i) {
   countUp();
   if (typeof syncCard === 'function' && card3d) syncCard();
   onb.style.setProperty('--rv-s', ['1', '0.93', '1.05'][idx]);
+  if (bstage) bstage.goTo(idx);
 }
 function countUp() {
   const els = $$('.ctx-count', slides[idx]); if (!els.length || !(variant === 'kontekst' || variant === 'jasny')) return; const el = els[0];
@@ -172,6 +175,7 @@ function setDrag(dx) {
   if (useCard()) card3d.setDrag(dx / area.clientWidth);
   onb.classList.toggle('is-dragging', dx !== 0);
   onb.style.setProperty('--dragx', `${dx}px`);
+  if (bstage) bstage.setDrag(dx);
 }
 area.addEventListener('pointerdown', (e) => {
   if (onb.classList.contains('is-pre')) return;

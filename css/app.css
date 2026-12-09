@@ -1087,3 +1087,61 @@ html.in-frame { --safe-top: 50px; --safe-bottom: 28px; }
 /* the pill opens out of a circle: the clip grows from the middle to the full height */
 .onb.v-brand:not(.is-pre) .slide.is-active .mk-hero { opacity: 1; clip-path: inset(0 0 0 0 round 999px); transition: opacity 400ms 120ms var(--ease-out), clip-path 1000ms 120ms cubic-bezier(.2, .8, .2, 1); }
 .onb.v-brand:not(.is-pre) .slide.is-active .mk-badge { opacity: 1; transform: none; transition: opacity 400ms calc(420ms + var(--i) * 110ms) var(--ease-out), transform 700ms calc(420ms + var(--i) * 110ms) cubic-bezier(.3, 1.4, .5, 1); }
+
+/* ---------- light brand looks, round 3 (Jarek, 09.12): copy centred, dotted rings, the icon inside the points label ---------- */
+.onb.v-brand.txt-center .slide__text, .onb.v-brand .slide__text { justify-items: center; text-align: center; }
+.onb.v-brand .slide__lead { max-width: 32ch; text-wrap: balance; }
+.mk-ring, .mk-orbit::before { border: 0 !important; }
+.mk-orbit::before { display: none; }
+.mk-dots { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mk-dots circle { fill: none; stroke: rgba(20, 20, 19, 0.3); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0 1; vector-effect: non-scaling-stroke; }
+.mk-tag { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 7px 18px 7px 7px; border-radius: 999px; background: #FFFFFF; white-space: nowrap; box-shadow: 0 1px 0 rgba(20, 20, 19, 0.04), 0 14px 32px -18px rgba(20, 20, 19, 0.32); opacity: 0; transform: translateY(10px) scale(0.94); transition: opacity 200ms, transform 200ms; }
+.mk-tag i { grid-row: span 2; width: 38px; height: 38px; border-radius: 50%; background: #FFF1E6; display: grid; place-items: center; }
+.mk-tag svg { width: 19px; height: 19px; fill: none; stroke: #CF4500; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mk-tag b { font: 800 15px/1.1 Manrope, sans-serif; color: #141413; align-self: end; }
+.mk-tag span { font-size: 11.5px; line-height: 1.2; color: #6B6862; align-self: start; }
+.onb.v-brand:not(.is-pre) .slide.is-active .mk-tag { opacity: 1; transform: none; transition: opacity 500ms calc(420ms + var(--i) * 120ms) var(--ease-out), transform 700ms calc(420ms + var(--i) * 120ms) var(--ease-out); }
+
+/* ---------- round 4 (Jarek, 09.12): the video look is one stage that morphs with the swipe; lighter, sparser dots; smaller type ---------- */
+.mk-dots circle { stroke: rgba(20, 20, 19, 0.16); stroke-width: 2; }
+.onb.v-brand .slide__title { font-size: 1.75rem; line-height: 1.08; }
+.onb.v-brand .slide__lead { font-size: 0.9375rem; }
+.mks { display: none; position: absolute; width: 0; height: 0; z-index: 1; pointer-events: none; }
+.onb.v-video .mks.is-on { display: block; }
+.mks > *, .mks-orbits > * { position: absolute; left: 0; top: 0; }
+.mks-orbits { width: 0; height: 0; }
+.mks-orbit { width: var(--s); height: var(--s); translate: -50% -50%; }
+.mks-dots { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mks-dots circle { fill: none; stroke: rgba(20, 20, 19, 0.16); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0 1; vector-effect: non-scaling-stroke; }
+.mks-spin { position: absolute; inset: 0; animation: mk-spin 30s linear infinite; }
+.mks-orbit--b .mks-spin { animation-duration: 22s; }
+.mks-spin.is-rev { animation-direction: reverse; }
+.mks-spin i { position: absolute; left: 50%; top: 0; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #FF5F00; box-shadow: 0 0 0 4px #F3F0EB; }
+.mks-orbit--b .mks-spin i { background: #F79E1B; }
+.mks-pill, .mks-small { border-radius: 999px; overflow: hidden; background: #E6E1D9; }
+.mks-pill { box-shadow: 0 30px 60px -34px rgba(20, 20, 19, 0.45); }
+.mks-small { border: 5px solid #F3F0EB; }
+.mks-l { position: absolute; inset: 0; }
+.mks-l video, .mks-l img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mks-tag { height: 48px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(20, 20, 19, 0.04), 0 14px 32px -18px rgba(20, 20, 19, 0.32); overflow: hidden; }
+.mks-tag__in { position: absolute; inset: 0; }
+.mks-tag__c { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 9px; align-items: center; justify-content: start; padding: 6px 16px 6px 6px; white-space: nowrap; }
+.mks-tag__c i { grid-row: span 2; width: 36px; height: 36px; border-radius: 50%; background: #141413; display: grid; place-items: center; }
+.mks-tag__c svg { width: 17px; height: 17px; fill: none; stroke: #FFFFFF; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mks-tag__c b { font: 800 13.5px/1.1 Manrope, sans-serif; color: #141413; align-self: end; }
+.mks-tag__c span { font-size: 11px; line-height: 1.2; color: #6B6862; align-self: start; }
+.mks-badge { width: 70px; height: 70px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 10px 28px -12px rgba(20, 20, 19, 0.25); }
+.mks-badge__bg { position: absolute; inset: 0; border-radius: 50%; background: #FF5F00; }
+.mks-badge__c { display: grid; place-content: center; text-align: center; line-height: 1; color: #141413; }
+.mks-badge__c b { font: 800 19px/1 Manrope, sans-serif; letter-spacing: -0.02em; }
+.mks-badge__c small { font-size: 10.5px; font-weight: 700; margin-top: 3px; }
+.mks-badge__c.is-sym svg { width: 40px; height: 25px; }
+/* coming in after the intro: the pill opens out of a circle, then the rest */
+.mks-pill { clip-path: inset(30% 0 30% 0 round 999px); opacity: 0; }
+.mks-orbits, .mks-small, .mks-tag, .mks-badge { opacity: 0; }
+.onb.v-video:not(.is-pre) .mks-pill { clip-path: inset(0 0 0 0 round 999px); opacity: 1; transition: opacity 400ms 150ms, clip-path 1000ms 150ms cubic-bezier(.2, .8, .2, 1); }
+.onb.v-video:not(.is-pre) .mks-orbits { opacity: 1; transition: opacity 900ms 100ms; }
+.onb.v-video:not(.is-pre) .mks-badge { opacity: 1; transition: opacity 500ms 600ms; }
+.onb.v-video:not(.is-pre) .mks-tag { opacity: 1; transition: opacity 500ms 720ms; }
+.onb.v-video:not(.is-pre) .mks-small { opacity: 1; transition: opacity 500ms 840ms; }
+@media (prefers-reduced-motion: reduce) { .mks-spin { animation: none; } }
