@@ -1,7 +1,7 @@
 // Login with the Karta / E-mail switch, as tested on the phone.
-// Safety: this is a public page with the Mastercard brand, so it never takes a real card number,
-// date of birth or password. The keypad is drawn here (no system keyboard, no autofill) and every key
-// types the next character of the test scenario chosen in the prototype panel. Nothing is sent anywhere.
+// Everything is typed by the user, naturally (Jarek, 09.12). Nothing is sent or stored: no <form>, no network,
+// autocomplete off; the card and date use a keypad drawn here, so the phone never offers saved cards.
+// The test scenario in the prototype panel only decides what the "server" answers after Zaloguj się.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const MARK = '<svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg>';
 const IC = {
@@ -12,21 +12,20 @@ const IC = {
   lock: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>',
 };
-// Test scenarios (chosen in the prototype panel). Card numbers pass or fail the checksum on purpose.
-const CARD_OK = '5123456789010837';
+// Test scenarios (prototype panel): the answer after Zaloguj się. Age, impossible dates and a wrong
+// e-mail code come from what is typed. The scan reads the scenario's card (it cannot read a real one).
 export const SCENARIOS = {
-  ok:       { label: 'Poprawne dane',            card: CARD_OK, date: '12051990', code: '482913' },
-  badnum:   { label: 'Zły numer karty',          card: '5123456789010873', date: '12051990', code: '482913' },
-  notin:    { label: 'Karta spoza programu',     card: '5123456789014417', date: '12051990', code: '482913' },
-  young:    { label: 'Za młody wiek',            card: CARD_OK, date: '12052012', code: '482913' },
-  mismatch: { label: 'Dane się nie zgadzają',    card: CARD_OK, date: '21051990', code: '482913' },
-  badcode:  { label: 'Zły kod z e-maila',        card: CARD_OK, date: '12051990', code: '482916' },
-  locked:   { label: 'Za dużo prób',             card: CARD_OK, date: '21051990', code: '482913' },
+  ok:       { label: 'Poprawne dane',         card: '5123456789010837' },
+  badnum:   { label: 'Zły numer karty',       card: '5123456789010873' },
+  notin:    { label: 'Karta spoza programu',  card: '5123456789014417' },
+  mismatch: { label: 'Dane się nie zgadzają', card: '5123456789010837' },
+  locked:   { label: 'Za dużo prób',          card: '5123456789010837' },
 };
 const scenario = () => SCENARIOS[localStorage.getItem('bc-login-sc')] || SCENARIOS.ok;
 const scKey = () => (SCENARIOS[localStorage.getItem('bc-login-sc')] ? localStorage.getItem('bc-login-sc') : 'ok');
 const MONTHS = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
-const luhn = (n) => { let s = 0; [...n].reverse().forEach((d, i) => { let v = +d; if (i % 2) { v *= 2; if (v > 9) v -= 9; } s += v; }); return s % 10 === 0; };
+const realLuhn = (n) => { let s = 0; [...n].reverse().forEach((d, i) => { let v = +d; if (i % 2) { v *= 2; if (v > 9) v -= 9; } s += v; }); return s % 10 === 0; };
+const luhn = (n) => (scKey() === 'badnum' ? false : n.length === 16 || realLuhn(n));
 const buzz = (ms = 8) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
 export function initLogin({ sheet, toJoin, toast }) {
@@ -47,10 +46,10 @@ export function initLogin({ sheet, toJoin, toast }) {
       </div>
       <div class="lg-pane" data-lg-pane="mail" aria-hidden="true">
         <div class="lg-field" data-f="email"><span class="lg-label">E-mail</span>
-          <div class="lg-box" role="textbox" tabindex="0" aria-label="E-mail"><span class="lg-val"></span><span class="lg-caret"></span></div>
+          <label class="lg-box lg-box--in"><input class="lg-in" type="email" inputmode="email" name="bc-demo-mail" placeholder="nazwa@poczta.pl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="E-mail"></label>
           <div class="lg-msg"><p></p></div></div>
         <div class="lg-field" data-f="pass"><span class="lg-label">Hasło</span>
-          <div class="lg-box" role="textbox" tabindex="0" aria-label="Hasło"><span class="lg-val"></span><span class="lg-caret"></span><button class="lg-chip" type="button" data-act="showpass" hidden>Pokaż</button></div>
+          <label class="lg-box lg-box--in"><input class="lg-in" type="password" name="bc-demo-pass" placeholder="Hasło" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Hasło"><button class="lg-chip" type="button" data-act="showpass" hidden>Pokaż</button></label>
           <div class="lg-msg"><p></p></div></div>
         <button class="lg-link" type="button" data-act="forgot">Nie pamiętasz hasła?</button>
       </div>
@@ -61,7 +60,7 @@ export function initLogin({ sheet, toJoin, toast }) {
   const panes = $('.panes', sheet), first = $('.pane', panes);
   const stepHTML = (id, body, foot = '') => `<div class="pane lg-step" data-lg-step="${id}"><div class="pane__scroll"><div class="sheet__body">${body}</div></div>${foot ? `<footer class="sheet__foot">${foot}</footer>` : ''}</div>`;
   panes.insertAdjacentHTML('beforeend',
-    stepHTML('code', `<h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Wysłaliśmy 6-cyfrowy kod na n•••@poczta.pl. Gdy przyjdzie, podpowiemy go nad klawiaturą.</p>
+    stepHTML('code', `<h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Wysłaliśmy 6-cyfrowy kod na adres przypisany do karty. Gdy przyjdzie, podpowiemy go nad klawiaturą.</p>
       <div class="lg-code" role="textbox" tabindex="0" aria-label="Kod z e-maila"><div class="lg-code__group">${'<span class="lg-code__slot"></span>'.repeat(3)}</div><div class="lg-code__group">${'<span class="lg-code__slot"></span>'.repeat(3)}</div></div>
       <div class="lg-msg" data-code-msg><p>Ten kod nie pasuje albo wygasł.</p></div><button class="lg-resend" type="button" data-act="resend">Wyślij ponownie za 0:28</button>`) +
     stepHTML('pin', `<h1 class="sheet__title">Ustaw PIN aplikacji</h1><p class="sheet__lead">Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.</p>
@@ -75,7 +74,7 @@ export function initLogin({ sheet, toJoin, toast }) {
     stepHTML('locked', `<span class="lg-big-ic">${IC.lock}</span><h1 class="sheet__title">Wstrzymaliśmy logowanie kartą</h1><p class="sheet__lead">Po kilku nieudanych próbach logowanie kartą wróci za 15 minut. Tak chronimy Twoje konto.</p>`,
       `<button class="btn btn--dark" type="button" data-act="tomail">Zaloguj się e-mailem</button><button class="lg-ghost" type="button" data-act="helpline">Kontakt z infolinią</button>`) +
     stepHTML('reset', `<h1 class="sheet__title">Ustaw nowe hasło</h1><p class="sheet__lead">Wyślemy link do ustawienia hasła na adres przypisany do konta.</p>
-      <div class="lg-field" data-f="remail"><span class="lg-label">E-mail</span><div class="lg-box"><span class="lg-val"></span></div><div class="lg-msg"><p></p></div></div>`,
+      <div class="lg-field" data-f="remail"><span class="lg-label">E-mail</span><label class="lg-box lg-box--in"><input class="lg-in" type="email" inputmode="email" name="bc-demo-remail" placeholder="nazwa@poczta.pl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="E-mail"></label><div class="lg-msg"><p></p></div></div>`,
       `<button class="btn btn--dark" type="button" data-act="sendlink">Wyślij link</button>`) +
     stepHTML('sent', `<span class="lg-big-ic">${IC.mail}</span><h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Link do ustawienia hasła jest w wiadomości od Bezcennych Chwil. Jest ważny przez 30 minut.</p>`,
       `<button class="btn btn--dark" type="button" data-act="openmail">Otwórz pocztę</button><button class="lg-ghost" type="button" data-act="sendlink">Nie przyszło? Wyślij jeszcze raz</button>`));
@@ -102,7 +101,12 @@ export function initLogin({ sheet, toJoin, toast }) {
   const kb = $('.lg-kb', sheet), kbBar = $('.lg-kb__bar', kb), wheel = $('.lg-wheel', sheet), scan = $('.lg-scan', sheet), bio = $('.lg-sheet', sheet);
   // overlays must not start the sheet's edge swipe (keys 1, 4, 7 sit right at the left edge)
   [kb, wheel, scan, bio].forEach((o) => o.addEventListener('pointerdown', (e) => e.stopPropagation()));
-  const F = {}; $$('.lg-field', sheet).forEach((el) => { F[el.dataset.f] = { el, val: $('.lg-val', el), msg: $('.lg-msg', el) }; });
+  // focusing a field makes the browser scroll the whole sheet to it; only the pane inside may scroll
+  // (nor any layer above it sideways: the steps sit next to each other)
+  const lockScroll = (el, keepY) => el.addEventListener('scroll', () => { if (el.scrollLeft) el.scrollLeft = 0; if (!keepY && el.scrollTop) el.scrollTop = 0; });
+  [sheet, panes, block, ...$$('.pane, .lg-panes, .lg-pane, .sheet__body', sheet)].forEach((el) => lockScroll(el, false));
+  $$('.pane__scroll', sheet).forEach((el) => lockScroll(el, true));
+  const F = {}; $$('.lg-field', sheet).forEach((el) => { F[el.dataset.f] = { el, val: $('.lg-val', el), inp: $('.lg-in', el), msg: $('.lg-msg', el) }; });
   const banner = $('.lg-banner-wrap', block), bannerP = $('p', banner), bannerBtn = $('button', banner);
   const submit = $('.lg-submit', block);
   const S = sheet._lg = { card: '', date: '', email: '', pass: '', focus: null, reveal: false, fresh: false, showPass: false, mode: 'card', code: '', codeTarget: '', pin: '', pinShow: false, stack: [], tries: 0, wrongCode: false };
@@ -117,8 +121,7 @@ export function initLogin({ sheet, toJoin, toast }) {
   function renderDate(newIdx = -1) { const d = S.date, ph = 'DDMMRRRR'; let html = '';
     for (let i = 0; i < 8; i++) { if (i === 2 || i === 4) html += '<span class="lg-ph"> / </span>'; html += i < d.length ? `<span class="${i === newIdx ? 'new' : ''}">${d[i]}</span>` : `<span class="lg-ph">${ph[i]}</span>`; }
     F.date.val.innerHTML = html; }
-  function renderMail() { F.email.val.innerHTML = S.email ? S.email : '<span class="lg-ph">nazwa@poczta.pl</span>';
-    F.pass.val.innerHTML = S.pass ? (S.showPass ? S.pass : '•'.repeat(S.pass.length)) : '<span class="lg-ph">Hasło</span>'; const sp = $('[data-act="showpass"]', F.pass.el); sp.hidden = !S.pass; sp.textContent = S.showPass ? 'Ukryj' : 'Pokaż'; }
+  function renderMail() { F.pass.inp.type = S.showPass ? 'text' : 'password'; const sp = $('[data-act="showpass"]', F.pass.el); sp.hidden = !S.pass; sp.textContent = S.showPass ? 'Ukryj' : 'Pokaż'; }
   function renderAll() { renderCard(); renderDate(); renderMail(); Object.entries(F).forEach(([k, f]) => f.el.classList.toggle('is-focus', S.focus === k)); }
 
   /* ---------- messages ---------- */
@@ -134,20 +137,19 @@ export function initLogin({ sheet, toJoin, toast }) {
     if (f === 'card' || f === 'date') { openKb(); const box = $('.lg-box', F[f].el); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     else closeKb();
   }
-  function blurAll() { S.focus = null; closeKb(); renderAll(); }
+  function blurAll() { const a = document.activeElement; if (a && a.classList && a.classList.contains('lg-in')) a.blur(); S.focus = null; closeKb(); renderAll(); }
   function typeKey(k) {
     buzz();
     const step = current();
     if (step === 'code') return typeCode(k);
     if (step === 'pin') return typePin(k);
-    const sc = scenario();
     if (S.focus === 'card') { msg('card', ''); showBanner('');
       if (k === 'del') { S.card = S.card.slice(0, -1); renderCard(); return; }
-      if (S.card.length >= 16) return; S.card += sc.card[S.card.length]; renderCard(S.card.length - 1);
+      if (S.card.length >= 16) return; S.card += k; renderCard(S.card.length - 1);
       if (S.card.length === 16) { if (!luhn(S.card)) msg('card', 'To nie wygląda na numer karty. Sprawdź cyfry albo zeskanuj kartę.'); else setTimeout(() => { if (S.focus === 'card' && !S.date) focusField('date'); }, 260); } }
     else if (S.focus === 'date') { msg('date', ''); showBanner(''); if (S.fresh) { S.fresh = false; msg('card', ''); renderCard(); }
       if (k === 'del') { S.date = S.date.slice(0, -1); renderDate(); return; }
-      if (S.date.length >= 8) return; S.date += sc.date[S.date.length]; renderDate(S.date.length - 1);
+      if (S.date.length >= 8) return; S.date += k; renderDate(S.date.length - 1);
       if (S.date.length === 8) { const e = dateError(S.date); if (e) msg('date', e); else setTimeout(blurAll, 260); } }
   }
   $$('.lg-kb__key[data-k]', kb).forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('is-down'); typeKey(b.dataset.k); setTimeout(() => b.classList.remove('is-down'), 90); }));
@@ -159,20 +161,26 @@ export function initLogin({ sheet, toJoin, toast }) {
 
   /* ---------- fields: tap ---------- */
   $$('.lg-box', block).forEach((box) => box.addEventListener('click', (e) => { if (e.target.closest('.lg-chip')) return; e.stopPropagation(); const f = box.closest('.lg-field').dataset.f;
-    if (f === 'email' || f === 'pass') return fillMail(f); focusField(f); }));
+    if (F[f].inp) return; focusField(f); }));
   // tapping the empty part of the screen closes the keypad
   $('.pane__scroll', first).addEventListener('click', (e) => { if (!e.target.closest('.lg-box, .lg-chip, .seg, button')) blurAll(); });
-  function fillMail(f) { // e-mail and password come "from the keychain": typed in for you
-    S.focus = f; renderAll(); closeKb(); const target = f === 'email' ? 'nazwa@poczta.pl' : 'haslo-demo-2026'; if (S[f] === target) return; msg(f, ''); S[f] = ''; let i = 0;
-    const tick = () => { S[f] = target.slice(0, ++i); renderMail(); if (i < target.length) setTimeout(tick, f === 'email' ? 28 : 22); else if (f === 'email' && !S.pass) setTimeout(() => fillMail('pass'), 240); };
-    tick(); }
+  ['email', 'pass', 'remail'].forEach((f) => { const inp = F[f].inp;
+    inp.addEventListener('focus', () => { S.focus = f; closeKb(); Object.entries(F).forEach(([k, x]) => x.el.classList.toggle('is-focus', k === f)); });
+    inp.addEventListener('blur', () => { if (S.focus === f) S.focus = null; F[f].el.classList.remove('is-focus'); });
+    inp.addEventListener('input', () => { S[f] = inp.value.trim(); msg(f, ''); showBanner(''); if (f === 'pass') renderMail(); });
+    inp.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault();
+      if (f === 'email') F.pass.inp.focus(); else if (f === 'pass') submit.click(); else $('[data-act="sendlink"]', panes).click(); }); });
+  // Pokaż / Ukryj must not take the focus away, or the keyboard would drop
+  $('[data-act="showpass"]', F.pass.el).addEventListener('pointerdown', (e) => e.preventDefault());
+  const mailOk = (m) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
+  const mailError = (m) => (!m ? 'Wpisz adres e-mail.' : mailOk(m) ? '' : 'To nie wygląda na adres e-mail. Sprawdź, czy ma @ i domenę.');
 
   /* ---------- chips ---------- */
   sheet.addEventListener('click', (e) => { const a = e.target.closest('[data-act]'); if (!a || !sheet.contains(a)) return; const act = a.dataset.act;
     if (act === 'scan') openScan(); else if (act === 'reveal') { S.reveal = !S.reveal; renderCard(); }
-    else if (act === 'wheel') openWheel(); else if (act === 'showpass') { S.showPass = !S.showPass; renderMail(); }
-    else if (act === 'forgot') { S.remail = S.email || 'nazwa@poczta.pl'; F.remail.val.textContent = S.remail; go('reset'); }
-    else if (act === 'sendlink') go('sent'); else if (act === 'openmail') toast('Tu otworzy się aplikacja poczty');
+    else if (act === 'wheel') openWheel(); else if (act === 'showpass') { e.preventDefault(); S.showPass = !S.showPass; renderMail(); }
+    else if (act === 'forgot') { blurAll(); S.remail = S.email; F.remail.inp.value = S.email; msg('remail', ''); go('reset'); }
+    else if (act === 'sendlink') { if (current() === 'sent') return toast('Wysłaliśmy link jeszcze raz'); blurAll(); const er = mailError(S.remail); if (er) { msg('remail', er); buzz(20); return; } go('sent'); } else if (act === 'openmail') toast('Tu otworzy się aplikacja poczty');
     else if (act === 'logout') { $('[data-close]', sheet).click(); }
     else if (act === 'tomail') { backTo(); setMode('mail'); } else if (act === 'helpline') toast('Infolinia programu: 22 000 00 00');
     else if (act === 'resend') resend(); else if (act === 'pinshow') { S.pinShow = !S.pinShow; a.textContent = S.pinShow ? 'Ukryj cyfry' : 'Pokaż cyfry'; renderPin(); }
@@ -190,13 +198,13 @@ export function initLogin({ sheet, toJoin, toast }) {
     if (S.mode === 'card') {
       if (!S.card) { msg('card', 'Wpisz numer karty albo go zeskanuj.'); bad = true; } else if (S.card.length < 16) { msg('card', 'Numer karty ma 16 cyfr.'); bad = true; } else if (!luhn(S.card)) { msg('card', 'To nie wygląda na numer karty. Sprawdź cyfry albo zeskanuj kartę.'); bad = true; }
       if (!S.date) { msg('date', 'Wpisz datę urodzenia.'); bad = true; } else { const e = dateError(S.date); if (e) { msg('date', e); bad = true; } }
-    } else { if (!S.email) { msg('email', 'Wpisz adres e-mail.'); bad = true; } if (!S.pass) { msg('pass', 'Wpisz hasło.'); bad = true; } }
+    } else { const er = mailError(S.email); if (er) { msg('email', er); bad = true; } if (!S.pass) { msg('pass', 'Wpisz hasło.'); bad = true; } }
     if (bad) { buzz(20); return; }
     submit.classList.add('is-busy'); $('span', submit).textContent = 'Sprawdzamy';
     setTimeout(() => { submit.classList.remove('is-busy'); $('span', submit).textContent = 'Zaloguj się';
       if (S.mode === 'mail') return openBio();
       const k = scKey();
-      if (S.card.endsWith('4417')) return showBanner('Ta karta nie jest jeszcze w programie. Sprawdź numer albo dołącz tą kartą.', 'Dołącz tą kartą', () => toJoin());
+      if (k === 'notin') return showBanner('Ta karta nie jest jeszcze w programie. Sprawdź numer albo dołącz tą kartą.', 'Dołącz tą kartą', () => toJoin());
       if (k === 'locked') { S.tries++; if (S.tries >= 2) return go('locked'); }
       if (k === 'mismatch' || k === 'locked') return showBanner('Numer karty albo data urodzenia się nie zgadzają. Sprawdź oba pola.', 'Zaloguj się e-mailem', () => setMode('mail'));
       startCode(); }, 750); });
@@ -213,14 +221,15 @@ export function initLogin({ sheet, toJoin, toast }) {
   /* ---------- e-mail code ---------- */
   const codeEl = $('.lg-code', panes), slots = $$('.lg-code__slot', codeEl), codeMsg = $('[data-code-msg]', panes), resendBtn = $('[data-act="resend"]', panes);
   const sugBar = () => `<button class="lg-kb__sug" type="button" data-sug><small>Z Poczty</small>${S.codeTarget.slice(0, 3)} ${S.codeTarget.slice(3)}</button>`;
+  const newCode = () => String(100000 + Math.floor(Math.random() * 900000));
   kbBar.addEventListener('click', (e) => { if (!e.target.closest('[data-sug]')) return; S.code = ''; renderCode(); [...S.codeTarget].forEach((d, i) => setTimeout(() => { S.code += d; renderCode(i); if (S.code.length === 6) checkCode(); }, 60 * i)); });
   function renderCode(newIdx = -1) { slots.forEach((s, i) => { s.innerHTML = i < S.code.length ? `<span class="${i === newIdx ? 'new' : ''}">${S.code[i]}</span>` : (i === S.code.length ? '' : '<span class="lg-ph">*</span>'); s.classList.toggle('is-caret', i === S.code.length && current() === 'code'); }); }
-  function startCode() { const sc = scenario(); S.codeTarget = sc.code; S.code = ''; S.wrongCode = scKey() === 'badcode'; codeEl.classList.remove('is-bad', 'is-good'); codeMsg.classList.remove('is-on'); renderCode(); go('code'); countdown(); }
+  function startCode() { S.codeTarget = newCode(); S.code = ''; codeEl.classList.remove('is-bad', 'is-good'); codeMsg.classList.remove('is-on'); renderCode(); go('code'); countdown(); }
   function countdown() { let s = 28; resendBtn.classList.remove('is-ready'); resendBtn.textContent = 'Wyślij ponownie za 0:28'; clearInterval(S.timer); S.timer = setInterval(() => { s--; if (s <= 0) { clearInterval(S.timer); resendBtn.classList.add('is-ready'); resendBtn.textContent = 'Wyślij ponownie'; } else resendBtn.textContent = `Wyślij ponownie za 0:${String(s).padStart(2, '0')}`; }, 1000); }
-  function resend() { if (!resendBtn.classList.contains('is-ready') && !codeMsg.classList.contains('is-on')) return; S.codeTarget = '482913'; S.code = ''; codeEl.classList.remove('is-bad'); codeMsg.classList.remove('is-on'); renderCode(); openKb(sugBar()); countdown(); toast('Wysłaliśmy nowy kod'); }
-  function typeCode(k) { if (k === 'del') { S.code = S.code.slice(0, -1); codeEl.classList.remove('is-bad'); codeMsg.classList.remove('is-on'); renderCode(); return; } if (S.code.length >= 6) return; codeEl.classList.remove('is-bad'); codeMsg.classList.remove('is-on'); S.code += S.codeTarget[S.code.length]; renderCode(S.code.length - 1); if (S.code.length === 6) checkCode(); }
+  function resend() { if (!resendBtn.classList.contains('is-ready') && !codeMsg.classList.contains('is-on')) return; S.codeTarget = newCode(); S.code = ''; codeEl.classList.remove('is-bad'); codeMsg.classList.remove('is-on'); renderCode(); openKb(sugBar()); countdown(); toast('Wysłaliśmy nowy kod'); }
+  function typeCode(k) { if (k === 'del') { S.code = S.code.slice(0, -1); codeEl.classList.remove('is-bad'); codeMsg.classList.remove('is-on'); renderCode(); return; } if (S.code.length >= 6) return; codeEl.classList.remove('is-bad'); codeMsg.classList.remove('is-on'); S.code += k; renderCode(S.code.length - 1); if (S.code.length === 6) checkCode(); }
   async function checkCode() { await new Promise((r) => setTimeout(r, 380));
-    if (S.code === '482913') { codeEl.classList.add('is-good'); closeKb(); clearInterval(S.timer); setTimeout(openBio, 520); return; }
+    if (S.code === S.codeTarget) { codeEl.classList.add('is-good'); closeKb(); clearInterval(S.timer); setTimeout(openBio, 520); return; }
     // wrong: the row shakes, small and dying away (lab: Code Input), then the digits leave from the right
     buzz([20, 40, 20]); codeEl.classList.add('is-bad');
     const f = [{ transform: 'translateX(0)' }]; for (let i = 0; i < 4; i++) { const a = 8 * (1 - i / 4); f.push({ transform: `translateX(${i % 2 ? a : -a}px)` }); } f.push({ transform: 'translateX(0)' });
@@ -294,6 +303,7 @@ export function initLogin({ sheet, toJoin, toast }) {
   new MutationObserver(syncLead).observe(sheet, { attributes: true, attributeFilter: ['data-lv'] });
   function reset() { syncLead(); Object.assign(S, { card: '', date: '', email: '', pass: '', focus: null, reveal: false, fresh: false, showPass: false, code: '', pin: '', pinShow: false, tries: 0 });
     S.stack = []; clearInterval(S.timer); sheet.classList.remove('lg-on-dash'); stopCam(); $$('.pane', panes).forEach((p) => { p.classList.remove('is-past'); p.classList.toggle('is-current', p === first); });
+    ['email', 'pass', 'remail'].forEach((f) => (F[f].inp.value = '')); S.remail = '';
     closeKb(); closeWheel(); closeBio(); scan.classList.remove('is-open'); clearMsgs(); setMode('card'); renderAll(); }
   new MutationObserver(() => { if (!sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();

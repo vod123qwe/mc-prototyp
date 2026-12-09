@@ -208,3 +208,13 @@
 .lg-tabbar i { width: 24px; height: 24px; border-radius: 8px; background: var(--l-surface-2); }
 .lg-tabbar .is-on { color: var(--l-text); }
 .lg-tabbar .is-on i { background: var(--l-text); }
+
+/* e-mail and password are real inputs with the phone's keyboard; same look as the drawn fields */
+.lg-box--in { cursor: text; }
+.lg-in { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0; margin: 0; font: 600 1.125rem/1.2 var(--font-sans); color: var(--l-text); caret-color: var(--brand-orange, #FF5F00); -webkit-appearance: none; appearance: none; }
+.lg-in::placeholder { color: #C2B9AE; opacity: 1; }
+.lg-in[type="password"] { letter-spacing: 0.12em; }
+.lg-in[type="password"]:placeholder-shown { letter-spacing: 0; }
+.lg-field:focus-within .lg-box { border-color: var(--l-text); background: var(--l-bg); }
+
+#login { overflow: clip; }
