@@ -49,12 +49,12 @@ export function initJoin({ sheet, next }) {
   // no other network's name or mark: 1 and 4 show nothing, the rest the Mastercard mark
   const net = (d) => { fieldEl.classList.toggle('has-mark', !!d[0] && !'14'.includes(d[0])); };
   const clearState = () => { fieldMsg(fieldEl, ''); fieldEl.classList.remove('is-error', 'is-checking'); net(S.d); showResult(res); };
-  function check(d) {
+  function check(d, known) {
     clearTimeout(S.t); fieldEl.classList.add('is-checking'); showResult(res);
     S.t = setTimeout(() => {
-      fieldEl.classList.remove('is-checking'); const r = RULES[d[0]]; S.checked = d; S.ok = !r;
+      fieldEl.classList.remove('is-checking'); const r = known || S.known === d ? null : RULES[d[0]]; S.checked = d; S.ok = !r;
       if (r) { fieldEl.classList.add('is-error'); showResult(res, 'error', r[0], r[1], r[2]); buzz(20); }
-      else { showResult(res, 'ok', 'Twoja karta bierze udział w programie', `${bank().name} · Mastercard Debit`); buzz(12); }
+      else { showResult(res, 'ok', known || S.known === d ? 'Tą kartą dołączysz do programu' : 'Twoja karta bierze udział w programie', `${bank().name} · Mastercard Debit`); buzz(12); }
     }, 800);
   }
   bindMasked(inp, 8, fmtCard, (d) => { S.d = d; S.ok = false; S.checked = ''; clearTimeout(S.t); clearState(); if (d.length === 8) { inp.blur(); check(d); } });
@@ -67,6 +67,9 @@ export function initJoin({ sheet, next }) {
     if (S.checked !== d) return check(d);
     const r = RULES[d[0]]; if (r) { showResult(res, 'error', r[0], r[1], r[2]); buzz(20); }   // the answer is there already: it nudges again
   });
+  // from the login's "Dołącz tą kartą": the card the person already typed comes along and is checked at once
+  // (it is a Mastercard the login knew, so the check says it can join, whatever its first digit)
+  sheet._prefill = (d8) => { if (!/^\d{8}$/.test(d8)) return; inp.value = fmtCard(d8); S.d = d8; S.known = d8; inp._ghost && inp._ghost(); clearState(); check(d8, true); };
   function reset() { clearTimeout(S.t); S = { d: '', checked: '', ok: false, t: 0 }; inp.value = ''; clearState(); inp._ghost && inp._ghost(); }
   new MutationObserver(() => { if (!sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();

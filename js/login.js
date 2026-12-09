@@ -78,7 +78,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
       options: [{ id: 'face', icon: IC.face, title: 'Face ID', sub: 'Jedno spojrzenie i jesteś w środku' }, { id: 'pin', icon: IC.pin, title: 'PIN aplikacji', sub: '4 cyfry, gdy wolisz bez skanu twarzy' }] }) +
     alertBox({ title: 'Czy zezwolić aplikacji „Bezcenne Chwile” na używanie Face ID?', body: 'Logujesz się jednym spojrzeniem, bez karty i daty.', no: 'Nie pozwalaj', ok: 'OK' }) +
     hud() + note() +
-    noticeSheet({ id: 'notin', title: 'Ta karta nie jest jeszcze w programie', sub: 'Dołącz nią do Bezcennych Chwil albo wpisz kartę, która już zbiera punkty.', cta: 'Dołącz tą kartą', skip: 'Wpisz inną kartę' }));
+    noticeSheet({ id: 'notin', title: 'Ta karta jeszcze nie zbiera punktów', sub: 'Możesz dołączyć nią do programu. Jeśli masz kartę, która już zbiera punkty, zaloguj się nią.', cta: 'Dołącz tą kartą', skip: 'Wpisz inną kartę' }));
 
   const wheel = $('.lg-wheel', sheet), scan = $('.lg-scan', sheet), bio = $('.lg-sheet:not(.lg-notice)', sheet), notice = $('[data-notice="notin"]', sheet), alertEl = $('.ios-alert', sheet), hudEl = $('.ios-hud', sheet), noteEl = $('.ios-note', sheet);
   // overlays must not start the cover's edge swipe
@@ -299,7 +299,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   function closeNotice() { notice.classList.remove('is-open'); notice.setAttribute('aria-hidden', 'true'); }
   $('.lg-sheet__scrim', notice).addEventListener('click', closeNotice);
   dragSheet(notice, $('.lg-sheet__in', notice), closeNotice);
-  $('[data-notice-act="cta"]', notice).addEventListener('click', () => { closeNotice(); setTimeout(() => toJoin(), 200); });
+  $('[data-notice-act="cta"]', notice).addEventListener('click', () => { const d8 = S.card.slice(0, 8); closeNotice(); setTimeout(() => toJoin(d8), 200); });   // joining starts with this card, checked already
   $('[data-notice-act="skip"]', notice).addEventListener('click', () => { closeNotice(); S.card = ''; S.reveal = false; S.fresh = false; cardView(); cardIn.focus(); });
 
   /* ---------- card scan: the real back camera shows the card; the number read is the test scenario's ---------- */

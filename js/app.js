@@ -504,7 +504,7 @@ const homeP = import('./home.js').then(({ initHome }) => initHome({ root: $('#lo
 import('./join.js').then(({ initJoin, initJoinRest }) => { initJoin({ sheet: $('#join'), next: () => showStep(2) });
   initJoinRest({ sheet: $('#join'), go: showStep, toast, finish: (goals) => homeP.then((h) => { h.show(goals); dismissSheet(); setTimeout(() => { chromeLight(true); toast(goals.length === 1 ? 'Gotowe. Twój cel jest na pulpicie.' : 'Gotowe. Twoje cele są na pulpicie.'); }, 40); }) }); }).catch((e) => console.warn('join module unavailable', e));
 import('./waves.js').then(({ initWaves }) => initWaves({ onb, app })).catch((e) => console.warn('waves unavailable', e));
-Promise.all([import('./login.js'), homeP]).then(([{ initLogin }, home]) => initLogin({ home, sheet: $('#login'), toJoin: () => presentSheet('join'), toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); } })).catch((e) => console.warn('login module unavailable', e));
+Promise.all([import('./login.js'), homeP]).then(([{ initLogin }, home]) => initLogin({ home, sheet: $('#login'), toJoin: (d8) => { presentSheet('join'); if (d8) setTimeout(() => { const j = $('#join'); if (j._prefill) j._prefill(d8); }, 80); }, toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); } })).catch((e) => console.warn('login module unavailable', e));
 
 /* ---------- for the desktop view (shell.html): where the app is, and a way to jump to any screen ---------- */
 window.__bc = {
