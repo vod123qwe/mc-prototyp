@@ -809,3 +809,37 @@
 .lg-resend.is-ready:active, .pin__show:active { background: var(--l-fill, #F1F1F0); transform: scale(0.97); }
 .lg-resend:not(.is-ready) { height: 38px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; text-decoration: none; font: 500 0.875rem/1.4 var(--font-sans); color: var(--l-text-muted); pointer-events: none; }
 .pin__show { margin-top: 14px; }
+
+/* ---------- joining (Jarek, 09.12): one look with the login ---------- */
+#join .sheet__accent { display: none; }
+/* the steps sit on the right, level with the back chevron: "1 z 3" and three short bars (now orange, done black) */
+.sheet__top .stepper { grid-column: 2 / 4; justify-self: end; align-items: center; gap: 5px; padding-right: 6px; }
+.stepper__t { margin-right: 8px; font: 600 0.8125rem/1 var(--font-sans); color: var(--l-text-muted); font-variant-numeric: tabular-nums; }
+.stepper i { width: 14px; height: 4px; border-radius: 2px; background: var(--l-line-strong); transition: width 400ms var(--ease-out), background-color 300ms; }
+.stepper i.is-done { background: var(--l-text); }
+.stepper i.is-on { width: 24px; background: var(--mc-orange); }
+/* the check runs in the field: a small orange spinner, then the Mastercard mark */
+.lg-spin { display: none; flex: none; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; border: 2px solid rgba(255, 95, 0, 0.22); border-top-color: var(--mc-orange); animation: lg-spin 700ms linear infinite; }
+.lg-field.is-checking .lg-spin { display: block; }
+.lg-field.is-checking .lg-mark { display: none; }
+#join .lg-field { padding-bottom: 8px; }
+/* the result: ok = warm ground and an orange circle with a tick; error = the light red message */
+.lg-result { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms var(--spring, cubic-bezier(0.32, 0.72, 0, 1)); }
+.lg-result.is-on { grid-template-rows: 1fr; }
+.lg-result__clip { overflow: hidden; min-height: 0; }
+.lg-result__in { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 12px; margin-top: 4px; padding: 14px 16px 14px 14px; border-radius: 16px; background: #FFF3EA;
+  opacity: 0; transform: translateY(-4px); transition: opacity 260ms var(--ease-out), transform 420ms var(--spring, ease); }
+.lg-result.is-on .lg-result__in { opacity: 1; transform: none; }
+.lg-result__ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--mc-orange); }
+.lg-result__ic svg { width: 18px; height: 18px; fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.lg-result.is-on[data-kind="ok"] .lg-result__ic { animation: art-pop 520ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.lg-result.is-on[data-kind="ok"] .lg-result__ic svg path { stroke-dasharray: 20; stroke-dashoffset: 20; animation: toast-tick 420ms 220ms ease-out forwards; }
+.lg-result[data-kind="error"] .lg-result__in { grid-template-columns: 20px 1fr; align-items: start; gap: 10px; padding: 12px 16px 12px 12px; background: #FDF1F0; }
+.lg-result[data-kind="error"] .lg-result__ic { width: 20px; height: 20px; background: none; color: var(--l-error); }
+.lg-result[data-kind="error"] .lg-result__ic svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.7; }
+.lg-result__ic.is-nudge { animation: msg-nudge 520ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+.lg-result__txt b { display: block; font: 700 0.9375rem/20px var(--font-sans); color: var(--l-text); }
+.lg-result__txt small { display: block; margin-top: 2px; font: 500 0.8125rem/1.4 var(--font-sans); color: var(--l-text-muted); }
+/* the shield note */
+.hint--shield { align-items: flex-start; gap: 10px; margin-top: 4px; }
+.hint--shield .ic { flex: none; width: 20px; height: 20px; color: var(--l-text); stroke-width: 1.6; }

@@ -33,6 +33,8 @@ const KINDS = {
   date: { attrs: 'type="text" inputmode="numeric" maxlength="14" enterkeyhint="done"', cls: 'lg-in lg-in--num', ph: 'DD / MM / RRRR', after: '<button class="lg-chip" type="button" data-act="wheel">Wybierz</button>' },
   email: { attrs: 'type="text" inputmode="email" enterkeyhint="next"', cls: 'lg-in', ph: 'nazwa@poczta.pl', after: '' },
   password: { attrs: 'type="password" enterkeyhint="go"', cls: 'lg-in', ph: 'Hasło', after: '<button class="lg-chip" type="button" data-act="showpass" hidden>Pokaż</button>' },
+  // the first 8 digits only; the other 8 stay as grey dots so it is plain the rest is not asked for
+  bin: { attrs: 'type="text" inputmode="numeric" maxlength="9" enterkeyhint="done"', cls: 'lg-in lg-in--num', ph: '0000 0000 •••• ••••', after: `<span class="lg-spin" aria-hidden="true"></span><span class="lg-mark">${MARK}</span>` },
 };
 export function field({ f, label, kind = 'email', name, placeholder, enter }) { const k = KINDS[kind];
   const attrs = enter ? k.attrs.replace(/enterkeyhint="\w+"/, `enterkeyhint="${enter}"`) : k.attrs;
@@ -40,7 +42,7 @@ export function field({ f, label, kind = 'email', name, placeholder, enter }) { 
   // With the label inside (.lg-fl), an empty unfocused field shows the label in the middle at body size;
   // with the label above, the outer label is used instead. The box never changes its height.
   return `<div class="lg-field" data-f="${f}"><span class="lg-label">${label}</span>
-    <label class="lg-box"><span class="lg-fld"><span class="lg-flabel" aria-hidden="true">${label}</span><span class="lg-inwrap"><input class="${k.cls}" ${attrs} name="${name || 'bc-demo-' + f}" placeholder="${placeholder || k.ph}" ${kind === 'card' || kind === 'date' ? `data-mask="${placeholder || k.ph}"` : ''} ${IN} aria-label="${label}"><span class="lg-mask" aria-hidden="true"><i></i><b></b></span></span></span>${k.after}</label>
+    <label class="lg-box"><span class="lg-fld"><span class="lg-flabel" aria-hidden="true">${label}</span><span class="lg-inwrap"><input class="${k.cls}" ${attrs} name="${name || 'bc-demo-' + f}" placeholder="${placeholder || k.ph}" ${['card', 'date', 'bin'].includes(kind) ? `data-mask="${placeholder || k.ph}"` : ''} ${kind === 'bin' ? 'data-ghost="always"' : ''} ${IN} aria-label="${label}"><span class="lg-mask" aria-hidden="true"><i></i><b></b></span></span></span>${k.after}</label>
     <div class="lg-msg"><p></p></div></div>`; }
 // message under a field: error (red frame) or info
 export function fieldMsg(el, text, info) { const m = $('.lg-msg', el); if (text) { $('p', m).textContent = text; m.classList.toggle('is-info', !!info); m.classList.add('is-on'); el.classList.toggle('is-error', !info); } else { m.classList.remove('is-on'); el.classList.remove('is-error'); } }
@@ -48,7 +50,8 @@ export function fieldMsg(el, text, info) { const m = $('.lg-msg', el); if (text)
 export function bindMasked(inp, max, fmt, onChange) { inp.addEventListener('input', () => onChange(maskInput(inp, max, fmt))); if (inp.dataset.mask) bindGhost(inp, inp.dataset.mask); }
 // the rest of the mask shows in grey right after what is typed, so you see how much is missing (card, date)
 export function bindGhost(inp, mask) { const g = inp.parentElement.querySelector('.lg-mask'); if (!g) return; const [typed, rest] = g.children;
-  const paint = () => { const v = inp.value, on = document.activeElement === inp && v && !v.includes('•') && v.length < mask.length;
+  const always = inp.dataset.ghost === 'always';
+  const paint = () => { const v = inp.value, on = (always || document.activeElement === inp) && v && !v.includes('•') && v.length < mask.length;
     typed.textContent = on ? v : ''; rest.textContent = on ? mask.slice(v.length) : ''; };
   ['input', 'focus', 'blur'].forEach((e) => inp.addEventListener(e, paint)); inp._ghost = paint; paint(); }
 // Pokaż / Ukryj on a password field; the tap never takes the keyboard away
@@ -139,6 +142,14 @@ export const iosKeypad = () => `<div class="ios-kb" role="group" aria-label="Kla
 export function bindIosKeypad(kb, onKey) { kb.addEventListener('pointerdown', (e) => e.stopPropagation());   // keys at the left edge must not start the back swipe
   $$('.ios-kb__key[data-k]', kb).forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('is-down'); buzz(4); onKey(b.dataset.k); setTimeout(() => b.classList.remove('is-down'), 110); }));
   return { suggest(label, value, onTap) { const bar = $('[data-kb-bar]', kb); bar.innerHTML = value ? `<button class="ios-kb__sug" type="button"><small>${label}</small><b>${value}</b></button>` : ''; if (value) $('button', bar).addEventListener('click', onTap); } }; }
+
+/* ---------- Result of a check (e.g. the card): ok = an orange circle with a tick, error = the light red message ---------- */
+const RES_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>';
+export const result = () => '<div class="lg-result" aria-live="polite"><div class="lg-result__clip"><div class="lg-result__in"><span class="lg-result__ic"></span><span class="lg-result__txt"><b></b><small></small></span></div></div></div>';
+export function showResult(el, kind, title, sub) { if (!kind) { el.classList.remove('is-on'); return; }
+  el.dataset.kind = kind; const ic = $('.lg-result__ic', el); ic.innerHTML = kind === 'ok' ? RES_OK : MSG_IC.error;
+  $('b', el).textContent = title; $('small', el).textContent = sub || ''; el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on');
+  if (kind === 'error') { ic.classList.remove('is-nudge'); void ic.offsetWidth; ic.classList.add('is-nudge'); } }
 
 // a button that is waiting for the server shows a small loader instead of its label
 export function busy(btn, on) { btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', String(on)); }

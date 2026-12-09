@@ -291,8 +291,6 @@ const SECTIONS = () => [
     { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'plate'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [['plate', 'Szara pigułka i element'], ['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']] },
     { type: 'seg', label: 'Wygląd pól', get: () => scn('bc-login-fv', 'outline'), set: (v) => fire('bc-login-fv', v, 'bc-login-fv'), opts: [['outline', 'Białe z obrysem'], ['grey', 'Szare'], ['soft', 'Szare z jasnym obrysem'], ['pill', 'Szare pigułki'], ['shadow', 'Białe z cieniem'], ['filled', 'Szare z linią']] },
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'auto'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['auto', 'Według pierwszej cyfry (4–9 ok, 1 spoza, 2 zgodność, 3 próby)'], ['ok', 'Zawsze poprawne'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób']] }] },
-  { id: 'card', title: 'Rejestracja', items: [
-    { type: 'seg', label: 'Pole karty', get: () => cardV, set: (v) => { cardV = v; localStorage.setItem('bc-card', v); applyScreens(); }, opts: [['pole', 'Minimalne'], ['podglad', 'Z podglądem']] }] },
   { id: 'global', title: 'Ogólne', items: [
     { type: 'seg', label: 'Logowanie i rejestracja', get: () => (darkSubs ? 'dark' : 'light'), set: setSubs, opts: [['light', 'Jasne'], ['dark', 'Ciemne']] }] },
 ];
@@ -462,68 +460,15 @@ function showStep(n) {
     p.classList.toggle('is-current', s === n);
     p.classList.toggle('is-past', s < n);
   });
-  stepBars.forEach((b, i) => b.classList.toggle('is-on', i < Math.min(n, 3)));
+  stepBars.forEach((b, i) => { b.classList.toggle('is-done', i < n - 1); b.classList.toggle('is-on', i === n - 1); });
+  const st = $('#stepper-t'); if (st) st.textContent = `${Math.min(n, 3)} z 3`;
   backBtn.hidden = n === 4;
   $('#stepper').style.visibility = n === 4 ? 'hidden' : '';
 }
 
 join._nav = { depth: () => (step > 1 && step < 4 ? 1 : 0), cur: () => panes.find((p) => +p.dataset.step === step), prev: () => panes.find((p) => +p.dataset.step === step - 1), back: () => showStep(step - 1) };
 
-// Step 1: first 8 digits, formatted "1234 5678", checked locally
-const bin = $('#bin'), res = $('#bin-result'), next1 = $('#bin-next');
-let checkTimer = 0;
-function setResult(kind, title, sub) {
-  res.className = 'result is-on result--' + kind;
-  res.querySelector('.result__icon').innerHTML = kind === 'ok' ? ICONS.check : kind === 'warn' ? ICONS.alert : '';
-  res.querySelector('b').textContent = title; res.querySelector('small').textContent = sub;
-}
-const binfield = $('#binfield');
-const holdStill = () => { if (window.scrollY || document.scrollingElement.scrollTop) window.scrollTo(0, 0); };
-bin.addEventListener('focus', () => { holdStill(); setTimeout(holdStill, 60); setTimeout(holdStill, 320); });
-window.addEventListener('scroll', holdStill, { passive: true });
-const paycardEl = $('#paycard'), pcSlots = $$('#pc-num i');
-function fieldState(k) {
-  [binfield, paycardEl].forEach((el) => { el.classList.remove('is-mc', 'is-visa', 'is-unknown', 'is-checking'); if (k) { void el.offsetWidth; el.classList.add(k); } });
-}
-function renderCard(digits) {
-  pcSlots.forEach((el, i) => {
-    const d = digits[i];
-    if (d !== undefined) { if (el.textContent !== d) { el.textContent = d; el.classList.remove('is-set'); void el.offsetWidth; el.classList.add('is-set'); } }
-    else { el.textContent = '•'; el.classList.remove('is-set'); }
-    el.classList.toggle('is-caret', i === Math.min(digits.length, 7));
-  });
-}
-bin.addEventListener('focus', () => paycardEl.classList.add('is-focus'));
-bin.addEventListener('blur', () => paycardEl.classList.remove('is-focus'));
-const digitsEl = $('#bin-digits');
-const PH = '0000 0000';
-let shown = '';
-function renderDigits(val) {
-  const html = [];
-  for (let i = 0; i < PH.length; i++) {
-    const c = val[i];
-    if (c !== undefined) html.push(`<span class="d${c !== shown[i] ? ' is-in' : ''}">${c}</span>`);
-    else html.push(`<span class="d-ph">${PH[i]}</span>`);
-  }
-  digitsEl.innerHTML = html.join('');
-  shown = val;
-}
-renderDigits('');
-bin.addEventListener('input', () => {
-  const digits = bin.value.replace(/\D/g, '').slice(0, 8);
-  bin.value = digits.length > 4 ? digits.slice(0, 4) + ' ' + digits.slice(4) : digits;
-  renderDigits(bin.value); renderCard(digits);
-  clearTimeout(checkTimer); next1.disabled = true; fieldState('');
-  if (digits.length < 8) { res.className = 'result'; return; }
-  setResult('loading', 'Sprawdzamy kartę', 'Chwila'); fieldState('is-checking');
-  bin.blur();
-  checkTimer = setTimeout(() => {
-    if (/^[25]/.test(digits)) { fieldState('is-mc'); setResult('ok', 'Twoja karta bierze udział', 'Bank przykładowy • Mastercard Debit'); next1.disabled = false; }
-    else if (/^4/.test(digits)) { fieldState('is-visa'); setResult('warn', 'To karta Visa', 'Program działa z kartami Mastercard. Spróbuj innej karty.'); }
-    else { fieldState('is-unknown'); setResult('warn', 'Nie rozpoznajemy tej karty', 'Sprawdź numer albo listę banków w programie.'); }
-  }, 900);
-});
-next1.addEventListener('click', () => showStep(2));
+// Step 1 (the first 8 digits) is built by js/join.js from the shared components
 
 // Step 2: hand-off to the bank (simulated return)
 const bankGo = $('#bank-go');
@@ -545,8 +490,6 @@ goalGo.addEventListener('click', () => {
 });
 
 function resetJoin() {
-  clearTimeout(checkTimer);
-  bin.value = ''; res.className = 'result'; next1.disabled = true; fieldState(''); renderDigits(''); renderCard('');
   $$('.goal-tile', join).forEach((x) => x.classList.remove('is-selected')); goalGo.disabled = true; goal = '';
   showStep(1);
 }
@@ -578,5 +521,6 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
 // double-tap zoom is already off via touch-action (a touchend hack would swallow fast taps)
 
 /* ---------------- Login with the Karta / E-mail switch (js/login.js): demo keypad, date wheel, scan, code, Face ID or PIN ---------------- */
+import('./join.js').then(({ initJoin }) => initJoin({ sheet: $('#join'), next: () => showStep(2) })).catch((e) => console.warn('join module unavailable', e));
 import('./waves.js').then(({ initWaves }) => initWaves({ onb, app })).catch((e) => console.warn('waves unavailable', e));
 import('./login.js').then(({ initLogin }) => initLogin({ sheet: $('#login'), toJoin: () => presentSheet('join'), toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); } })).catch((e) => console.warn('login module unavailable', e));

@@ -203,13 +203,12 @@
     <span class="sheet__grabber" aria-hidden="true"></span>
     <header class="sheet__top">
       <button class="icon-btn" type="button" data-step-back aria-label="Wstecz" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="stepper" id="stepper" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="stepper" id="stepper"><span class="stepper__t" id="stepper-t">1 z 3</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
       <button class="icon-btn" type="button" data-close aria-label="Zamknij"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="panes">
       <div class="pane is-current" data-step="1">
         <div class="pane__scroll"><div class="sheet__body">
-          <p class="eyebrow">Krok 1 z 3</p>
           <h1 class="sheet__title">Sprawdź swoją kartę</h1>
           <p class="sheet__lead">Wystarczy 8 pierwszych cyfr. Po nich poznamy Twój bank i sprawdzimy, czy karta bierze udział.</p>
           <div class="paycard paycard--preview" id="paycard" aria-hidden="true">
@@ -239,7 +238,6 @@
 
       <div class="pane" data-step="2">
         <div class="pane__scroll"><div class="sheet__body">
-          <p class="eyebrow">Krok 2 z 3</p>
           <h1 class="sheet__title">Potwierdź w aplikacji banku</h1>
           <p class="sheet__lead">Otworzymy aplikację Twojego banku. Tam zaakceptujesz zgody i potwierdzisz PIN-em, a potem wrócisz tutaj.</p>
           <div class="handoff" aria-hidden="true">
@@ -258,7 +256,6 @@
       <div class="pane" data-step="3">
         <div class="pane__scroll"><div class="sheet__body">
           <div class="result result--ok is-on"><span class="result__icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Program aktywny</b><small>Zostało już tylko wybrać cel</small></span></div>
-          <p class="eyebrow">Krok 3 z 3</p>
           <h1 class="sheet__title">Na co zbierasz?</h1>
           <p class="sheet__lead">Wybierz pierwszy cel. Możesz go zmienić w każdej chwili.</p>
           <div class="goal-grid"><button class="goal-tile" type="button" data-goal="Bilet do kina 2D"><span class="goal-tile__img"></span><b>Bilet do kina 2D</b><small>800 pkt</small><span class="goal-tile__tick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="goal-tile" type="button" data-goal="Audiobook do wyboru"><span class="goal-tile__img"></span><b>Audiobook do wyboru</b><small>2 600 pkt</small><span class="goal-tile__tick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="goal-tile" type="button" data-goal="Voucher 50 zł na zakupy"><span class="goal-tile__img"></span><b>Voucher 50 zł na zakupy</b><small>4 000 pkt</small><span class="goal-tile__tick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="goal-tile" type="button" data-goal="Paliwo za 50 zł"><span class="goal-tile__img"></span><b>Paliwo za 50 zł</b><small>4 000 pkt</small><span class="goal-tile__tick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div>
