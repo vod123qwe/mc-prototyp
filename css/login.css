@@ -1305,3 +1305,31 @@
 @keyframes rp-draw-in { from { stroke-dashoffset: 1; } }
 @keyframes rp-retrace { 0%, 66% { stroke-dashoffset: 0; } 76% { stroke-dashoffset: -1; } 76.01% { stroke-dashoffset: 1; } 90%, 100% { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .rp-dot, .rp-ic svg * { animation: none !important; } }
+
+/* ---------- dotted rings, take 4 (Jarek, 09.12) ---------- */
+/* the turning moved to a group per ring: before, the entry animation and the turn fought over the same transform
+   and "every other ring in reverse" hit the wrong animation in the list, so the rings stood still or all went one way */
+.rp-g { transform-box: view-box; transform-origin: 150px 135px; animation: rp-turn calc(36s + var(--i) * 12s) linear infinite; }
+.rp-g:nth-child(even) { animation-direction: reverse; }
+.rp circle, .art--ripple.is-in .rp circle { animation: rp-wave 5.6s calc(1.4s + var(--i) * 0.42s) ease-in-out infinite; }
+.art--ripple.is-in .rp-g { animation: rp-in 900ms calc(160ms + var(--i) * 110ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards, rp-turn calc(36s + var(--i) * 12s) linear infinite; }
+.art--ripple.is-in .rp-g:nth-child(even) { animation-direction: normal, reverse; }
+@keyframes rp-in { from { opacity: 0; } }
+/* no shadow under the circle */
+.rp-dot { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .rp-g { animation: none !important; } }
+/* titles and leads break evenly (no single word left on the last line) */
+.sheet__title { text-wrap: balance; }
+.sheet__lead { text-wrap: pretty; }
+/* the lock screen's note: when card login comes back, on a quiet grey ground */
+.lock-note { display: flex; align-items: center; gap: 12px; margin-top: 6px; padding: 14px 16px; border-radius: 16px; background: var(--l-surface); text-align: left;
+  font: 500 0.875rem/1.4 var(--font-sans); color: var(--l-text-muted); }
+.lock-note b { color: var(--l-text); font-weight: 700; }
+.lock-note__ic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #FFFFFF; color: var(--l-text); }
+.lock-note__ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[data-lg-step="locked"] .sheet__lead { max-width: 32ch; }
+/* a plain text button (no underline) */
+.lg-ghost--plain { text-decoration: none; font-weight: 700; }
+.lock-note__t { display: grid; gap: 2px; }
+.lock-note__t b { font: 700 0.9375rem/1.3 var(--font-sans); }
+.lock-note__t small { font: 500 0.8125rem/1.35 var(--font-sans); color: var(--l-text-muted); }
