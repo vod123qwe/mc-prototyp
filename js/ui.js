@@ -1,7 +1,7 @@
 // UI components of the prototype: ONE implementation used by the screens (login.js) and by ds.html.
 // Change a component here and both the screens and the design system change with it.
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-export const MARK = '<svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg>';
+export const MARK = '<svg viewBox="-2 -2 164 104" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg>';
 // Face ID glyph: four rounded corners, eyes, nose with a small hook, a soft smile
 export const FACE = '<g class="fx-corners"><path d="M3 8.2V6.4A3.4 3.4 0 0 1 6.4 3h1.8M15.8 3h1.8A3.4 3.4 0 0 1 21 6.4v1.8M21 15.8v1.8a3.4 3.4 0 0 1-3.4 3.4h-1.8M8.2 21H6.4A3.4 3.4 0 0 1 3 17.6v-1.8"/></g><g class="fx-face"><path d="M8.6 8.9v1.5M15.4 8.9v1.5M12.2 8.9v4.3c0 .55-.45 1-1 1h-.5M9 16.1c1.7 1.35 4.3 1.35 6 0"/></g>';
 export const IC = {
@@ -36,8 +36,11 @@ const KINDS = {
 };
 export function field({ f, label, kind = 'email', name, placeholder, enter }) { const k = KINDS[kind];
   const attrs = enter ? k.attrs.replace(/enterkeyhint="\w+"/, `enterkeyhint="${enter}"`) : k.attrs;
+  // a classic floating-label input: a fixed-height box; inside it one column (label over value) centred vertically.
+  // With the label inside (.lg-fl), an empty unfocused field shows the label in the middle at body size;
+  // with the label above, the outer label is used instead. The box never changes its height.
   return `<div class="lg-field" data-f="${f}"><span class="lg-label">${label}</span>
-    <label class="lg-box"><input class="${k.cls}" ${attrs} name="${name || 'bc-demo-' + f}" placeholder="${placeholder || k.ph}" ${IN} aria-label="${label}">${k.after}</label>
+    <label class="lg-box"><span class="lg-fld"><span class="lg-flabel" aria-hidden="true">${label}</span><input class="${k.cls}" ${attrs} name="${name || 'bc-demo-' + f}" placeholder="${placeholder || k.ph}" ${IN} aria-label="${label}"></span>${k.after}</label>
     <div class="lg-msg"><p></p></div></div>`; }
 // message under a field: error (red frame) or info
 export function fieldMsg(el, text, info) { const m = $('.lg-msg', el); if (text) { $('p', m).textContent = text; m.classList.toggle('is-info', !!info); m.classList.add('is-on'); el.classList.toggle('is-error', !info); } else { m.classList.remove('is-on'); el.classList.remove('is-error'); } }
@@ -86,8 +89,8 @@ export const choiceSheet = ({ title, sub, options, cta, skip }) => `<div class="
 // choice tiles: one is picked, and its icon plays once (a soft press; the face looks around, the PIN dots blink)
 export function bindChoice(root, onPick) { $$('.lg-opt', root).forEach((o) => o.addEventListener('click', () => {
   $$('.lg-opt', root).forEach((x) => x.setAttribute('aria-checked', String(x === o)));
-  o.classList.remove('is-pop'); void o.offsetWidth; o.classList.add('is-pop'); buzz(6); onPick && onPick(o.dataset.opt); }));
-  root.addEventListener('animationend', (e) => { const o = e.target.closest('.lg-opt'); if (o && e.target.classList.contains('lg-opt__ic')) o.classList.remove('is-pop'); }); }
+  o.classList.remove('is-pop'); void o.offsetWidth; o.classList.add('is-pop'); clearTimeout(o._pop); o._pop = setTimeout(() => o.classList.remove('is-pop'), 800);
+  buzz(6); onPick && onPick(o.dataset.opt); })); }
 // sheets follow the finger: down moves them, up stretches them (rubber band), a flick or 90 px down closes
 export function dragSheet(rootEl, panel, onClose, { handle } = {}) { let g = null;
   panel.addEventListener('pointerdown', (e) => { if (e.target.closest('button, input, .lg-wheel__cols') || (handle && !e.target.closest(handle))) return;
