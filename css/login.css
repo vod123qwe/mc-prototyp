@@ -316,3 +316,63 @@
 
 /* the card placeholder fits next to Skanuj (17 px still avoids the iOS zoom on focus) */
 .lg-in--num { font-size: 1.0625rem; letter-spacing: 0.02em; }
+
+/* ---------- v5 (Jarek, 09.12): forms on white, fields keep the light warm grey; CTAs in brand orange ---------- */
+.sheet, .lg-home { --l-bg: #FFFFFF; }
+.sheet .btn--dark, .lg-home .btn--dark { background: var(--color-action-brand-bg); color: var(--color-action-brand-text); }
+.sheet .btn--dark:active { background: var(--color-action-brand-bg-pressed); }
+/* secondary button on a light surface */
+.sheet .btn--secondary { --color-action-secondary-line: var(--l-text); --color-action-secondary-text: var(--l-text); }
+
+/* ---------- date sheet v3: title on the left with a short line, no divider, Gotowe as a secondary button ---------- */
+.lg-wheel__sheet { padding: 8px 24px calc(var(--safe-bottom) + 20px); }
+.lg-wheel__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 10px 0 4px; touch-action: none; }
+.lg-wheel__top h2 { font: 800 1.375rem/1.2 var(--font-sans); letter-spacing: -0.01em; color: var(--l-text); }
+.lg-wheel__top p { margin-top: 6px; font: 500 0.9375rem/1.45 var(--font-sans); color: var(--l-text-muted); }
+.lg-wheel__x { flex: none; font: 600 0.9375rem/1 var(--font-sans); color: var(--l-text-muted); padding: 6px 0 6px 8px; }
+.lg-wheel__cols { margin: 18px 0 20px; }
+.lg-wheel__ok { width: 100%; }
+
+/* ---------- Karta / E-mail switch ---------- */
+.lg-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+.lg-switch button { position: relative; z-index: 1; font: 700 0.9375rem/1 var(--font-sans); color: var(--l-text-muted); transition: color 250ms, border-color 250ms, background-color 250ms; -webkit-tap-highlight-color: transparent; }
+.lg-switch button[aria-selected="true"] { color: var(--l-text); }
+.lg-switch__thumb { position: absolute; z-index: 0; pointer-events: none; transition: transform 420ms var(--ease-sheet); }
+.lg-switch.is-mail .lg-switch__thumb { transform: translateX(100%); }
+/* segment */
+.lg-switch--segment { padding: 4px; border-radius: 999px; background: var(--l-surface); }
+.lg-switch--segment button { padding: 12px; border-radius: 999px; }
+.lg-switch--segment .lg-switch__thumb { top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: #fff; box-shadow: 0 4px 14px rgba(70, 45, 20, 0.12); }
+/* tabs: underline under the chosen one, a hairline under both */
+.lg-switch--tabs { box-shadow: inset 0 -1px 0 var(--l-line); }
+.lg-switch--tabs button { padding: 14px 0 15px; font-size: 1rem; }
+.lg-switch--tabs .lg-switch__thumb { left: 0; bottom: 0; width: 50%; height: 2px; border-radius: 2px; background: var(--l-text); }
+/* tiles: two options with an icon */
+.lg-switch--tiles { gap: 10px; }
+.lg-switch--tiles .lg-switch__thumb { display: none; }
+.lg-switch--tiles button { display: grid; justify-items: start; gap: 12px; padding: 14px 16px 16px; border-radius: 16px; background: var(--l-surface); border: 1.5px solid transparent; text-align: left; }
+.lg-switch--tiles button[aria-selected="true"] { background: #fff; border-color: var(--l-text); }
+.lg-switch__ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 95, 0, 0.1); color: var(--l-accent-text); }
+.lg-switch__ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* link: the other way sits under the button */
+.lg-swap { justify-self: center; margin-top: -4px; }
+
+/* scan: after a read you decide, Użyj numeru or Skanuj ponownie */
+.lg-scan__found { position: relative; margin-top: auto; width: 100%; display: none; gap: var(--space-3); align-items: center; }
+.lg-scan__found .btn { flex: 1.2; }
+.lg-scan.is-found .lg-scan__bottom { display: none; }
+.lg-scan.is-found .lg-scan__found { display: flex; }
+.lg-scan.has-cam.is-found .lg-scan__num { font-size: 1.25rem; letter-spacing: 0.08em; padding: 10px 16px; }
+
+/* the date drum a touch smaller (Jarek, 09.12) */
+.lg-wheel__drum span { font-size: 1.1875rem; }
+
+/* fields with the label inside: it rests in the box and moves to the top on focus or once there is a value (as in ALAB) */
+.lg-fl .lg-field { position: relative; }
+.lg-fl .lg-label { position: absolute; z-index: 1; left: 17px; top: 33px; transform: translateY(-50%); margin: 0; font: 500 1rem/1 var(--font-sans); color: var(--l-text-muted); pointer-events: none; transform-origin: 0 50%; transition: top 260ms var(--ease-out), font-size 260ms var(--ease-out), color 200ms; }
+.lg-fl .lg-box { min-height: 62px; }
+.lg-fl .lg-in { padding-top: 18px; }
+.lg-fl .lg-in::placeholder { color: transparent; transition: color 200ms; }
+.lg-fl .lg-field:focus-within .lg-in::placeholder { color: #C2B9AE; }
+.lg-fl .lg-field:focus-within .lg-label, .lg-fl .lg-field:has(.lg-in:not(:placeholder-shown)) .lg-label { top: 15px; font-size: 0.75rem; }
+.lg-fl .lg-field.is-error .lg-label { color: var(--l-error); }

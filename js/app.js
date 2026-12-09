@@ -36,7 +36,7 @@ function syncChrome(sheetOpen) {
   const open = sheetOpen === undefined ? app.classList.contains('has-sheet') : sheetOpen;
   const light = open || variant === 'jasny';
   document.documentElement.classList.toggle('is-light', light);
-  setThemeColor(light ? '#FBF9F6' : '#0E0D0C');
+  setThemeColor(open ? '#FFFFFF' : light ? '#FBF9F6' : '#0E0D0C');
 }
 function applyVariant() {
   onb.classList.toggle('v-foto', variant === 'foto');
@@ -294,7 +294,11 @@ const PAGES = {
     ['pigulki', 'Duże pigułki', 'Jak przyciski Mastercard'],
     ['glowny', 'Jeden główny sposób', 'Karta jako przycisk, e-mail jako link'],
     ['segment', 'Przełącznik i pola', 'Wyjściowy: karta lub e-mail, od razu formularz'] ],
-    extras: [{ title: 'Scenariusz testowy (przełącznik i pola)', get: () => localStorage.getItem('bc-login-sc') || 'ok', set: (v) => { localStorage.setItem('bc-login-sc', v); }, opts: [
+    extras: [{ title: 'Pola: etykieta', get: () => localStorage.getItem('bc-login-fl') || 'above', set: (v) => { localStorage.setItem('bc-login-fl', v); window.dispatchEvent(new Event('bc-login-fl')); }, opts: [
+      ['above', 'Nad polem', 'Etykieta stoi nad polem'], ['inside', 'W polu, przeskakuje w górę', 'Jak w ALAB: po dotknięciu etykieta idzie na górę pola'] ] },
+      { title: 'Karta czy e-mail: kontrolka', get: () => localStorage.getItem('bc-login-sw') || 'segment', set: (v) => { localStorage.setItem('bc-login-sw', v); window.dispatchEvent(new Event('bc-login-sw')); }, opts: [
+      ['segment', 'Przełącznik', 'Dwie połówki w pigułce'], ['tabs', 'Zakładki', 'Podkreślenie, jak na stronach Mastercard'], ['link', 'Link pod przyciskiem', 'Karta na start, e-mail jako druga droga'], ['tiles', 'Kafelki', 'Dwie opcje z ikoną'] ] },
+      { title: 'Scenariusz testowy (przełącznik i pola)', get: () => localStorage.getItem('bc-login-sc') || 'ok', set: (v) => { localStorage.setItem('bc-login-sc', v); }, opts: [
       ['ok', 'Poprawne dane', 'Dowolne 16 cyfr, potem kod z powiadomienia'], ['badnum', 'Zły numer karty', 'Błąd w polu po 16 cyfrach'], ['notin', 'Karta spoza programu', 'Baner nad polami'],
       ['mismatch', 'Dane się nie zgadzają', 'Komunikat bez wskazania pola'], ['locked', 'Za dużo prób', 'Blokada po drugiej próbie'] ] }] },
   card: { title: 'Rejestracja: pole karty', get: () => cardV, set: (v) => { cardV = v; localStorage.setItem('bc-card', v); applyScreens(); }, opts: [
@@ -580,4 +584,4 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
 // double-tap zoom is already off via touch-action (a touchend hack would swallow fast taps)
 
 /* ---------------- Login with the Karta / E-mail switch (js/login.js): demo keypad, date wheel, scan, code, Face ID or PIN ---------------- */
-import('./login.js').then(({ initLogin }) => initLogin({ sheet: $('#login'), toJoin: () => presentSheet('join'), toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FBF9F6' : '#0E0D0C'); } })).catch((e) => console.warn('login module unavailable', e));
+import('./login.js').then(({ initLogin }) => initLogin({ sheet: $('#login'), toJoin: () => presentSheet('join'), toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#0E0D0C'); } })).catch((e) => console.warn('login module unavailable', e));

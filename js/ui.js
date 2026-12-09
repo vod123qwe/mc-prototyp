@@ -1,0 +1,141 @@
+// UI components of the prototype: ONE implementation used by the screens (login.js) and by ds.html.
+// Change a component here and both the screens and the design system change with it.
+export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const MARK = '<svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg>';
+// Face ID glyph: four rounded corners, eyes, nose with a small hook, a soft smile
+export const FACE = '<g class="fx-corners"><path d="M3 8.2V6.4A3.4 3.4 0 0 1 6.4 3h1.8M15.8 3h1.8A3.4 3.4 0 0 1 21 6.4v1.8M21 15.8v1.8a3.4 3.4 0 0 1-3.4 3.4h-1.8M8.2 21H6.4A3.4 3.4 0 0 1 3 17.6v-1.8"/></g><g class="fx-face"><path d="M8.6 8.9v1.5M15.4 8.9v1.5M12.2 8.9v4.3c0 .55-.45 1-1 1h-.5M9 16.1c1.7 1.35 4.3 1.35 6 0"/></g>';
+export const IC = {
+  torch: '<svg viewBox="0 0 24 24"><path d="M8 3h8l-1.5 5h-5zM9.5 8h5v4l-1 9h-3l-1-9z"/></svg>',
+  face: `<svg viewBox="0 0 24 24">${FACE}</svg>`,
+  pin: '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V8a4 4 0 018 0v2M8.5 15h.01M12 15h.01M15.5 15h.01"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>',
+  mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>',
+  card: '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg>',
+};
+export const MONTHS = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+export const buzz = (ms = 8) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* ---------- formatting with the cursor kept right after the digit you typed ---------- */
+export const digits = (v) => v.replace(/\D/g, '');
+export const fmtCard = (d) => d.replace(/(\d{4})(?=\d)/g, '$1 ');
+export const fmtDate = (d) => (d.length > 4 ? `${d.slice(0, 2)} / ${d.slice(2, 4)} / ${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)} / ${d.slice(2)}` : d);
+function posAfter(str, n) { if (!n) return 0; let c = 0; for (let i = 0; i < str.length; i++) if (/\d/.test(str[i]) && ++c === n) return i + 1; return str.length; }
+export function maskInput(inp, max, fmt) { const raw = inp.value, at = inp.selectionStart == null ? raw.length : inp.selectionStart;
+  const before = digits(raw.slice(0, at)).length, d = digits(raw).slice(0, max), v = fmt(d);
+  if (v !== raw) { inp.value = v; const p = posAfter(v, Math.min(before, d.length)); try { inp.setSelectionRange(p, p); } catch (e) {} }
+  return d; }
+
+/* ---------- Field: label, box with the phone's keyboard, optional chips, a message that opens space softly ---------- */
+const IN = 'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"';
+const KINDS = {
+  card: { attrs: 'type="text" inputmode="numeric" maxlength="19" enterkeyhint="next"', cls: 'lg-in lg-in--num', ph: '0000 0000 0000 0000', after: `<span class="lg-mark">${MARK}</span><button class="lg-chip" type="button" data-act="scan">Skanuj</button><button class="lg-chip" type="button" data-act="reveal" hidden>Pokaż</button>` },
+  date: { attrs: 'type="text" inputmode="numeric" maxlength="14" enterkeyhint="done"', cls: 'lg-in lg-in--num', ph: 'DD / MM / RRRR', after: '<button class="lg-chip" type="button" data-act="wheel">Wybierz</button>' },
+  email: { attrs: 'type="text" inputmode="email" enterkeyhint="next"', cls: 'lg-in', ph: 'nazwa@poczta.pl', after: '' },
+  password: { attrs: 'type="password" enterkeyhint="go"', cls: 'lg-in', ph: 'Hasło', after: '<button class="lg-chip" type="button" data-act="showpass" hidden>Pokaż</button>' },
+};
+export function field({ f, label, kind = 'email', name, placeholder, enter }) { const k = KINDS[kind];
+  const attrs = enter ? k.attrs.replace(/enterkeyhint="\w+"/, `enterkeyhint="${enter}"`) : k.attrs;
+  return `<div class="lg-field" data-f="${f}"><span class="lg-label">${label}</span>
+    <label class="lg-box"><input class="${k.cls}" ${attrs} name="${name || 'bc-demo-' + f}" placeholder="${placeholder || k.ph}" ${IN} aria-label="${label}">${k.after}</label>
+    <div class="lg-msg"><p></p></div></div>`; }
+// message under a field: error (red frame) or info
+export function fieldMsg(el, text, info) { const m = $('.lg-msg', el); if (text) { $('p', m).textContent = text; m.classList.toggle('is-info', !!info); m.classList.add('is-on'); el.classList.toggle('is-error', !info); } else { m.classList.remove('is-on'); el.classList.remove('is-error'); } }
+// a numeric field with a mask (card, date)
+export function bindMasked(inp, max, fmt, onChange) { inp.addEventListener('input', () => onChange(maskInput(inp, max, fmt))); }
+// Pokaż / Ukryj on a password field; the tap never takes the keyboard away
+export function bindShowPass(el) { const inp = $('.lg-in', el), chip = $('[data-act="showpass"]', el); let on = false;
+  const view = () => { inp.type = on ? 'text' : 'password'; chip.hidden = !inp.value; chip.textContent = on ? 'Ukryj' : 'Pokaż'; };
+  chip.addEventListener('pointerdown', (e) => e.preventDefault()); chip.addEventListener('click', (e) => { e.preventDefault(); on = !on; view(); }); inp.addEventListener('input', view);
+  return { view, reset: () => { on = false; view(); } }; }
+
+/* ---------- Code and PIN: one hidden field over the slots ---------- */
+export function otp({ kind = 'code', name, label }) {
+  const input = `<input class="lg-otp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="${kind === 'code' ? 6 : 4}" name="${name}" ${kind === 'code' ? 'autocomplete="one-time-code"' : 'autocomplete="off"'} autocorrect="off" spellcheck="false" aria-label="${label}">`;
+  if (kind === 'pin') return `<div class="lg-pin">${input}${'<span></span>'.repeat(4)}</div>`;
+  const g = `<div class="lg-code__group">${'<span class="lg-code__slot"></span>'.repeat(3)}</div>`;
+  return `<div class="lg-code">${input}${g}${g}</div>`; }
+export function renderSlots(slots, value, focused, { newIdx = -1, dots = false, ph = '•' } = {}) {
+  slots.forEach((s, i) => { s.classList.toggle('is-set', i < value.length); s.classList.toggle('is-caret', focused && i === value.length);
+    s.innerHTML = i < value.length ? (dots ? '<i></i>' : `<span class="${i === newIdx ? 'new' : ''}">${value[i]}</span>`) : (ph && !(focused && i === value.length) ? `<span class="lg-ph">${ph}</span>` : ''); }); }
+// wrong: the row shakes, small and dying away (lab: Code Input)
+export function shake(el) { const f = [{ transform: 'translateX(0)' }]; for (let i = 0; i < 4; i++) { const a = 8 * (1 - i / 4); f.push({ transform: `translateX(${i % 2 ? a : -a}px)` }); } f.push({ transform: 'translateX(0)' });
+  return el.animate(f, { duration: 440, easing: 'cubic-bezier(.36,.07,.19,.97)' }).finished; }
+
+/* ---------- Karta / E-mail: one switch, four looks (chosen in the prototype panel) ---------- */
+// segment: two halves in a pill · tabs: underline, as on Mastercard pages · tiles: two options with an icon · link: no control, a link under the button
+export const SWITCHES = [['segment', 'Przełącznik', 'Dwie połówki w pigułce'], ['tabs', 'Zakładki', 'Podkreślenie, jak na stronach Mastercard'], ['link', 'Link pod przyciskiem', 'Karta na start, e-mail jako druga droga'], ['tiles', 'Kafelki', 'Dwie opcje z ikoną']];
+export function modeSwitch(v = 'segment') { if (v === 'link') return '';
+  const b = (m, t, ic) => `<button type="button" role="tab" data-mode="${m}" aria-selected="${m === 'card'}">${v === 'tiles' ? `<span class="lg-switch__ic">${ic}</span>` : ''}<span>${t}</span></button>`;
+  return `<div class="lg-switch lg-switch--${v}" role="tablist"><span class="lg-switch__thumb"></span>${b('card', v === 'tiles' ? 'Kartą' : 'Karta', IC.card)}${b('mail', v === 'tiles' ? 'E-mailem' : 'E-mail', IC.mail)}</div>`; }
+export function syncSwitch(el, mode) { if (!el) return; el.classList.toggle('is-mail', mode === 'mail'); $$('[data-mode]', el).forEach((x) => x.setAttribute('aria-selected', String(x.dataset.mode === mode))); }
+
+/* ---------- Banner above the fields ---------- */
+export const banner = () => '<div class="lg-banner-wrap"><div class="lg-banner"><div class="lg-banner__in"><span class="lg-banner__ic">!</span><p></p><button type="button" hidden></button></div></div></div>';
+export function showBanner(wrap, text, action, fn) { if (!text) { wrap.classList.remove('is-on'); return; } const b = $('button', wrap); $('p', wrap).textContent = text; b.hidden = !action; b.textContent = action || ''; b.onclick = fn || null; wrap.classList.add('is-on'); }
+
+/* ---------- Bottom sheets: date wheel and a choice sheet ---------- */
+export const wheelSheet = (title = 'Data urodzenia', sub = 'Sprawdzimy ją razem z numerem karty.') => `<div class="lg-wheel" aria-hidden="true"><div class="lg-wheel__scrim"></div><div class="lg-wheel__sheet lg-dragpanel"><div class="lg-wheel__grab lg-handle"></div>
+  <div class="lg-wheel__top lg-handle"><div><h2>${title}</h2><p>${sub}</p></div><button class="lg-wheel__x" type="button" data-wheel="cancel">Anuluj</button></div>
+  <div class="lg-wheel__cols"><span class="lg-wheel__band"></span>${['d', 'm', 'y'].map((c) => `<div class="lg-wheel__col" data-c="${c}"><div class="lg-wheel__drum"></div><div class="lg-wheel__scroll"><ul></ul></div></div>`).join('')}</div>
+  <button class="btn btn--secondary lg-wheel__ok" type="button" data-wheel="done">Gotowe</button></div></div>`;
+export const choiceSheet = ({ title, sub, options, cta, skip }) => `<div class="lg-sheet" aria-hidden="true"><div class="lg-sheet__scrim"></div><div class="lg-sheet__in lg-dragpanel lg-handle"><div class="lg-wheel__grab"></div>
+  <h2>${title}</h2><p>${sub}</p>
+  ${options.map((o, i) => `<button class="lg-opt" type="button" role="radio" aria-checked="${i === 0}" data-opt="${o.id}"><span class="lg-opt__ic">${o.icon}</span><span><b>${o.title}</b><small>${o.sub}</small></span><span class="lg-opt__radio"></span></button>`).join('')}
+  <button class="btn btn--dark" type="button" data-act="biocta">${cta}</button><button class="lg-ghost" type="button" data-act="bioskip">${skip}</button></div></div>`;
+// sheets follow the finger: down moves them, up stretches them (rubber band), a flick or 90 px down closes
+export function dragSheet(rootEl, panel, onClose) { let g = null;
+  panel.addEventListener('pointerdown', (e) => { if (e.target.closest('button, input, .lg-wheel__cols')) return;
+    g = { y: e.clientY, t: performance.now(), dy: 0, pb: parseFloat(getComputedStyle(panel).paddingBottom) }; rootEl.classList.add('is-drag'); panel.setPointerCapture(e.pointerId); });
+  panel.addEventListener('pointermove', (e) => { if (!g) return; const dy = e.clientY - g.y; g.dy = dy;
+    if (dy >= 0) { panel.style.transform = `translateY(${dy}px)`; panel.style.paddingBottom = ''; }
+    else { panel.style.transform = 'translateY(0)'; panel.style.paddingBottom = `${g.pb + 110 * (1 - Math.exp(-(-dy) / 200))}px`; } });
+  const end = () => { if (!g) return; const { dy, t } = g; g = null; rootEl.classList.remove('is-drag'); const v = dy / Math.max(1, performance.now() - t);
+    panel.style.transform = ''; panel.style.paddingBottom = ''; if (dy > 90 || (dy > 24 && v > 0.55)) onClose(); };
+  panel.addEventListener('pointerup', end); panel.addEventListener('pointercancel', end); }
+// date wheel: a drum like iOS; the scroller is invisible, the drum is drawn beside it (no 3D inside a scroller = no flicker)
+export function createWheel(wheel, { onDone, onClose } = {}) {
+  const ROW = 36, R = 126, SL = 6; const YEARS = []; for (let y = 1925; y <= 2026; y++) YEARS.push(y);
+  const cols = {};
+  const close = () => { wheel.classList.remove('is-open'); wheel.setAttribute('aria-hidden', 'true'); onClose && onClose(); };
+  function paint(c) { const col = cols[c], f = col.sc.scrollTop / ROW, sel = Math.round(f); col.sel = Math.max(0, Math.min(col.items.length - 1, sel));
+    col.slots.forEach((s, k) => { const i = sel + k - SL, th = ((i - f) * ROW) / R;
+      if (i < 0 || i >= col.items.length || Math.abs(th) > 1.45) { s.style.visibility = 'hidden'; return; }
+      s.style.visibility = ''; if (s._i !== i) { s.textContent = col.items[i]; s._i = i; }
+      s.style.transform = `translateY(${(R * Math.sin(th)).toFixed(2)}px) rotateX(${(-th).toFixed(4)}rad)`;
+      s.style.opacity = Math.max(0.1, Math.cos(th) ** 1.8).toFixed(3);
+      s.classList.toggle('is-off', c === 'd' && i >= col.maxDay); }); }
+  const updateMax = () => { cols.d.maxDay = new Date(YEARS[cols.y.sel], cols.m.sel + 1, 0).getDate(); };
+  let settleT = 0; const settle = () => { clearTimeout(settleT); settleT = setTimeout(() => { if (cols.d.sel >= cols.d.maxDay) cols.d.sc.scrollTo({ top: (cols.d.maxDay - 1) * ROW, behavior: 'smooth' }); }, 180); };
+  [['d', Array.from({ length: 31 }, (_, i) => String(i + 1))], ['m', MONTHS], ['y', YEARS.map(String)]].forEach(([c, items]) => {
+    const el = $(`[data-c="${c}"]`, wheel), sc = $('.lg-wheel__scroll', el), drum = $('.lg-wheel__drum', el);
+    $('ul', sc).innerHTML = items.map((t) => `<li>${t}</li>`).join(''); drum.innerHTML = '<span></span>'.repeat(SL * 2 + 1);
+    cols[c] = { sc, items, slots: [...drum.children], sel: 0, maxDay: 31 };
+    sc.addEventListener('scroll', () => { cancelAnimationFrame(cols[c].raf); cols[c].raf = requestAnimationFrame(() => { paint(c); if (c !== 'd') { updateMax(); paint('d'); } settle(); }); }, { passive: true });
+    sc.addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li) return; sc.scrollTo({ top: [...li.parentNode.children].indexOf(li) * ROW, behavior: 'smooth' }); }); });
+  // place and draw every column before the sheet moves, so nothing jumps while it slides in
+  function set(d8) { const s = { d: +d8.slice(0, 2) - 1, m: +d8.slice(2, 4) - 1, y: Math.max(0, YEARS.indexOf(+d8.slice(4))) };
+    Object.entries(s).forEach(([k, i]) => { cols[k].sc.scrollTop = i * ROW; cols[k].sel = i; }); updateMax(); ['m', 'y', 'd'].forEach(paint); }
+  function open(d8 = '15061990') { set(d8); wheel.classList.add('is-open'); wheel.setAttribute('aria-hidden', 'false'); }
+  $('[data-wheel="done"]', wheel).addEventListener('click', () => { const m = cols.m.sel + 1, y = YEARS[cols.y.sel], d = Math.min(cols.d.sel + 1, new Date(y, m, 0).getDate());
+    close(); onDone && onDone(String(d).padStart(2, '0') + String(m).padStart(2, '0') + y); });
+  $('.lg-wheel__scrim', wheel).addEventListener('click', close); $('[data-wheel="cancel"]', wheel).addEventListener('click', close);
+  dragSheet(wheel, $('.lg-wheel__sheet', wheel), close);
+  return { open, close, set }; }
+
+/* ---------- System pieces, drawn like iOS (system font): alert, Face ID HUD, notification ---------- */
+export const alertBox = ({ title, body, no, ok }) => `<div class="ios-alert" aria-hidden="true" role="alertdialog"><div class="ios-alert__box"><div class="ios-alert__txt"><b>${title}</b><p>${body}</p></div>
+  <div class="ios-alert__btns"><button type="button" data-alert="no">${no}</button><button type="button" data-alert="ok">${ok}</button></div></div></div>`;
+export const hud = (label = 'Face ID') => `<div class="ios-hud" aria-hidden="true"><div class="ios-hud__box"><svg class="ios-hud__g" viewBox="0 0 24 24">${FACE}<path class="fx-check" d="M7.2 12.6l3.2 3.2 6.6-7.4"/></svg><span>${label}</span></div></div>`;
+export function runHud(el, done) { el.classList.remove('is-run', 'is-done'); el.classList.add('is-on'); void el.offsetWidth; el.classList.add('is-run');
+  setTimeout(() => { el.classList.add('is-done'); buzz(12); }, 1250); setTimeout(() => { el.classList.remove('is-on'); done && done(); }, 2150); }
+export const note = ({ app = 'POCZTA', title = 'Bezcenne Chwile' } = {}) => `<div class="ios-note" aria-hidden="true" role="status"><span class="ios-note__ic">${IC.mail}</span><span class="ios-note__body"><span class="ios-note__app">${app}<em>teraz</em></span><b>${title}</b><span class="ios-note__msg"></span></span></div>`;
+// the notification: a tap acts, a flick up puts it away
+export function bindNote(el, { onTap }) { let g = null;
+  const hide = () => { el.classList.remove('is-on'); el.setAttribute('aria-hidden', 'true'); el.style.removeProperty('--ny'); };
+  el.addEventListener('pointerdown', (e) => { g = { y: e.clientY, dy: 0 }; el.classList.add('is-drag'); el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', (e) => { if (!g) return; g.dy = e.clientY - g.y; const dy = g.dy < 0 ? g.dy : 14 * (1 - Math.exp(-g.dy / 40)); el.style.setProperty('--ny', `${dy}px`); });
+  const end = () => { if (!g) return; const dy = g.dy; g = null; el.classList.remove('is-drag'); if (dy < -24) hide(); else { el.style.removeProperty('--ny'); if (Math.abs(dy) < 6) { hide(); onTap && onTap(); } } };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  let t = 0; const show = (msg, ms = 9000) => { $('.ios-note__msg', el).textContent = msg; el.style.removeProperty('--ny'); el.classList.add('is-on'); el.setAttribute('aria-hidden', 'false'); clearTimeout(t); if (ms) t = setTimeout(hide, ms); };
+  return { show, hide }; }
