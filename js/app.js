@@ -466,7 +466,9 @@ function showStep(n) {
   stepBars.forEach((b, i) => { b.classList.toggle('is-done', i < k - 1); b.classList.toggle('is-on', i === k - 1); });
   const st = $('#stepper-t'); if (st) st.textContent = `${Math.min(k, 3)} z 3`;
   backBtn.hidden = n === 4 || n === 5;
-  $('#stepper').style.visibility = n === 4 ? 'hidden' : '';
+  // "Na co zbierasz?": sort and filter in the top right instead of the steps (Jarek, 09.12)
+  const fb = join.querySelector('.j-filter'); if (fb) fb.hidden = n !== 3;
+  $('#stepper').style.visibility = n === 4 || n === 3 ? 'hidden' : '';
 }
 
 join._nav = { depth: () => ((step > 1 && step < 4) || step > 5 ? 1 : 0), cur: () => panes.find((p) => +p.dataset.step === step), prev: () => panes.find((p) => +p.dataset.step === step - 1), back: () => showStep(step - 1) };

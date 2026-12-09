@@ -3,14 +3,14 @@
 // The check runs by itself once 8 digits are in. For the prototype the first digit picks the answer, as in the login:
 // 1 a card we do not recognise, 2 a bank not in the programme yet, 3 a Mastercard of a kind outside the programme (we suggest ordering one that is in),
 // 4 not a Mastercard, 6 a card the bank already put in the programme (no account yet: fill in the missing details), 5 and 7-9 take part.
-import { $, $$, field, fieldMsg, bindMasked, fmtCard, fmtDate, buzz, busy, result, showResult, check as checkBox, dragScroll } from './ui.js';
+import { $, $$, field, fieldMsg, bindMasked, fmtCard, fmtDate, buzz, busy, result, showResult, check as checkBox, dragScroll, dragSheet } from './ui.js';
 import { REWARDS, CATS, CAT_IC } from './home.js';
 
 const SHIELD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l7 2.9v5.2c0 4.4-2.9 8.1-7 9.5-4.1-1.4-7-5.1-7-9.5V6.1z"/><path d="M9.2 12.1l2 2 3.8-4"/></svg>';
 const RULES = {
   1: ['Nie rozpoznajemy tej karty', 'Sprawdź pierwsze cyfry albo listę banków w programie.', 'card-q'],
   2: ['Ten bank nie bierze jeszcze udziału', 'Sprawdź listę banków w programie albo spróbuj karty z innego banku.', 'bank'],
-  3: ['Ta karta Mastercard nie jest w programie Bezcenne Chwile', () => `Załóż ${bank().loc} kartę, która zbiera punkty.`, 'card-off', 'order'],
+  3: ['Ta karta nie jest w programie', () => `Załóż ${bank().loc} kartę, która zbiera punkty.`, 'card-off', 'order'],
   // generic, without naming the other network (Jarek, 09.12)
   4: ['To nie jest karta Mastercard', 'Program działa tylko z kartami Mastercard. Spróbuj innej karty.', 'excl'],
 };
@@ -143,7 +143,31 @@ export function initJoinRest({ sheet, go, toast, finish }) {
     // + and the tick sit on the photo; the points are a badge above the name (Jarek, 09.12)
     + `<span class="gt__img">${r.img ? `<img src="${r.img}" alt="" loading="lazy">` : `<span class="gt__ic">${CAT_IC[r.cat]}</span>`}<span class="gt__add">${PLUS}${TICK}</span></span>`
     + `<span class="gt__pts"><b>${r.pts.toLocaleString('pl-PL')}</b> pkt</span><b class="gt__name">${r.name}</b><small>${r.desc || r.cat}</small></button>`;
-  const renderGrid = () => { grid.classList.remove('is-in'); grid.innerHTML = REWARDS.filter((r) => cat === ALL || r.cat === cat).map(tile).join(''); void grid.offsetWidth; grid.classList.add('is-in'); };
+  /* sort and filter in a bottom sheet (Jarek, 09.12): the order and how many points; the button counts what is left */
+  const SORTS = [['rec', 'Polecane'], ['asc', 'Od najtańszych'], ['desc', 'Od najdroższych']];
+  const RANGES = [['all', 'Wszystkie', 0, Infinity], ['s', 'Do 1 000', 0, 1000], ['m', '1 000–3 000', 1001, 3000], ['l', 'Powyżej 3 000', 3001, Infinity]];
+  let F = { sort: 'rec', pts: 'all' }, D = { ...F };
+  const pick = (f, c) => { const r = RANGES.find((x) => x[0] === f.pts); let l = REWARDS.filter((x) => (c === ALL || x.cat === c) && x.pts >= r[2] && x.pts <= r[3]);
+    if (f.sort !== 'rec') l = l.slice().sort((x, y) => (f.sort === 'asc' ? x.pts - y.pts : y.pts - x.pts)); return l; };
+  sheet.insertAdjacentHTML('beforeend', `<div class="lg-sheet j-sheet" aria-hidden="true" role="dialog" aria-label="Sortuj i filtruj"><div class="lg-sheet__scrim"></div><div class="lg-sheet__in lg-dragpanel"><div class="lg-wheel__grab"></div>
+    <h2 class="j-sheet__t">Sortuj i filtruj</h2>
+    <div class="j-sheet__g"><p class="j-sheet__h">Kolejność</p><div class="j-sorts">${SORTS.map(([v, l]) => `<button type="button" class="j-sort" data-sort="${v}"><span>${l}</span><i></i></button>`).join('')}</div></div>
+    <div class="j-sheet__g"><p class="j-sheet__h">Ile punktów</p><div class="j-ranges">${RANGES.map(([v, l]) => `<button type="button" class="j-range" data-pts="${v}">${l}</button>`).join('')}</div></div>
+    <div class="j-sheet__foot"><button type="button" class="btn btn--line-dark" data-j="clear">Wyczyść</button><button type="button" class="btn btn--dark" data-j="apply">Pokaż</button></div></div></div>`);
+  const jsh = sheet.lastElementChild, jpanel = $('.lg-sheet__in', jsh), fbtn = $('.j-filter', sheet);
+  const plural = (n) => (n === 1 ? 'nagrodę' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'nagrody' : 'nagród');
+  function syncSheet() { $$('.j-sort', jsh).forEach((b) => b.classList.toggle('is-on', b.dataset.sort === D.sort)); $$('.j-range', jsh).forEach((b) => b.classList.toggle('is-on', b.dataset.pts === D.pts));
+    const n = pick(D, cat).length; $('[data-j="apply"]', jsh).textContent = n ? `Pokaż ${n} ${plural(n)}` : 'Brak nagród'; }
+  const openSheet = () => { D = { ...F }; syncSheet(); jsh.classList.add('is-open'); jsh.setAttribute('aria-hidden', 'false'); };
+  const closeSheet = () => { jsh.classList.remove('is-open'); jsh.setAttribute('aria-hidden', 'true'); };
+  if (fbtn) fbtn.addEventListener('click', openSheet);
+  $('.lg-sheet__scrim', jsh).addEventListener('click', closeSheet); dragSheet(jsh, jpanel, closeSheet);
+  jsh.addEventListener('pointerdown', (e) => e.stopPropagation());
+  jsh.addEventListener('click', (e) => { const so = e.target.closest('[data-sort]'), ra = e.target.closest('[data-pts]'), j = e.target.closest('[data-j]');
+    if (so) { D.sort = so.dataset.sort; syncSheet(); buzz(6); } else if (ra) { D.pts = ra.dataset.pts; syncSheet(); buzz(6); }
+    else if (j && j.dataset.j === 'clear') { D = { sort: 'rec', pts: 'all' }; syncSheet(); }
+    else if (j && j.dataset.j === 'apply') { F = { ...D }; if (fbtn) fbtn.classList.toggle('is-set', F.sort !== 'rec' || F.pts !== 'all'); renderGrid(); closeSheet(); } });
+  const renderGrid = () => { grid.classList.remove('is-in'); const l = pick(F, cat); grid.innerHTML = l.length ? l.map(tile).join('') : '<div class="w3-empty j-empty"><b>Brak nagród w tym zakresie</b><span>Zmień filtr punktów.</span></div>'; void grid.offsetWidth; grid.classList.add('is-in'); };
   const setCat = (c) => { cat = c; $$('.cat-chip', chips).forEach((x) => { const on = x.dataset.cat === c; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', String(on)); }); renderGrid(); };
   function sync() {
     const n = picked.size; goBtn.textContent = !n ? 'Wybierz cel' : n === 1 ? 'Zbieram na ten cel' : `Zbieram na ${n} ${plGoals(n)}`;
@@ -162,7 +186,7 @@ export function initJoinRest({ sheet, go, toast, finish }) {
     if (!picked.size) { msg.textContent = 'Wybierz co najmniej jeden cel. Możesz też kilka.'; msg.classList.remove('is-on'); void msg.offsetWidth; msg.classList.add('is-on'); buzz(20); return; }
     finish(REWARDS.filter((r) => picked.has(r.id)).map((r) => ({ ...r, have: 0 })));
   });
-  function reset() { picked.clear(); chips.scrollLeft = 0; setCat(ALL); sync(); msg.classList.remove('is-on'); showResult(act); const sc = grid.closest('.pane__scroll'); if (sc) sc.scrollTop = 0; }
+  function reset() { F = { sort: 'rec', pts: 'all' }; if (fbtn) fbtn.classList.remove('is-set'); closeSheet(); picked.clear(); chips.scrollLeft = 0; setCat(ALL); sync(); msg.classList.remove('is-on'); showResult(act); const sc = grid.closest('.pane__scroll'); if (sc) sc.scrollTop = 0; }
   new MutationObserver(() => { if (sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();
 }
