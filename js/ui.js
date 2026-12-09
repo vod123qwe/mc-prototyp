@@ -135,6 +135,9 @@ export function stateArt(v = 'dots-o', icon = IC.mail, kind = 'mail') {
   // dark: a full-width panel from deep brown to orange with outlined circles, the words to the left under it
   if (v === 'orbit') return `<div class="art art--orbit" aria-hidden="true"><span class="o-glow"></span><span class="o-ring o-ring--a"><i class="o-sat"></i></span><span class="o-ring o-ring--b"></span><span class="art__dot o-dot">${icon}</span></div>`;
   if (v === 'orbit-dark') return `<div class="art art--orbitd" aria-hidden="true"><span class="o-ring o-ring--c"></span><span class="o-ring o-ring--d"><i class="o-sat"></i></span><span class="o-dot o-dot--w">${icon}</span></div>`;
+  // the quiet one (Jarek, 09.12): only dotted circles spreading from the icon, the orange circle with the icon in the middle;
+  // the rings turn very slowly and a soft brightness passes outwards through them, the icon breathes
+  if (v === 'ripple') return `<div class="art art--ripple" aria-hidden="true"><svg class="rp" viewBox="0 0 280 240">${[50, 72, 94, 116].map((r, i) => `<circle cx="140" cy="120" r="${r}" style="--i:${i}"/>`).join('')}</svg><span class="rp-dot">${icon}</span></div>`;
   if (v === 'halo') return `<div class="art art--flat art--halo" aria-hidden="true"><svg class="art__rings" viewBox="0 0 280 160">${[46, 70, 94, 118].map((r, i) => `<circle cx="140" cy="80" r="${r}" style="--i:${i}"/>`).join('')}</svg><span class="art__pill"></span><span class="art__dot">${icon}</span></div>`;
   if (v === 'hero') return `<div class="art art--hero" aria-hidden="true"><span class="art__field"></span><span class="art__pill"><span class="art__dot">${icon}</span></span></div>`;
   // a grey pill as the ground, the object standing on it (Jarek, 09.12)

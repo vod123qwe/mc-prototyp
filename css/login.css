@@ -1248,3 +1248,21 @@
 @media (prefers-reduced-motion: reduce) { .o-ring, .o-sat { animation: none !important; } }
 [data-artv="orbit-dark"] .art--orbitd { display: block; width: auto; }
 [data-artv="orbit-dark"] .art.art--orbitd { width: 100%; min-width: 100%; }
+
+/* ---------- state art: dotted circles spreading from the icon, very quiet motion (Jarek, 09.12) ---------- */
+.art--ripple { position: relative; width: 280px; height: 240px; }
+.rp { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rp circle { fill: none; stroke: var(--mc-orange); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0.1 8; transform-box: fill-box; transform-origin: center;
+  opacity: calc(0.62 - var(--i) * 0.13); animation: rp-turn calc(90s + var(--i) * 30s) linear infinite, rp-wave 4.8s calc(var(--i) * 0.35s) ease-in-out infinite; }
+.rp circle:nth-child(even) { animation-direction: reverse, normal; }
+@keyframes rp-turn { to { transform: rotate(360deg); } }
+/* a soft brightness passes outwards through the rings, one after another */
+@keyframes rp-wave { 0%, 100% { stroke-opacity: 0.55; } 30% { stroke-opacity: 1; } }
+.rp-dot { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--mc-orange); color: #FFFFFF; box-shadow: 0 12px 26px rgba(255, 95, 0, 0.26); animation: rp-breathe 4.8s ease-in-out infinite; }
+.rp-dot svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes rp-breathe { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.035); } }
+.art--ripple.is-in .rp circle { animation: rp-in 800ms calc(120ms + var(--i) * 90ms) cubic-bezier(0.2, 0.8, 0.2, 1) both, rp-turn calc(90s + var(--i) * 30s) linear infinite, rp-wave 4.8s calc(1.2s + var(--i) * 0.35s) ease-in-out infinite; }
+.art--ripple.is-in .rp-dot { animation: art-pop 600ms cubic-bezier(0.3, 1.4, 0.5, 1) both, rp-breathe 4.8s 1.2s ease-in-out infinite; }
+@keyframes rp-in { from { opacity: 0; transform: scale(0.85); } }
+@media (prefers-reduced-motion: reduce) { .rp circle, .rp-dot { animation: none !important; } }

@@ -199,7 +199,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
       const ve = v === 'orbit-mix' ? (lock ? 'orbit-dark' : 'orbit') : v; el.innerHTML = stateArt(ve, lock ? IC.lock : IC.mail, lock ? 'lock' : 'mail');
       const pane = el.closest('.pane'); pane.dataset.artv = ve;
       // a small label above the title separates the picture from the words (all the dotted takes)
-      let eb = $('.art-eyebrow', pane); if (/^(dots|halo|hero|asset|glass|orbit)/.test(ve)) { if (!eb) { eb = document.createElement('p'); eb.className = 'art-eyebrow'; $('.sheet__title', pane).before(eb); } eb.textContent = lock ? 'Bezpieczeństwo' : 'Poczta'; } else if (eb) eb.remove(); }); };
+      let eb = $('.art-eyebrow', pane); if (/^(dots|halo|hero|asset|glass|orbit|ripple)/.test(ve)) { if (!eb) { eb = document.createElement('p'); eb.className = 'art-eyebrow'; $('.sheet__title', pane).before(eb); } eb.textContent = lock ? 'Bezpieczeństwo' : 'Poczta'; } else if (eb) eb.remove(); }); };
   window.addEventListener('bc-art', syncArt); syncArt();
   renderSwitch();
 

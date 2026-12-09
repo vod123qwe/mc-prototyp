@@ -115,6 +115,7 @@ setStage(localStorage.getItem('bc-stage') || 'light');
 const CMP = [
   { id: 'onb-look', title: 'Onboarding: wygląd', start: 'onb-0', A: ['Bez zdjęcia', { 'bc-preset-v2': 'poswiata' }], B: ['Ze zdjęciem', { 'bc-preset-v2': 'zdjecie' }] },
   { id: 'onb-tone', title: 'Onboarding: ciemny czy jasny', start: 'onb-0', A: ['Ciemny', { 'bc-preset-v2': 'poswiata' }], B: ['Jasny', { 'bc-preset-v2': 'jasny' }] },
+  { id: 'art-ripple', title: 'Ekrany stanu: pigułka czy kropki od ikony', start: 'login-sent', A: ['Pigułka z kropkami', { 'bc-art': 'dots-o' }], B: ['Kropki od ikony', { 'bc-art': 'ripple' }] },
   { id: 'art-orbit', title: 'Ekrany stanu: pigułka czy okręgi Mastercard', start: 'login-sent', A: ['Pigułka z kropkami', { 'bc-art': 'dots-o' }], B: ['Okręgi (jasne i ciemny panel)', { 'bc-art': 'orbit-mix' }] },
   { id: 'art-orbit2', title: 'Ekrany stanu: okręgi jasne czy ciemne', start: 'login-sent', A: ['Jasne', { 'bc-art': 'orbit' }], B: ['Ciemny panel', { 'bc-art': 'orbit-dark' }] },
   { id: 'art-glass', title: 'Ekrany stanu: pigułka czy szklane karty', start: 'login-sent', A: ['Pigułka z kropkami', { 'bc-art': 'dots-o' }], B: ['Szklane karty', { 'bc-art': 'glass' }] },
