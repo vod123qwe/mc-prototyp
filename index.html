@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="pl">
 <head>
+<script>/* the desktop view's comparison gives each phone its own settings: ?ov={"key":"value"} reads and writes those keys in memory, not in the shared storage */
+(function () { try { var m = /[?&]ov=([^&]+)/.exec(location.search); if (!m) return; var ov = JSON.parse(decodeURIComponent(m[1])), P = Storage.prototype, g = P.getItem, st = P.setItem, rm = P.removeItem;
+  P.getItem = function (k) { return this === window.localStorage && Object.prototype.hasOwnProperty.call(ov, k) ? ov[k] : g.call(this, k); };
+  P.setItem = function (k, v) { if (this === window.localStorage && Object.prototype.hasOwnProperty.call(ov, k)) { ov[k] = String(v); return; } return st.call(this, k, v); };
+  P.removeItem = function (k) { if (this === window.localStorage && Object.prototype.hasOwnProperty.call(ov, k)) return; return rm.call(this, k); }; } catch (e) {} })();</script>
 <script>(function () { var d = document.documentElement; if (window.top !== window) { d.classList.add("in-frame"); return; }
   if (!/[?&]app\b/.test(location.search) && matchMedia("(min-width: 900px) and (pointer: fine)").matches) location.replace("shell.html" + location.hash); })();</script>
 <meta charset="utf-8">

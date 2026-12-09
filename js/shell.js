@@ -2,7 +2,9 @@
 // "Mapa" first (every screen, one click away; the design system below), then "Ekran" (the variants and states of that screen).
 // The app runs in the iframe and exposes window.__bc (sections, where, go); both are on the same origin.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const frame = $('#app'), phone = $('#phone'), paneScreen = $('#pane-screen'), paneMap = $('#pane-map');
+const frame = $('#app'), phone = $('#phone'), paneScreen = $('#pane-screen'), paneMap = $('#pane-map'), paneCmp = $('#pane-cmp');
+// the second phone, for comparing two variants of a path
+const phoneB = phone.cloneNode(true); phoneB.id = 'phoneB'; const frameB = $('iframe', phoneB); frameB.id = 'appB'; frameB.src = 'about:blank'; frameB.title = 'Prototyp, wariant B'; phone.after(phoneB);
 
 const MAP = [
   { area: 'onb', title: 'Onboarding', items: [['onb-0', 'Płać kartą, zbieraj punkty'], ['onb-1', 'Ponad 150 nagród'], ['onb-2', 'Oferty specjalne']] },
@@ -20,16 +22,20 @@ const HINTS = { 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1
   'join-3': 'Bez wybranego celu przycisk podpowiada, czego brakuje. Wybrane cele trafiają na pulpit.' };
 const screenName = (id) => { for (const g of MAP) { const f = g.items.find(([k]) => k === id); if (f) return [g.title, f[1]]; } return ['', '']; };
 
-const bc = () => (frame.contentWindow && frame.contentWindow.__bc) || null;
+let cmp = null;   // { id, layout: 'side' | 'ab', show: 'A' | 'B' } while comparing
+const primary = () => (cmp && cmp.layout === 'ab' && cmp.show === 'B' ? frameB : frame);
+const bcOf = (f) => { try { return (f.contentWindow && f.contentWindow.__bc) || null; } catch (e) { return null; } };
+const bc = () => bcOf(primary());
 const areaOf = (id) => (id || '').split('-')[0];
 let where = '', lastSections = '';
 
 /* ---------- the phone fits the window ---------- */
-function fit() { const s = Math.min(1, (innerHeight - 56) / 876, (innerWidth - 400) / 440); phone.style.setProperty('--s', s.toFixed(3)); }
+function fit() { const two = cmp && cmp.layout === 'side', top = cmp ? 104 : 56;
+  const s = Math.min(1, (innerHeight - top) / 876, (innerWidth - 400) / (two ? 2 * 418 + 96 : 440)); [phone, phoneB].forEach((p) => p && p.style.setProperty('--s', s.toFixed(3))); }
 addEventListener('resize', fit); fit();
 
 /* ---------- status bar and home bar follow the screen (dark or light) ---------- */
-function syncTone() { try { const light = frame.contentDocument.documentElement.classList.contains('is-light'); phone.classList.toggle('is-light', light); } catch (e) { /* not ready */ } }
+function syncTone() { [[frame, phone], [frameB, phoneB]].forEach(([f, p]) => { try { p.classList.toggle('is-light', f.contentDocument.documentElement.classList.contains('is-light')); } catch (e) { /* not ready */ } }); }
 
 /* ---------- tabs ---------- */
 function setTab(t) { $$('.side__tabs [data-tab]').forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
@@ -41,6 +47,7 @@ setTab(sessionStorage.getItem('bc-shell-tab2') || 'map');
 function screenItems(api) { return (PROPS[where] || []).map(([sid, label, demo]) => { const sec = api.sections().find((x) => x.id === sid); const i = sec ? sec.items.findIndex((x) => x.label === label) : -1; return i < 0 ? null : { sid, i, it: sec.items[i], demo }; }).filter(Boolean); }
 function renderScreen() {
   const api = bc(); if (!api) { paneScreen.innerHTML = '<p class="side__empty">Ładuję prototyp…</p>'; return; }
+  if (cmp) { if (lastSections !== 'cmp') { lastSections = 'cmp'; paneScreen.innerHTML = '<p class="side__empty">Porównujesz dwa warianty, więc ustawienia ekranu są stałe dla A i B. Zakończ porównanie, żeby je zmieniać.</p>'; const tn = $('[data-tab="screen"] .tab-n'); if (tn) tn.classList.remove('is-on'); } return; }
   const items = screenItems(api), sig = JSON.stringify([where, items.map((x) => x.it.get())]); if (sig === lastSections) return; lastSections = sig;
   const [group, name] = screenName(where), hint = HINTS[where];
   const n = items.length; const tn = $('[data-tab="screen"] .tab-n'); if (tn) { tn.textContent = n || ''; tn.classList.toggle('is-on', !!n); }
@@ -63,7 +70,8 @@ function renderMap() {
   paneMap.innerHTML = MAP.map((g) => `<div class="map"><b class="map__head">${g.title}</b><ol>${g.items.map(([id, lab]) =>
     `<li><button type="button" class="map__it${id === where ? ' is-on' : ''}" data-go="${id}"><i></i>${lab}</button></li>`).join('')}</ol></div>`).join('');
 }
-paneMap.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b || !bc()) return; bc().go(b.dataset.go); });
+// while comparing, the map takes both phones to the same screen
+paneMap.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; (cmp ? [frame, frameB] : [frame]).forEach((f) => { const a = bcOf(f); if (a) a.go(b.dataset.go); }); });
 
 /* ---------- follow the app ---------- */
 function tick() { const api = bc(); if (!api) return; let w = ''; try { w = api.where(); } catch (e) { return; }
@@ -73,13 +81,13 @@ function tick() { const api = bc(); if (!api) return; let w = ''; try { w = api.
 frame.addEventListener('load', () => { where = ''; lastSections = ''; renderMap(); tick(); });
 setInterval(tick, 400); renderMap(); renderScreen();
 
-$('#restart').addEventListener('click', () => { frame.src = 'index.html?app=1&r=' + Date.now(); });
+$('#restart').addEventListener('click', () => { if (cmp) return startCmp(cmp.id); frame.src = 'index.html?app=1&r=' + Date.now(); });
 
 /* ---------- one hover background that glides between the items (Jarek, 09.12) ---------- */
 const sideBody = $('.side__body'), hl = document.createElement('i');
 hl.className = 'hover-hl'; hl.setAttribute('aria-hidden', 'true'); sideBody.prepend(hl);
 sideBody.addEventListener('pointerover', (e) => {
-  const t = e.target.closest('.map__it, .list .opt'); if (!t) return;
+  const t = e.target.closest('.map__it, .list .opt, .cmp__it'); if (!t) return;
   const br = sideBody.getBoundingClientRect(), r = t.getBoundingClientRect();
   const first = !hl.classList.contains('is-on');
   if (first) hl.classList.add('no-anim');   // the first time it appears in place, then it glides
@@ -96,3 +104,50 @@ function setStage(m) { document.body.classList.toggle('stage-dark', m === 'dark'
   $$('.stage-mode [data-mode]').forEach((b) => { b.classList.toggle('is-on', b.dataset.mode === m); b.setAttribute('aria-pressed', String(b.dataset.mode === m)); }); }
 $$('.stage-mode [data-mode]').forEach((b) => b.addEventListener('click', () => setStage(b.dataset.mode)));
 setStage(localStorage.getItem('bc-stage') || 'light');
+
+/* ---------- "Porównaj": two variants of one path, side by side or one phone with an A/B switch (Jarek, 09.12) ----------
+   Each phone gets its own settings through ?ov= (index.html keeps those keys in memory), so the variants never mix. */
+const CMP = [
+  { id: 'onb-look', title: 'Onboarding: wygląd', start: 'onb-0', A: ['Bez zdjęcia', { 'bc-preset-v2': 'poswiata' }], B: ['Ze zdjęciem', { 'bc-preset-v2': 'zdjecie' }] },
+  { id: 'onb-tone', title: 'Onboarding: ciemny czy jasny', start: 'onb-0', A: ['Ciemny', { 'bc-preset-v2': 'poswiata' }], B: ['Jasny', { 'bc-preset-v2': 'jasny' }] },
+  { id: 'art', title: 'Ekrany stanu: ilustracja', start: 'login-sent', A: ['Płaska pigułka', { 'bc-art': 'flat' }], B: ['Pigułki 3D', { 'bc-art': 'pills' }] },
+  { id: 'bank', title: 'Rejestracja: instrukcja w banku', start: 'join-2', A: ['VeloBank', { 'bc-join-bank': 'velo' }], B: ['Inny bank', { 'bc-join-bank': 'generic' }] },
+];
+const srcOf = (ov) => `index.html?app=1&ov=${encodeURIComponent(JSON.stringify(ov))}&r=${Date.now()}`;
+function whenReady(f, fn, tries = 80) { const a = bcOf(f); if (a) return setTimeout(() => fn(a), 500); if (tries) setTimeout(() => whenReady(f, fn, tries - 1), 150); }
+function applyCmpLayout() {
+  document.body.classList.toggle('is-cmp', !!cmp);
+  document.body.classList.toggle('cmp-side', !!cmp && cmp.layout === 'side');
+  document.body.classList.toggle('cmp-ab', !!cmp && cmp.layout === 'ab');
+  document.body.classList.toggle('show-B', !!cmp && cmp.layout === 'ab' && cmp.show === 'B');
+  const c = cmp && CMP.find((x) => x.id === cmp.id);
+  $('.phone__tag', phone).textContent = c ? `A · ${c.A[0]}` : ''; $('.phone__tag', phoneB).textContent = c ? `B · ${c.B[0]}` : '';
+  const sw = $$('.ab-switch [data-show]'); if (c) { sw[0].textContent = `A · ${c.A[0]}`; sw[1].textContent = `B · ${c.B[0]}`; }
+  sw.forEach((b) => b.classList.toggle('is-on', !!cmp && b.dataset.show === cmp.show)); $('.ab-switch').dataset.on = cmp ? cmp.show : 'A';
+  sessionStorage.setItem('bc-shell-cmp', cmp ? JSON.stringify(cmp) : ''); fit(); where = ''; lastSections = ''; renderCmp();
+}
+function startCmp(id, layout) {
+  const c = CMP.find((x) => x.id === id); if (!c) return;
+  cmp = { id, layout: layout || (cmp && cmp.layout) || sessionStorage.getItem('bc-shell-layout') || 'side', show: 'A' };
+  frame.src = srcOf(c.A[1]); frameB.src = srcOf(c.B[1]);
+  [frame, frameB].forEach((f) => f.addEventListener('load', () => whenReady(f, (a) => a.go(c.start)), { once: true }));
+  applyCmpLayout();
+}
+function stopCmp() { cmp = null; frameB.src = 'about:blank'; frame.src = 'index.html?app=1&r=' + Date.now(); applyCmpLayout(); }
+function renderCmp() {
+  const ly = cmp ? cmp.layout : (sessionStorage.getItem('bc-shell-layout') || 'side');
+  paneCmp.innerHTML = `<div class="grp"><div class="row"><span class="row__label">Układ</span><div class="seg">
+      <button type="button" class="opt${ly === 'side' ? ' is-on' : ''}" data-layout="side">Obok siebie</button>
+      <button type="button" class="opt${ly === 'ab' ? ' is-on' : ''}" data-layout="ab">Jeden telefon A/B</button></div></div></div>
+    <div class="map"><b class="map__head">Ścieżki do porównania</b><ol>${CMP.map((c) => `<li><button type="button" class="cmp__it${cmp && cmp.id === c.id ? ' is-on' : ''}" data-cmp="${c.id}">
+      <b>${c.title}</b><small>A: ${c.A[0]} · B: ${c.B[0]}</small></button></li>`).join('')}</ol></div>
+    ${cmp ? '<button type="button" class="cmp__stop" data-cmp-stop>Zakończ porównanie</button>' : '<p class="side__empty">Wybierz ścieżkę, a pojawi się wariant B. Mapa prowadzi oba telefony na ten sam ekran.</p>'}`;
+}
+paneCmp.addEventListener('click', (e) => {
+  const it = e.target.closest('[data-cmp]'); if (it) return startCmp(it.dataset.cmp);
+  const ly = e.target.closest('[data-layout]'); if (ly) { sessionStorage.setItem('bc-shell-layout', ly.dataset.layout); if (cmp) { cmp.layout = ly.dataset.layout; cmp.show = 'A'; applyCmpLayout(); } else renderCmp(); return; }
+  if (e.target.closest('[data-cmp-stop]')) stopCmp();
+});
+$$('.ab-switch [data-show]').forEach((b) => b.addEventListener('click', () => { if (!cmp) return; cmp.show = b.dataset.show; applyCmpLayout(); }));
+// a comparison survives a reload of the view
+try { const saved = JSON.parse(sessionStorage.getItem('bc-shell-cmp') || 'null'); if (saved && CMP.some((c) => c.id === saved.id)) startCmp(saved.id, saved.layout); else renderCmp(); } catch (e) { renderCmp(); }
