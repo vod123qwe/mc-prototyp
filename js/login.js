@@ -8,7 +8,7 @@
 // Navigation follows iOS: the login is a full-screen cover (X closes all of it), inner steps are pushed
 // (back chevron and the left-edge swipe go one step back).
 import { $, $$, IC, wait, buzz, digits, fmtCard, fmtDate, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, shake,
-  modeSwitch, syncSwitch, bindChoice, banner, showBanner as setBanner, busy, noticeSheet, cardThumb, stateArt, wheelSheet, choiceSheet, createWheel, dragSheet, alertBox, hud, runHud, note, bindNote } from './ui.js';
+  modeSwitch, syncSwitch, bindChoice, iosKeypad, bindIosKeypad, banner, showBanner as setBanner, busy, noticeSheet, cardThumb, stateArt, wheelSheet, choiceSheet, createWheel, dragSheet, alertBox, hud, runHud, note, bindNote } from './ui.js';
 
 // Test scenarios (prototype panel): the answer after Zaloguj się. Age, impossible dates, a bad e-mail
 // and a wrong code come from what is typed. The scan reads the scenario's card (it cannot read a real one).
@@ -48,9 +48,10 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   const panes = $('.panes', sheet), first = $('.pane', panes);
   const stepHTML = (id, body, foot = '') => `<div class="pane lg-step" data-lg-step="${id}"><div class="pane__scroll"><div class="sheet__body">${body}</div></div>${foot ? `<footer class="sheet__foot">${foot}</footer>` : ''}</div>`;
   panes.insertAdjacentHTML('beforeend',
-    stepHTML('code', `<h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Wysłaliśmy 6-cyfrowy kod na adres przypisany do karty. Gdy przyjdzie, telefon podpowie go nad klawiaturą.</p>
-      ${otp({ kind: 'code', name: 'bc-demo-code', label: 'Kod z e-maila' })}
-      <div class="lg-msg" data-code-msg><p>Ten kod nie pasuje albo wygasł.</p></div><button class="lg-resend" type="button" data-act="resend">Wyślij ponownie za 0:28</button>`) +
+    // the code, like the PIN: centred, the app shows the iOS number pad itself so the code from Mail can be suggested above it
+    stepHTML('code', `<div class="otp-step"><h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Wysłaliśmy 6-cyfrowy kod na adres przypisany do karty. Gdy przyjdzie, telefon podpowie go nad klawiaturą.</p>
+      <div class="code-wrap">${otp({ kind: 'code', name: 'bc-demo-code', label: 'Kod z e-maila' })}<span class="code__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5L18.5 8"/></svg></span></div>
+      <div class="lg-msg lg-msg--c" data-code-msg><p>Ten kod nie pasuje albo wygasł.</p></div><button class="lg-resend" type="button" data-act="resend">Wyślij ponownie za 0:28</button></div>`) +
     // PIN, the way banking apps do it: big dots in brand orange, the app's own round keypad, a small Pokaż cyfry link
     stepHTML('pin', `<div class="pin"><h1 class="sheet__title" data-pin-t>Ustaw PIN aplikacji</h1><p class="sheet__lead" data-pin-l>Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.</p>
       <div class="pin__dots" data-pin-dots role="status" aria-label="Wpisane cyfry: 0 z 4">${'<span></span>'.repeat(4)}<span class="pin__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5L18.5 8"/></svg></span></div>
@@ -201,7 +202,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     const k = outcomeKey(S.card); let out = 'code';
     if (S.mode === 'mail') out = 'bio'; else if (k === 'notin') out = 'notin'; else if (k === 'locked') { S.tries++; out = S.tries >= 2 ? 'locked' : 'mismatch'; } else if (k === 'mismatch') out = 'mismatch';
     // the code field takes the focus inside this tap, so the keyboard stays up for the next step
-    if (out === 'code') { prepCode(); codeIn.focus({ preventScroll: true }); } else blurAll();
+    if (out === 'code') prepCode(); blurAll();
     busy(submit, true);
     setTimeout(() => { busy(submit, false);
       if (out === 'bio') return openBio();
@@ -219,7 +220,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     const from = paneOf(current()); S.stack.push(id); from.classList.remove('is-current'); from.classList.add('is-past'); const to = paneOf(id); to.classList.remove('is-past'); requestAnimationFrame(() => to.classList.add('is-current'));
     syncNav(); if (id === 'code') { countdown(); clearTimeout(S.noteT); S.noteT = setTimeout(showCodeNote, 1300); } }
   function back() { if (!S.stack.length) return false; const leaving = S.stack.pop(); const from = paneOf(leaving); from.classList.remove('is-current'); const to = paneOf(current()); to.classList.remove('is-past'); to.classList.add('is-current');
-    if (leaving === 'code') { codeIn.blur(); noteCtl.hide(); clearTimeout(S.noteT); clearInterval(S.timer); }
+    if (leaving === 'code') { noteCtl.hide(); clearTimeout(S.noteT); clearInterval(S.timer); }
     syncNav(); return true; }
   function backTo() { while (S.stack.length) back(); }
   backBtn.addEventListener('click', (e) => { if (S.stack.length) { e.stopImmediatePropagation(); back(); } }, true);
@@ -227,23 +228,31 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   sheet._nav = { depth: () => S.stack.length, cur: () => paneOf(current()), prev: () => paneOf(S.stack.length > 1 ? S.stack[S.stack.length - 2] : 'main'), back };
 
   /* ---------- e-mail code: arrives as a notification; tap it or type it ---------- */
-  const codeEl = $('.lg-code', panes), codeIn = $('.lg-otp', codeEl), slots = $$('.lg-code__slot', codeEl), codeMsg = $('[data-code-msg]', panes), resendBtn = $('[data-act="resend"]', panes);
+  const codeStep = $('[data-lg-step="code"]', panes), codeEl = $('.lg-code', panes), codeWrap = $('.code-wrap', panes), slots = $$('.lg-code__slot', codeEl), codeMsg = $('[data-code-msg]', panes), resendBtn = $('[data-act="resend"]', panes);
+  $('.lg-otp', codeEl).remove();   // the app's own pad types here; the system keyboard must not come up
+  slots.forEach((s, i) => s.style.setProperty('--i', i));
+  codeStep.insertAdjacentHTML('beforeend', iosKeypad());
+  const codeKb = bindIosKeypad($('.ios-kb', codeStep), (k) => codeKey(k));
   const newCode = () => String(100000 + Math.floor(Math.random() * 900000));
-  const renderCode = (newIdx = -1) => renderSlots(slots, S.code, document.activeElement === codeIn, { newIdx });
-  function prepCode() { S.codeTarget = newCode(); S.code = ''; codeIn.value = ''; codeEl.classList.remove('is-bad', 'is-good'); codeMsg.classList.remove('is-on'); renderCode(); }
-  codeIn.addEventListener('focus', () => renderCode()); codeIn.addEventListener('blur', () => renderCode());
-  codeIn.addEventListener('input', () => { const d = digits(codeIn.value).slice(0, 6); if (codeIn.value !== d) codeIn.value = d; const grew = d.length > S.code.length; S.code = d;
-    codeEl.classList.remove('is-bad'); codeMsg.classList.remove('is-on'); renderCode(grew ? d.length - 1 : -1); if (d.length === 6) checkCode(); });
+  const renderCode = (newIdx = -1) => renderSlots(slots, S.code, !S.codeBusy, { newIdx });
+  function prepCode() { S.codeTarget = newCode(); S.code = ''; S.codeBusy = false; codeEl.classList.remove('is-bad', 'is-good'); codeWrap.classList.remove('is-ok'); codeMsg.classList.remove('is-on'); codeKb.suggest(); renderCode(); }
+  function codeKey(k) { if (S.codeBusy || current() !== 'code') return; codeEl.classList.remove('is-bad'); codeMsg.classList.remove('is-on');
+    if (k === 'del') { S.code = S.code.slice(0, -1); renderCode(); return; }
+    if (S.code.length >= 6) return; S.code += k; renderCode(S.code.length - 1); if (S.code.length === 6) checkCode(); }
+  document.addEventListener('keydown', (e) => { if (sheet.hidden || current() !== 'code') return; if (/^\d$/.test(e.key)) { e.preventDefault(); codeKey(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); codeKey('del'); } });
   function countdown() { let s = 28; resendBtn.classList.remove('is-ready'); resendBtn.textContent = 'Wyślij ponownie za 0:28'; clearInterval(S.timer); S.timer = setInterval(() => { s--; if (s <= 0) { clearInterval(S.timer); resendBtn.classList.add('is-ready'); resendBtn.textContent = 'Wyślij ponownie'; } else resendBtn.textContent = `Wyślij ponownie za 0:${String(s).padStart(2, '0')}`; }, 1000); }
-  function resend() { if (!resendBtn.classList.contains('is-ready') && !codeMsg.classList.contains('is-on')) return; prepCode(); codeIn.focus({ preventScroll: true }); countdown(); noteCtl.hide(); clearTimeout(S.noteT); S.noteT = setTimeout(showCodeNote, 1100); }
-  async function fillCode() { codeIn.focus({ preventScroll: true }); S.code = ''; codeIn.value = ''; for (const ch of S.codeTarget) { S.code += ch; codeIn.value = S.code; renderCode(S.code.length - 1); await wait(70); } checkCode(); }
-  async function checkCode() { await wait(360);
-    if (S.code === S.codeTarget) { codeEl.classList.add('is-good'); codeIn.blur(); noteCtl.hide(); clearInterval(S.timer); setTimeout(openBio, 520); return; }
+  function resend() { if (!resendBtn.classList.contains('is-ready') && !codeMsg.classList.contains('is-on')) return; prepCode(); countdown(); noteCtl.hide(); clearTimeout(S.noteT); S.noteT = setTimeout(showCodeNote, 1100); }
+  async function fillCode() { if (S.codeBusy) return; S.codeBusy = true; codeKb.suggest(); codeEl.classList.remove('is-bad'); codeMsg.classList.remove('is-on'); S.code = ''; for (const ch of S.codeTarget) { S.code += ch; renderCode(S.code.length - 1); await wait(70); } S.codeBusy = false; checkCode(); }
+  async function checkCode() { S.codeBusy = true; renderCode(); await wait(300);
+    // right: an orange wave runs through the digits, the row steps back and a tick takes its place, then the Face ID / PIN choice
+    if (S.code === S.codeTarget) { codeEl.classList.add('is-good'); noteCtl.hide(); codeKb.suggest(); clearInterval(S.timer); buzz(12);
+      await wait(620); codeWrap.classList.add('is-ok'); await wait(820); openBio(); return; }
     buzz([20, 40, 20]); codeEl.classList.add('is-bad'); await shake(codeEl); await wait(260);
-    for (let i = 5; i >= 0; i--) { S.code = S.code.slice(0, i); codeIn.value = S.code; renderCode(); await wait(40); }
-    codeMsg.classList.add('is-on'); resendBtn.classList.add('is-ready'); resendBtn.textContent = 'Wyślij nowy kod'; clearInterval(S.timer); }
+    for (let i = 5; i >= 0; i--) { S.code = S.code.slice(0, i); renderCode(); await wait(40); }
+    S.codeBusy = false; renderCode(); codeMsg.classList.add('is-on'); resendBtn.classList.add('is-ready'); resendBtn.textContent = 'Wyślij nowy kod'; clearInterval(S.timer); }
   const noteCtl = bindNote(noteEl, { onTap: fillCode });
-  const showCodeNote = () => { if (current() === 'code') noteCtl.show(`Twój kod logowania: ${S.codeTarget.slice(0, 3)} ${S.codeTarget.slice(3)}. Nie podawaj go nikomu.`); };
+  // the mail arrives: a notification at the top and, as iOS does, the code offered above the keyboard
+  const showCodeNote = () => { if (current() !== 'code') return; const c = `${S.codeTarget.slice(0, 3)} ${S.codeTarget.slice(3)}`; noteCtl.show(`Twój kod logowania: ${c}. Nie podawaj go nikomu.`); codeKb.suggest('Z Poczty', c, fillCode); };
 
   /* ---------- Face ID or PIN ---------- */
   let bioChoice = 'face';

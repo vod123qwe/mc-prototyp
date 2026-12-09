@@ -719,3 +719,55 @@
 /* PIN: the title and its line keep their distance; while an error shows, the hint steps back */
 .pin .sheet__lead { margin: 8px 0 0; }
 .lg-msg.is-on + .pin__hint { display: none; }
+
+/* ---------- the error under the fields, refined (Jarek, 09.12): a very light red ground, even spacing,
+   the icon set on the first line of text (not centred on the whole block with its link) ---------- */
+.lg-banner-wrap:not(.is-info) .lg-banner__in { grid-template-columns: 20px 1fr; align-items: start; gap: 10px; padding: 12px 16px 12px 12px; border-radius: 14px; background: #FDF1F0; }
+.lg-banner-wrap:not(.is-info) .lg-banner__in p { color: var(--l-text); font-weight: 600; line-height: 20px; }
+.lg-banner__ic { width: 20px; height: 20px; align-self: start; color: var(--l-error); }
+.lg-banner__ic svg { width: 20px; height: 20px; stroke-width: 1.7; }
+.lg-banner__txt { gap: 6px; }
+.lg-banner__txt button { padding: 0; font-size: 0.875rem; line-height: 20px; }
+
+/* ---------- the e-mail code, like the PIN: centred, the iOS pad at the bottom ---------- */
+[data-lg-step="code"] .pane__scroll { display: flex; flex-direction: column; justify-content: center; }
+.otp-step { display: grid; justify-items: center; text-align: center; }
+.otp-step .sheet__lead { max-width: 31ch; margin: 8px 0 0; }
+.code-wrap { position: relative; margin: 30px 0 6px; }
+.otp-step .lg-code { margin: 0; transition: opacity 320ms var(--ease-out), transform 420ms var(--ease-out); }
+.otp-step .lg-resend { justify-self: center; margin-top: 6px; }
+/* right code: an orange wave through the digits, then a tick */
+.lg-code.is-good .lg-code__group { border-color: var(--mc-orange); background: #FFF5EE; }
+.lg-code.is-good .lg-code__slot span { color: var(--l-accent-text); animation: code-wave 460ms calc(var(--i, 0) * 60ms) cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes code-wave { 0% { transform: none; } 45% { transform: translateY(-7px) scale(1.12); } 100% { transform: none; } }
+.code-wrap.is-ok .lg-code { opacity: 0; transform: scale(0.94); }
+.code__ok { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; display: grid; place-items: center; background: var(--mc-orange);
+  opacity: 0; transform: scale(0.5); transition: opacity 220ms, transform 520ms cubic-bezier(0.3, 1.5, 0.5, 1); pointer-events: none; }
+.code__ok svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; }
+.code-wrap.is-ok .code__ok { opacity: 1; transform: none; }
+.code-wrap.is-ok .code__ok svg { animation: pin-tick 420ms 200ms ease-out forwards; }
+
+/* the iOS number pad (newest iOS): light grey glass, rounded top, white keys with letters, the QuickType bar on top */
+.ios-kb { flex: none; padding: 0 6px calc(var(--safe-bottom, 0px) + 8px); border-radius: 26px 26px 0 0; background: rgba(210, 213, 219, 0.94);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); font-family: -apple-system, system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+.ios-kb__bar { display: flex; align-items: center; justify-content: center; height: 48px; }
+.ios-kb__sug { display: grid; justify-items: center; gap: 2px; padding: 4px 22px; border-radius: 12px; color: #000; animation: sug-in 380ms cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+.ios-kb__sug:active { background: rgba(255, 255, 255, 0.55); }
+.ios-kb__sug small { font: 400 11px/1.2 -apple-system, system-ui, sans-serif; color: rgba(60, 60, 67, 0.7); }
+.ios-kb__sug b { font: 500 17px/1.2 -apple-system, system-ui, sans-serif; letter-spacing: 0.02em; }
+@keyframes sug-in { from { opacity: 0; transform: translateY(6px); } }
+.ios-kb__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px 6px; }
+.ios-kb__key { height: 48px; border-radius: 12px; display: grid; place-content: center; text-align: center; background: #FFFFFF; color: #000; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 90ms; }
+.ios-kb__key b { font: 400 25px/1 -apple-system, system-ui, sans-serif; }
+.ios-kb__key small { display: block; min-height: 10px; margin-top: 2px; font: 700 9.5px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.2em; }
+.ios-kb__key.is-down { background: #BCC1C9; }
+.ios-kb__key--blank, .ios-kb__key--del { background: transparent; box-shadow: none; }
+.ios-kb__key--del svg { width: 28px; height: 22px; fill: none; stroke: #000; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.ios-kb__key--del.is-down { background: rgba(0, 0, 0, 0.08); }
+@media (prefers-reduced-motion: reduce) { .lg-code.is-good .lg-code__slot span, .code__ok, .ios-kb__sug { animation: none; transition: none; } }
+
+/* the code row keeps its full width in the centred column */
+.code-wrap { justify-self: stretch; width: 100%; }
+/* while the tick shows, the resend link steps back */
+.code-wrap.is-ok ~ .lg-resend, .code-wrap.is-ok ~ .lg-msg { opacity: 0; transition: opacity 200ms; }

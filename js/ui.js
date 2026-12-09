@@ -130,6 +130,16 @@ export function stateArt(v = 'plate', icon = IC.mail, kind = 'mail') {
   return `<div class="art art--pills" aria-hidden="true"><span class="art__p art__p1"></span><span class="art__p art__p2"></span><span class="art__card">${icon}</span><i class="art__s art__s1"></i><i class="art__s art__s2"></i><i class="art__s art__s3"></i></div>`;
 }
 
+/* ---------- iOS number pad, drawn as on the newest iOS, with the QuickType bar where the code from Mail shows up ----------
+   Used where the real keyboard cannot show what we need to demonstrate (the e-mail code suggestion). */
+const KB_DEL = '<svg viewBox="0 0 28 22" aria-hidden="true"><path d="M9.6 2h14.4a2.4 2.4 0 0 1 2.4 2.4v13.2a2.4 2.4 0 0 1-2.4 2.4H9.6L2 11z"/><path d="M13.5 7.2l7.6 7.6M21.1 7.2l-7.6 7.6"/></svg>';
+export const iosKeypad = () => `<div class="ios-kb" role="group" aria-label="Klawiatura"><div class="ios-kb__bar" data-kb-bar></div><div class="ios-kb__grid">${
+  [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ']].map(([d, l]) => `<button class="ios-kb__key" type="button" data-k="${d}"><b>${d}</b><small>${l}</small></button>`).join('')
+}<span class="ios-kb__key ios-kb__key--blank" aria-hidden="true"></span><button class="ios-kb__key" type="button" data-k="0"><b>0</b><small></small></button><button class="ios-kb__key ios-kb__key--del" type="button" data-k="del" aria-label="Usuń">${KB_DEL}</button></div></div>`;
+export function bindIosKeypad(kb, onKey) { kb.addEventListener('pointerdown', (e) => e.stopPropagation());   // keys at the left edge must not start the back swipe
+  $$('.ios-kb__key[data-k]', kb).forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('is-down'); buzz(4); onKey(b.dataset.k); setTimeout(() => b.classList.remove('is-down'), 110); }));
+  return { suggest(label, value, onTap) { const bar = $('[data-kb-bar]', kb); bar.innerHTML = value ? `<button class="ios-kb__sug" type="button"><small>${label}</small><b>${value}</b></button>` : ''; if (value) $('button', bar).addEventListener('click', onTap); } }; }
+
 // a button that is waiting for the server shows a small loader instead of its label
 export function busy(btn, on) { btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', String(on)); }
 

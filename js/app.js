@@ -422,7 +422,7 @@ $$('.sheet').forEach((sheet) => {
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (!d.on) { // a tap on the back chevron stays a tap; only a sideways move becomes the swipe
       if (dx > 8 && dx > Math.abs(dy)) { d.on = true; d.t = performance.now(); d.root = !sheet._nav || !sheet._nav.depth(); sheet.setPointerCapture(d.id);
-        if (d.root) { app.classList.add('is-dragging'); onb.style.visibility = ''; } else { d.cur = sheet._nav.cur(); d.prev = sheet._nav.prev(); sheet.classList.add('is-panedrag'); } }
+        if (d.root) { app.classList.add('is-dragging'); onb.style.visibility = ''; } else { d.cur = sheet._nav.cur(); d.prev = sheet._nav.prev(); if (!d.cur) { d = null; return; } sheet.classList.add('is-panedrag'); } }
       else if (Math.abs(dy) > 10 || dx < -10) d = null;
       return;
     }
