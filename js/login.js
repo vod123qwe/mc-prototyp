@@ -61,7 +61,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
       <p class="pin__hint" data-pin-hint>Bez powtórzeń i ciągów, jak 1111 czy 1234.</p>
       <button class="lg-inline pin__show" type="button" data-act="pinshow">Pokaż cyfry</button></div>`,
       `<div class="pin__pad" role="group" aria-label="Klawiatura PIN">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => `<button class="pin__key" type="button" data-k="${d}">${d}</button>`).join('')}<span class="pin__key pin__key--blank" aria-hidden="true"></span><button class="pin__key" type="button" data-k="0">0</button><button class="pin__key pin__key--del" type="button" data-k="del" aria-label="Usuń"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10a2 2 0 012 2v10a2 2 0 01-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button></div>`) +
-    stepHTML('locked', `<div class="lg-art" data-art="lock"></div><h1 class="sheet__title">Wstrzymaliśmy logowanie kartą</h1><p class="sheet__lead">Po kilku nieudanych próbach logowanie kartą wróci za 15 minut. Tak chronimy Twoje konto.</p>`,
+    stepHTML('locked', `<div class="lg-art" data-art="lock"></div><h1 class="sheet__title">Wstrzymaliśmy logowanie kartą</h1><p class="sheet__lead">Po kilku nieudanych próbach logowanie kartą wróci <b data-lock-at>o 14:35</b>. Tak chronimy Twoje konto.</p>`,
       `<button class="btn btn--dark" type="button" data-act="tomail">Zaloguj się e-mailem</button><button class="lg-ghost" type="button" data-act="helpline">Kontakt z infolinią</button>`) +
     stepHTML('reset', `<h1 class="sheet__title">Ustaw nowe hasło</h1><p class="sheet__lead">Wyślemy link do ustawienia hasła na adres przypisany do konta.</p>
       ${field({ f: 'remail', label: 'E-mail', kind: 'email', name: 'bc-demo-remail', enter: 'send' })}`,
@@ -213,7 +213,8 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
     setTimeout(() => { busy(submit, false);
       if (out === 'bio') return openBio();
       if (out === 'notin') return openNotice();
-      if (out === 'locked') return go('locked');
+      // the exact time beats "in 15 minutes" (Jarek, 09.12); the length of the pause is to be confirmed with Mastercard
+      if (out === 'locked') { const t = new Date(Date.now() + 15 * 60000), at = $('[data-lock-at]', panes); if (at) at.textContent = `o ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`; return go('locked'); }
       if (out === 'complete') return go('complete');
       if (out === 'mismatch') return showBanner('Numer karty albo data urodzenia się nie zgadzają. Sprawdź oba pola.', 'Zaloguj się e-mailem', () => setMode('mail'));
       go('code'); }, 750); });
@@ -372,7 +373,9 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   new MutationObserver(() => { if (!sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();
   // for the desktop view's map
-  sheet._jump = (id) => { reset(); if (id === 'mail') return setMode('mail'); if (id === 'bio') return openBio(); if (id && id !== 'main') go(id); };
+  sheet._jump = (id) => { reset(); if (id === 'mail') return setMode('mail'); if (id === 'bio') return openBio();
+    if (id === 'locked') { const t = new Date(Date.now() + 15 * 60000), at = $('[data-lock-at]', panes); if (at) at.textContent = `o ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`; }
+    if (id && id !== 'main') go(id); };
   // the desktop panel shows a chosen answer at once: sample card and date go in, then "Zaloguj się" is pressed (Jarek, 09.12)
   sheet._demo = () => { reset(); S.card = scenario().card; S.date = '15041990'; S.reveal = true; cardView(); dateView(); clearMsgs(); showBanner('');
     setTimeout(() => submit.click(), 700); if (scKey() === 'locked') setTimeout(() => submit.click(), 700 + 2800); };
