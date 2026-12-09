@@ -1076,3 +1076,14 @@ html.in-frame { --safe-top: 50px; --safe-bottom: 28px; }
 .onb.v-brand:not(.is-pre) .slide.is-active .mk-orbit { opacity: 1; transition: opacity 900ms 80ms var(--ease-out); }
 .onb.v-brand:not(.is-pre) .slide.is-active .mk-ic { opacity: 1; transform: none; transition: opacity 400ms calc(380ms + var(--i) * 110ms) var(--ease-out), transform 700ms calc(380ms + var(--i) * 110ms) cubic-bezier(.3, 1.4, .5, 1); }
 @media (prefers-reduced-motion: reduce) { .mk-orbit__spin { animation: none; } }
+
+/* ---------- the video look, redesigned (Jarek, 09.12): one big pill with the clip; everything else packed around its edge ---------- */
+.mk-hero video { object-position: var(--op) 50%; }
+.mk-hero { box-shadow: 0 30px 60px -34px rgba(20, 20, 19, 0.45); clip-path: inset(29% 0 29% 0 round 999px); transform: none; transition: opacity 240ms, clip-path 240ms; }
+.mk-small { border: 5px solid #F3F0EB; box-sizing: content-box; }
+.mk-badge { width: 74px; height: 74px; border-radius: 50%; background: #FF5F00; color: #141413; display: grid; place-content: center; text-align: center; line-height: 1; opacity: 0; transform: scale(0.6); transition: opacity 200ms, transform 200ms; }
+.mk-badge b { font: 800 21px/1 Manrope, sans-serif; letter-spacing: -0.02em; }
+.mk-badge small { font-size: 11px; font-weight: 700; margin-top: 3px; }
+/* the pill opens out of a circle: the clip grows from the middle to the full height */
+.onb.v-brand:not(.is-pre) .slide.is-active .mk-hero { opacity: 1; clip-path: inset(0 0 0 0 round 999px); transition: opacity 400ms 120ms var(--ease-out), clip-path 1000ms 120ms cubic-bezier(.2, .8, .2, 1); }
+.onb.v-brand:not(.is-pre) .slide.is-active .mk-badge { opacity: 1; transform: none; transition: opacity 400ms calc(420ms + var(--i) * 110ms) var(--ease-out), transform 700ms calc(420ms + var(--i) * 110ms) cubic-bezier(.3, 1.4, .5, 1); }
