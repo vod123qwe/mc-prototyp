@@ -1055,3 +1055,13 @@
 .gt.is-selected .gt__pts b { color: #FFFFFF; }
 .gt__name { margin-top: 4px; font: 700 0.9375rem/1.25 var(--font-sans); }
 .gt__pts { gap: 3px; }
+
+/* ---------- state art, house style (Jarek, 09.12): a flat grey pill, an orange circle with a white icon ---------- */
+.art--flat { position: relative; width: 208px; height: 96px; display: grid; place-items: center; }
+.art__pill { position: absolute; inset: 0; border-radius: 999px; background: #F1F0EE; }
+.art__dot { position: relative; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--mc-orange); color: #FFFFFF; }
+.art__dot svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.art--flat.is-in .art__pill { animation: plate-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.art--flat.is-in .art__dot { animation: art-pop 560ms 140ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.art--flat.is-in .art__dot svg { animation: flat-icon 420ms 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes flat-icon { from { opacity: 0; transform: translateY(4px) scale(0.8); } }

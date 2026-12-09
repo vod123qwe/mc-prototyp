@@ -109,3 +109,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .side__pane { position: relative; z-index: 1; }
 .map__it:hover, .list .opt:hover { background: transparent; }
 .map__it.is-on:hover { background: #FFF1E6; }
+
+/* the stage's light / dark switch: small and quiet, in the top left corner of the background */
+.stage { position: relative; }
+.stage-mode { position: absolute; top: 18px; left: 18px; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(20, 20, 19, 0.04); opacity: 0.55; transition: opacity 250ms var(--ease), background-color 400ms; }
+.stage-mode:hover, .stage-mode:focus-within { opacity: 1; }
+.stage-mode button { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); transition: background-color 250ms, color 250ms; }
+.stage-mode button.is-on { background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 3px rgba(20, 20, 19, 0.12); }
+.stage-mode svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+body { transition: background-color 400ms; }
+.stage { transition: background 400ms; }
+body.stage-dark .stage { background: radial-gradient(120% 90% at 40% 30%, #2A2826 0%, #1A1918 55%, #121211 100%); }
+body.stage-dark .stage-mode { background: rgba(255, 255, 255, 0.06); }
+body.stage-dark .stage-mode button { color: rgba(255, 255, 255, 0.55); }
+body.stage-dark .stage-mode button.is-on { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; box-shadow: none; }
+body.stage-dark .phone__frame { box-shadow: inset 0 0 0 1.5px #55524E, inset 0 0 0 5px #1B1A19, 0 40px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04); }

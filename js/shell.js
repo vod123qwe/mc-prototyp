@@ -12,7 +12,7 @@ const MAP = [
 ];
 // what can be switched on each screen: [panel section id, item label] (Jarek, 09.12: the "Ekran" tab follows the chosen screen)
 const ONB = [['onboarding', 'Wygląd']], ART = [['login', 'Ilustracja na ekranach stanu']];
-const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB, 'login-main': [['login', 'Odpowiedź po „Zaloguj się”']], 'login-sent': ART, 'login-locked': ART };
+const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB, 'login-main': [['login', 'Odpowiedź po „Zaloguj się”', 'demo']], 'login-sent': ART, 'login-locked': ART };
 // states that follow from what you type on the screen
 const HINTS = { 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1 nie rozpoznajemy, 2 bank spoza programu, 3 rodzaj karty bez punktów, 4 Visa, 5–9 karta bierze udział.',
   'join-3': 'Bez wybranego celu przycisk podpowiada, czego brakuje. Wybrane cele trafiają na pulpit.' };
@@ -36,24 +36,24 @@ $$('.side__tabs [data-tab]').forEach((b) => b.addEventListener('click', () => se
 setTab(sessionStorage.getItem('bc-shell-tab2') || 'map');
 
 /* ---------- "Ekran": the variants and states of the screen on the phone ---------- */
-function screenItems(api) { return (PROPS[where] || []).map(([sid, label]) => { const sec = api.sections().find((x) => x.id === sid); const i = sec ? sec.items.findIndex((x) => x.label === label) : -1; return i < 0 ? null : { sid, i, it: sec.items[i] }; }).filter(Boolean); }
+function screenItems(api) { return (PROPS[where] || []).map(([sid, label, demo]) => { const sec = api.sections().find((x) => x.id === sid); const i = sec ? sec.items.findIndex((x) => x.label === label) : -1; return i < 0 ? null : { sid, i, it: sec.items[i], demo }; }).filter(Boolean); }
 function renderScreen() {
   const api = bc(); if (!api) { paneScreen.innerHTML = '<p class="side__empty">Ładuję prototyp…</p>'; return; }
   const items = screenItems(api), sig = JSON.stringify([where, items.map((x) => x.it.get())]); if (sig === lastSections) return; lastSections = sig;
   const [group, name] = screenName(where), hint = HINTS[where];
   const n = items.length; const tn = $('[data-tab="screen"] .tab-n'); if (tn) { tn.textContent = n || ''; tn.classList.toggle('is-on', !!n); }
   paneScreen.innerHTML = `<div class="scr"><small>${group}</small><b>${name}</b></div>`
-    + (n || hint ? `<div class="grp">${items.map((x) => item(x.sid, x.i, x.it)).join('')}${hint ? `<p class="grp__hint">${hint}</p>` : ''}</div>`
+    + (n || hint ? `<div class="grp">${items.map((x) => item(x.sid, x.i, x.it, x.demo)).join('')}${hint ? `<p class="grp__hint">${hint}</p>` : ''}</div>`
       : '<p class="side__empty">Ten ekran nie ma wariantów do przełączania. Wybierz inny na mapie.</p>');
 }
-function item(sid, i, it) {
-  const v = it.get(), key = `${sid}:${i}`;
+function item(sid, i, it, demo) {
+  const v = it.get(), key = `${sid}:${i}`, dm = demo ? ' data-demo="1"' : '';
   if (it.type === 'toggle') return `<label class="row row--toggle"><span>${it.label}</span><input type="checkbox" data-key="${key}" ${v ? 'checked' : ''}><i class="sw"></i></label>`;
-  const opts = it.opts.map(([val, lab]) => `<button type="button" class="opt${String(v) === String(val) ? ' is-on' : ''}" data-key="${key}" data-val="${val}">${lab}</button>`).join('');
+  const opts = it.opts.map(([val, lab]) => `<button type="button" class="opt${String(v) === String(val) ? ' is-on' : ''}" data-key="${key}" data-val="${val}"${dm}>${lab}</button>`).join('');
   return `<div class="row"><span class="row__label">${it.label}</span><div class="${it.type === 'seg' && it.opts.length <= 3 ? 'seg' : 'list'}">${opts}</div></div>`;
 }
 function findItem(key) { const [sid, i] = key.split(':'); const s = bc().sections().find((x) => x.id === sid); return s && s.items[+i]; }
-paneScreen.addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (!b) return; const it = findItem(b.dataset.key); if (!it) return; it.set(b.dataset.val); lastSections = ''; renderScreen(); });
+paneScreen.addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (!b) return; const it = findItem(b.dataset.key); if (!it) return; it.set(b.dataset.val); lastSections = ''; renderScreen(); if (b.dataset.demo) bc().demo(); });
 paneScreen.addEventListener('change', (e) => { const c = e.target.closest('input[data-key]'); if (!c) return; const it = findItem(c.dataset.key); if (it) it.set(c.checked); lastSections = ''; renderScreen(); });
 
 /* ---------- "Mapa": every screen; a click takes the phone there ---------- */
@@ -88,3 +88,9 @@ sideBody.addEventListener('pointerover', (e) => {
 });
 sideBody.addEventListener('pointerleave', () => hl.classList.remove('is-on'));
 $$('.side__tabs [data-tab]').forEach((b) => b.addEventListener('click', () => hl.classList.remove('is-on')));
+
+/* ---------- a quiet light / dark switch for the stage, top left (Jarek, 09.12) ---------- */
+function setStage(m) { document.body.classList.toggle('stage-dark', m === 'dark'); localStorage.setItem('bc-stage', m);
+  $$('.stage-mode [data-mode]').forEach((b) => { b.classList.toggle('is-on', b.dataset.mode === m); b.setAttribute('aria-pressed', String(b.dataset.mode === m)); }); }
+$$('.stage-mode [data-mode]').forEach((b) => b.addEventListener('click', () => setStage(b.dataset.mode)));
+setStage(localStorage.getItem('bc-stage') || 'light');

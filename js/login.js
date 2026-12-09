@@ -187,7 +187,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   const syncFv = () => { const v = localStorage.getItem('bc-login-fv') || 'outline'; ['grey', 'soft', 'pill', 'shadow', 'filled', 'outline'].forEach((k) => sheet.classList.toggle('fv-' + k, k === v)); };
   window.addEventListener('bc-login-fv', syncFv); syncFv();
   // state screens (link sent, login paused): an illustration from the brand's pills, three looks to compare in the panel
-  const syncArt = () => { const v = localStorage.getItem('bc-art') || 'plate';
+  const syncArt = () => { const v = localStorage.getItem('bc-art') || 'flat';
     $$('[data-art]', panes).forEach((el) => { const lock = el.dataset.art === 'lock'; el.innerHTML = stateArt(v, lock ? IC.lock : IC.mail, lock ? 'lock' : 'mail'); }); };
   window.addEventListener('bc-art', syncArt); syncArt();
   renderSwitch();
@@ -356,6 +356,9 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   reset();
   // for the desktop view's map
   sheet._jump = (id) => { reset(); if (id === 'mail') return setMode('mail'); if (id === 'bio') return openBio(); if (id && id !== 'main') go(id); };
+  // the desktop panel shows a chosen answer at once: sample card and date go in, then "Zaloguj się" is pressed (Jarek, 09.12)
+  sheet._demo = () => { reset(); S.card = scenario().card; S.date = '15041990'; S.reveal = true; cardView(); dateView(); clearMsgs(); showBanner('');
+    setTimeout(() => submit.click(), 700); if (scKey() === 'locked') setTimeout(() => submit.click(), 700 + 2800); };
   sheet._where = () => (bio.classList.contains('is-open') ? 'bio' : current() !== 'main' ? current() : S.mode === 'mail' ? 'mail' : 'main');
   return { reset };
 }

@@ -26,7 +26,8 @@ const VARIANTS = ['foto', '3d', 'render', 'kontekst', 'jasny'];
 const storedV = localStorage.getItem('bc-variant-v3');
 let variant = VARIANTS.includes(qv) ? qv : (VARIANTS.includes(storedV) ? storedV : 'kontekst');
 // ready presets (the panel offers only these): [look, background]. Slide 1 is always the terminal, text centred, AirDrop wave.
-const PRESETS = { zdjecie: ['kontekst', 'photo'], poswiata: ['kontekst', 'glow'], tlo: ['kontekst', 'discs'], jasny: ['jasny', 'glow'] };
+// 'Lekkie tło' dropped (Jarek, 09.12); a stored 'tlo' falls back to the default
+const PRESETS = { zdjecie: ['kontekst', 'photo'], poswiata: ['kontekst', 'glow'], jasny: ['jasny', 'glow'] };
 let preset = PRESETS[localStorage.getItem('bc-preset-v2')] ? localStorage.getItem('bc-preset-v2') : 'poswiata';   // default: no photo, the light glow
 if (!VARIANTS.includes(qv)) variant = PRESETS[preset][0];
 const ph = $('#ph'), phImgs = $$('.ph__img'), phChips = $$('.ph__chip');
@@ -285,9 +286,9 @@ const scn = (k, d) => localStorage.getItem(k) || d;
 const fire = (k, v, ev) => { localStorage.setItem(k, v); window.dispatchEvent(new Event(ev)); };
 const SECTIONS = () => [
   { id: 'onboarding', title: 'Onboarding', items: [
-    { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['tlo', 'Lekkie tło'], ['jasny', 'Jasny']] }] },
+    { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['jasny', 'Jasny']] }] },
   { id: 'login', title: 'Logowanie', items: [
-    { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'plate'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [['plate', 'Szara pigułka i element'], ['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']] },
+    { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'flat'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [['flat', 'Płaska pigułka z ikoną'], ['plate', 'Szara pigułka i element'], ['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']] },
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'auto'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['auto', 'Według pierwszej cyfry (4–9 ok, 1 spoza, 2 zgodność, 3 próby)'], ['ok', 'Zawsze poprawne'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób']] }] },
 ];
 function currentPage() {
@@ -512,6 +513,7 @@ window.__bc = {
     const lg = $('#login'); if (openSheet === lg) return 'login-' + (lg._where ? lg._where() : 'main');
     return 'onb-' + idx;
   },
+  demo() { this.go('login-main'); setTimeout(() => { const el = $('#login'); if (el._demo) el._demo(); }, 160); },
   go(id) {
     const [area, sub] = id.split(/-(.+)/);
     homeP.then((h) => { const el = document.querySelector('.lg-home'); if (area !== 'home' && el && !el.hidden) h.hide(); });
