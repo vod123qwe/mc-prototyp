@@ -115,6 +115,7 @@ setStage(localStorage.getItem('bc-stage') || 'light');
 const CMP = [
   { id: 'onb-look', title: 'Onboarding: wygląd', start: 'onb-0', A: ['Bez zdjęcia', { 'bc-preset-v2': 'poswiata' }], B: ['Ze zdjęciem', { 'bc-preset-v2': 'zdjecie' }] },
   { id: 'onb-tone', title: 'Onboarding: ciemny czy jasny', start: 'onb-0', A: ['Ciemny', { 'bc-preset-v2': 'poswiata' }], B: ['Jasny', { 'bc-preset-v2': 'jasny' }] },
+  { id: 'art-glass', title: 'Ekrany stanu: pigułka czy szklane karty', start: 'login-sent', A: ['Pigułka z kropkami', { 'bc-art': 'dots-o' }], B: ['Szklane karty', { 'bc-art': 'glass' }] },
   { id: 'art-3d', title: 'Ekrany stanu: pigułka czy przedmiot 3D', start: 'login-sent', A: ['Pigułka z ikoną', { 'bc-art': 'dots-o' }], B: ['Przedmiot 3D', { 'bc-art': 'asset' }] },
   { id: 'art', title: 'Ekrany stanu: ilustracja', start: 'login-sent', A: ['Pomarańczowa pigułka', { 'bc-art': 'dots-o' }], B: ['Pole z kropkami', { 'bc-art': 'hero' }] },
   { id: 'join-flow', title: 'Rejestracja: nasza czy obecna', start: 'join-2', A: ['Nasza: od razu cele', { 'bc-join-flow': 'ours' }], B: ['Obecna: powitanie', { 'bc-join-flow': 'theirs' }] },

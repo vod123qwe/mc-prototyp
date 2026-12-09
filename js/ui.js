@@ -126,6 +126,10 @@ export function stateArt(v = 'dots-o', icon = IC.mail, kind = 'mail') {
   // a 3D object (PNG with a transparent background, assets/state/mail.png and lock.png) standing on the orange pill;
   // until the file is there, the circle with the icon shows instead
   if (v === 'asset') return `<div class="art art--flat art--dots art--dots-o art--asset" aria-hidden="true"><span class="art__pill"></span><img class="art__obj3d" src="assets/state/${kind}.png" alt="" onload="this.parentNode.classList.add('has-obj')" onerror="this.remove()"><span class="art__dot">${icon}</span></div>`;
+  // layered glass cards in the brand's warm gradients, one with our dots, soft 3D shapes and the 3D object in front
+  // (Jarek, 09.12: an empty state in the spirit of Pitch's illustrations)
+  if (v === 'glass') return `<div class="art art--glass" aria-hidden="true"><span class="g g--back"></span><span class="g g--dots"></span><span class="g g--front"></span>
+    <span class="g-sphere"></span><span class="g-half"></span><span class="g-pill"></span>${kind === 'mail' ? '<img class="g-obj" src="assets/state/mail.png" alt="">' : `<span class="g-icon">${icon}</span>`}</div>`;
   if (v === 'halo') return `<div class="art art--flat art--halo" aria-hidden="true"><svg class="art__rings" viewBox="0 0 280 160">${[46, 70, 94, 118].map((r, i) => `<circle cx="140" cy="80" r="${r}" style="--i:${i}"/>`).join('')}</svg><span class="art__pill"></span><span class="art__dot">${icon}</span></div>`;
   if (v === 'hero') return `<div class="art art--hero" aria-hidden="true"><span class="art__field"></span><span class="art__pill"><span class="art__dot">${icon}</span></span></div>`;
   // a grey pill as the ground, the object standing on it (Jarek, 09.12)
