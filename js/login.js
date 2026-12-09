@@ -45,8 +45,13 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     stepHTML('code', `<h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Wysłaliśmy 6-cyfrowy kod na adres przypisany do karty. Gdy przyjdzie, telefon podpowie go nad klawiaturą.</p>
       ${otp({ kind: 'code', name: 'bc-demo-code', label: 'Kod z e-maila' })}
       <div class="lg-msg" data-code-msg><p>Ten kod nie pasuje albo wygasł.</p></div><button class="lg-resend" type="button" data-act="resend">Wyślij ponownie za 0:28</button>`) +
-    stepHTML('pin', `<h1 class="sheet__title" data-pin-t>Ustaw PIN aplikacji</h1><p class="sheet__lead" data-pin-l>Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.</p>
-      ${otp({ kind: 'pin', name: 'bc-demo-pin', label: 'PIN aplikacji' })}<div class="lg-msg lg-msg--c" data-pin-msg><p>PIN-y się różnią. Ustaw go jeszcze raz.</p></div><button class="lg-pin__show" type="button" data-act="pinshow">Pokaż cyfry</button>`) +
+    // PIN, the way banking apps do it: big dots in brand orange, the app's own round keypad, a small Pokaż cyfry link
+    stepHTML('pin', `<div class="pin"><h1 class="sheet__title" data-pin-t>Ustaw PIN aplikacji</h1><p class="sheet__lead" data-pin-l>Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.</p>
+      <div class="pin__dots" data-pin-dots role="status" aria-label="Wpisane cyfry: 0 z 4">${'<span></span>'.repeat(4)}<span class="pin__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5L18.5 8"/></svg></span></div>
+      <div class="lg-msg lg-msg--c" data-pin-msg><p></p></div>
+      <p class="pin__hint" data-pin-hint>Bez powtórzeń i ciągów, jak 1111 czy 1234.</p>
+      <button class="lg-inline pin__show" type="button" data-act="pinshow">Pokaż cyfry</button></div>`,
+      `<div class="pin__pad" role="group" aria-label="Klawiatura PIN">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => `<button class="pin__key" type="button" data-k="${d}">${d}</button>`).join('')}<span class="pin__key pin__key--blank" aria-hidden="true"></span><button class="pin__key" type="button" data-k="0">0</button><button class="pin__key pin__key--del" type="button" data-k="del" aria-label="Usuń"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10a2 2 0 012 2v10a2 2 0 01-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button></div>`) +
     stepHTML('locked', `<div class="lg-art" data-art="lock"></div><h1 class="sheet__title">Wstrzymaliśmy logowanie kartą</h1><p class="sheet__lead">Po kilku nieudanych próbach logowanie kartą wróci za 15 minut. Tak chronimy Twoje konto.</p>`,
       `<button class="btn btn--dark" type="button" data-act="tomail">Zaloguj się e-mailem</button><button class="lg-ghost" type="button" data-act="helpline">Kontakt z infolinią</button>`) +
     stepHTML('reset', `<h1 class="sheet__title">Ustaw nowe hasło</h1><p class="sheet__lead">Wyślemy link do ustawienia hasła na adres przypisany do konta.</p>
@@ -208,7 +213,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     const from = paneOf(current()); S.stack.push(id); from.classList.remove('is-current'); from.classList.add('is-past'); const to = paneOf(id); to.classList.remove('is-past'); requestAnimationFrame(() => to.classList.add('is-current'));
     syncNav(); if (id === 'code') { countdown(); clearTimeout(S.noteT); S.noteT = setTimeout(showCodeNote, 1300); } }
   function back() { if (!S.stack.length) return false; const leaving = S.stack.pop(); const from = paneOf(leaving); from.classList.remove('is-current'); const to = paneOf(current()); to.classList.remove('is-past'); to.classList.add('is-current');
-    if (leaving === 'code') { codeIn.blur(); noteCtl.hide(); clearTimeout(S.noteT); clearInterval(S.timer); } if (leaving === 'pin') pinIn.blur();
+    if (leaving === 'code') { codeIn.blur(); noteCtl.hide(); clearTimeout(S.noteT); clearInterval(S.timer); }
     syncNav(); return true; }
   function backTo() { while (S.stack.length) back(); }
   backBtn.addEventListener('click', (e) => { if (S.stack.length) { e.stopImmediatePropagation(); back(); } }, true);
@@ -242,23 +247,35 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   function closeBio() { bio.classList.remove('is-open'); bio.setAttribute('aria-hidden', 'true'); }
   dragSheet(bio, $('.lg-sheet__in', bio), () => finish());
   function bioGo() {
-    if (bioChoice === 'pin') { closeBio(); S.pin = ''; S.pin1 = ''; pinIn.value = ''; pinStage(1); renderPin(); pinIn.focus({ preventScroll: true }); go('pin'); return; }
+    if (bioChoice === 'pin') { closeBio(); S.pin = ''; S.pin1 = ''; S.pinBusy = false; pinDotsBox.classList.remove('is-ok', 'is-bad'); pinMsg(''); pinStage(1); renderPin(); go('pin'); return; }
     // the system asks first (as iOS does on the first use of Face ID), then the scan runs in its own HUD
     closeBio(); setTimeout(() => { alertEl.classList.add('is-on'); alertEl.setAttribute('aria-hidden', 'false'); }, 300); }
   $$('[data-alert]', alertEl).forEach((b) => b.addEventListener('click', () => { alertEl.classList.remove('is-on'); alertEl.setAttribute('aria-hidden', 'true');
     if (b.dataset.alert === 'no') return setTimeout(() => finish('Face ID włączysz później w ustawieniach konta', 'info'), 250);
     setTimeout(() => runHud(hudEl, () => finish()), 260); }));
   // PIN: type it, type it again
-  const pinBox = $('.lg-pin', panes), pinIn = $('.lg-otp', pinBox), pinSlots = $$('.lg-pin span', panes), pinMsg = $('[data-pin-msg]', panes);
-  function pinStage(n) { $('[data-pin-t]', panes).textContent = n === 1 ? 'Ustaw PIN aplikacji' : 'Powtórz PIN'; $('[data-pin-l]', panes).textContent = n === 1 ? 'Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.' : 'Wpisz te same 4 cyfry jeszcze raz.'; }
-  const renderPin = () => renderSlots(pinSlots, S.pin, document.activeElement === pinIn, { dots: !S.pinShow, ph: '' });
-  pinIn.addEventListener('focus', renderPin); pinIn.addEventListener('blur', renderPin);
-  pinIn.addEventListener('input', async () => { const d = digits(pinIn.value).slice(0, 4); if (pinIn.value !== d) pinIn.value = d; S.pin = d; pinMsg.classList.remove('is-on'); renderPin(); if (d.length < 4) return;
-    await wait(300);
-    if (!S.pin1) { S.pin1 = d; S.pin = ''; pinIn.value = ''; pinStage(2); renderPin(); return; }
-    if (d === S.pin1) { pinIn.blur(); return finish('PIN ustawiony'); }
-    buzz([20, 40, 20]); await shake(pinBox);
-    S.pin = ''; S.pin1 = ''; pinIn.value = ''; pinStage(1); renderPin(); pinMsg.classList.add('is-on'); });
+  const pinStep = $('[data-lg-step="pin"]', panes), pinDotsBox = $('[data-pin-dots]', panes), pinDots = $$('[data-pin-dots] > span:not(.pin__ok)', panes), pinMsgEl = $('[data-pin-msg]', panes), pinHint = $('[data-pin-hint]', panes);
+  function pinStage(n) { $('[data-pin-t]', panes).textContent = n === 1 ? 'Ustaw PIN aplikacji' : 'Powtórz PIN'; $('[data-pin-l]', panes).textContent = n === 1 ? 'Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.' : 'Wpisz te same 4 cyfry jeszcze raz.';
+    pinHint.hidden = n !== 1; }
+  function renderPin(newIdx = -1) { pinDots.forEach((s, i) => { s.classList.toggle('is-set', i < S.pin.length); s.classList.toggle('is-new', i === newIdx); s.textContent = S.pinShow && i < S.pin.length ? S.pin[i] : ''; });
+    pinDotsBox.classList.toggle('is-show', S.pinShow); pinDotsBox.setAttribute('aria-label', `Wpisane cyfry: ${S.pin.length} z 4`); }
+  const pinMsg = (t) => { if (t) { $('p', pinMsgEl).textContent = t; pinMsgEl.classList.add('is-on'); } else pinMsgEl.classList.remove('is-on'); };
+  // too easy: four of a kind or a run up or down
+  const weakPin = (p) => /^(\d)\1{3}$/.test(p) || '0123456789'.includes(p) || '9876543210'.includes(p);
+  async function pinFail(text) { buzz([20, 40, 20]); pinDotsBox.classList.add('is-bad'); await shake(pinDotsBox); await wait(160); S.pin = ''; renderPin(); pinDotsBox.classList.remove('is-bad'); pinMsg(text); }
+  async function pinKey(k) { if (S.pinBusy || current() !== 'pin') return;
+    if (k === 'del') { S.pin = S.pin.slice(0, -1); renderPin(); return; }
+    if (S.pin.length >= 4) return; S.pin += k; buzz(6); pinMsg(''); renderPin(S.pin.length - 1); if (S.pin.length < 4) return;
+    S.pinBusy = true; await wait(240);
+    if (!S.pin1) {
+      if (weakPin(S.pin)) await pinFail('Ten PIN łatwo zgadnąć. Wybierz cztery cyfry bez powtórzeń i ciągów.');
+      else { S.pin1 = S.pin; S.pin = ''; pinStage(2); renderPin(); pinDotsBox.animate([{ transform: 'translateX(28px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(0.3, 1.2, 0.5, 1)' }); }
+      S.pinBusy = false; return; }
+    if (S.pin === S.pin1) { pinDotsBox.classList.add('is-ok'); buzz(14); await wait(900); S.pinBusy = false; return finish('PIN ustawiony'); }
+    S.pin1 = ''; await pinFail('PIN-y się różnią. Ustaw go jeszcze raz.'); pinStage(1); S.pinBusy = false; }
+  $$('.pin__key[data-k]', pinStep).forEach((b) => b.addEventListener('click', () => pinKey(b.dataset.k)));
+  // a hardware keyboard works too (handy on a computer)
+  document.addEventListener('keydown', (e) => { if (sheet.hidden || current() !== 'pin') return; if (/^\d$/.test(e.key)) { e.preventDefault(); pinKey(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); pinKey('del'); } });
 
   /* ---------- after logging in: the cover closes and the dashboard becomes the new root ---------- */
   const root = sheet.parentElement;

@@ -72,7 +72,7 @@ applyOnbOpts();
 const useCard = () => card3d && variant === 'kontekst' && s1 === 'card3d';
 // slide 1: the moment the card touches the terminal (CSS: 200 ms + 36 % of 3.4 s), an AirDrop wave runs out over the screen
 let airwave = null, waveMode = 'airdrop', tapT = 0;
-import('./airwave.js').then(({ createAirWave }) => { airwave = createAirWave(onb); airwave.setTone(variant === 'jasny' ? 'light' : 'dark'); }).catch((e) => console.warn('wave unavailable', e));
+import('./airwave.js').then(({ createAirWave }) => { airwave = createAirWave(onb); onb._wave = airwave; airwave.setTone(variant === 'jasny' ? 'light' : 'dark'); }).catch((e) => console.warn('wave unavailable', e));
 function applyWave() { onb.classList.toggle('wave-air', waveMode === 'airdrop'); }
 applyWave();
 function kickTap() {

@@ -684,3 +684,38 @@
 .art--plate .art__obj { animation-fill-mode: both; }
 @keyframes plate-in { from { transform: scaleX(0.7); opacity: 0; } }
 @keyframes obj-in { from { transform: translateY(26px) scale(0.92); opacity: 0; } }
+
+/* ---------- PIN (Jarek, 09.12): dots in brand orange, the app's own round keypad, a small link to show the digits ---------- */
+[data-lg-step="pin"] .pane__scroll { display: flex; flex-direction: column; justify-content: center; }
+.pin { display: grid; justify-items: center; text-align: center; }
+.pin .sheet__lead { max-width: 30ch; }
+.pin__dots { position: relative; display: flex; align-items: center; justify-content: center; gap: 22px; height: 40px; margin: 34px 0 4px; }
+.pin__dots > span:not(.pin__ok) { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--l-field-line); display: grid; place-items: center;
+  font: 700 1.375rem/1 var(--font-sans); color: var(--l-text); transition: background-color 160ms, border-color 160ms, transform 300ms var(--spring, ease), opacity 200ms; }
+.pin__dots > span.is-set { background: var(--mc-orange); border-color: var(--mc-orange); }
+.pin__dots > span.is-new { animation: dot-pop 300ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.pin__dots.is-show > span:not(.pin__ok) { width: 22px; height: 32px; border: 0; border-bottom: 2px solid var(--l-field-line); border-radius: 0; background: none; }
+.pin__dots.is-show > span.is-set { border-bottom-color: var(--mc-orange); }
+.pin__dots.is-bad > span.is-set { background: var(--l-error); border-color: var(--l-error); }
+.pin__dots.is-ok > span:not(.pin__ok) { transform: scale(0); opacity: 0; }
+.pin__ok { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: scale(0.6); transition: opacity 200ms 120ms, transform 420ms 120ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.pin__ok svg { width: 44px; height: 44px; fill: none; stroke: var(--mc-orange); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; }
+.pin__dots.is-ok .pin__ok { opacity: 1; transform: none; }
+.pin__dots.is-ok .pin__ok svg { animation: pin-tick 420ms 260ms ease-out forwards; }
+@keyframes dot-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes pin-tick { to { stroke-dashoffset: 0; } }
+.pin__hint { margin: 4px 0 0; font: 500 0.8125rem/1.4 var(--font-sans); color: var(--l-text-muted); }
+.pin__hint[hidden] { display: none; }
+.pin__show { margin-top: 6px; }
+.pin__pad { display: grid; grid-template-columns: repeat(3, 76px); justify-content: center; gap: 14px 30px; padding: 4px 0 6px; }
+.pin__key { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: #F3F2F0; font: 500 1.75rem/1 var(--font-sans); color: var(--l-text);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 120ms, transform 160ms var(--ease-out); }
+.pin__key:active { background: #E3E1DD; transform: scale(0.94); }
+.pin__key--blank { visibility: hidden; }
+.pin__key--del { background: transparent; }
+.pin__key--del svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .pin__dots > span, .pin__ok { transition: none; animation: none; } }
+
+/* PIN: the title and its line keep their distance; while an error shows, the hint steps back */
+.pin .sheet__lead { margin: 8px 0 0; }
+.lg-msg.is-on + .pin__hint { display: none; }
