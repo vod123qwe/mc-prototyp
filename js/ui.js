@@ -169,6 +169,7 @@ export function bindIosKeypad(kb, onKey) { kb.addEventListener('pointerdown', (e
 
 /* ---------- Result of a check (e.g. the card): ok = an orange circle with a tick, error = the light red message ---------- */
 const RES_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>';
+const RES_INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7.2v.3"/></svg>';
 // a picture for each kind of problem (Jarek and Kasper, 09.12: show what went wrong, not just that something did)
 const RES_IC = {
   'card-q': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="15" height="11" rx="2.2"/><path d="M2.5 9h15"/><path d="M17.6 14.2a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3M20 20.4v.1"/></svg>',
@@ -182,7 +183,7 @@ export const check = ({ name, html }) => `<div class="lg-field lg-check-wrap" da
 export function showResult(el, kind, title, sub, icon, act) { if (!kind) { el.classList.remove('is-on'); return; }
   const old = $('.lg-result__act', el); if (old) old.remove();
   if (act) { const b = document.createElement('button'); b.type = 'button'; b.className = 'lg-result__act'; b.textContent = act.label; b.addEventListener('click', act.fn); $('.lg-result__txt', el).append(b); }
-  el.dataset.kind = kind; const ic = $('.lg-result__ic', el); ic.innerHTML = kind === 'ok' ? RES_OK : RES_IC[icon] || MSG_IC.error;
+  el.dataset.kind = kind; const ic = $('.lg-result__ic', el); ic.innerHTML = kind === 'ok' ? RES_OK : kind === 'info' ? RES_INFO : RES_IC[icon] || MSG_IC.error;
   $('b', el).textContent = title; $('small', el).textContent = sub || ''; el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on');
   if (kind === 'error') { ic.classList.remove('is-nudge'); void ic.offsetWidth; ic.classList.add('is-nudge'); } }
 

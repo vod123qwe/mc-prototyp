@@ -10,7 +10,7 @@ const SHIELD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="
 const RULES = {
   1: ['Nie rozpoznajemy tej karty', 'Sprawdź pierwsze cyfry albo listę banków w programie.', 'card-q'],
   2: ['Ten bank nie bierze jeszcze udziału', 'Sprawdź listę banków w programie albo spróbuj karty z innego banku.', 'bank'],
-  3: ['Ta karta nie zbiera punktów', () => `Nie każda karta Mastercard bierze udział w programie. Zamów ${bank().loc} kartę, która zbiera punkty, albo wpisz inną swoją kartę.`, 'card-off', 'order'],
+  3: ['Ta karta Mastercard nie jest w programie Bezcenne Chwile', () => `Załóż ${bank().loc} kartę, która zbiera punkty.`, 'card-off', 'order'],
   // generic, without naming the other network (Jarek, 09.12)
   4: ['To nie jest karta Mastercard', 'Program działa tylko z kartami Mastercard. Spróbuj innej karty.', 'excl'],
 };
@@ -21,9 +21,9 @@ const BI = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const B_IC = { card: BI('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>'), star: BI('<path d="M12 4l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.9l-4.6 2.4.9-5.2-3.8-3.6 5.2-.7z"/>'),
   doc: BI('<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.8 13l1.8 1.8 3.4-3.6"/>'), lock: BI('<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5M12 14.5v2"/>') };
 export const BANKS = {
-  velo: { name: 'VeloBank', loc: 'w VeloBanku', open: 'Otwieramy aplikację VeloBanku', cta: 'Otwórz aplikację VeloBanku', lead: 'W VeloBanku program nazywa się VeloChwile. Potwierdzisz go w czterech krokach.', steps: [
+  velo: { name: 'VeloBank', loc: 'w VeloBanku', open: 'Otwieramy aplikację VeloBanku', cta: 'Otwórz aplikację VeloBanku', lead: 'W VeloBanku program nazywa się VeloChwile. Potwierdzisz go w trzech krokach.', mono: 'VB', steps: [
     ['card', 'Otwórz szczegóły karty Mastercard', 'W aplikacji VeloBanku'], ['star', 'Wybierz Program VeloChwile', 'Przy karcie, opcja Aktywuj'],
-    ['doc', 'Zaakceptuj zgody i wybierz kartę', 'Regulamin i przekazanie danych do Mastercard'], ['lock', 'Potwierdź PIN-em', 'Tak samo jak przelew']] },
+    ['lock', 'Zaakceptuj zgody i potwierdź PIN-em', 'Wybierz kartę, a PIN wpisz jak przy przelewie']] },
   generic: { name: 'Bank Przykładowy', loc: 'w swoim banku', open: 'Otwieramy aplikację banku', cta: 'Otwórz aplikację banku', lead: 'Dołączenie do programu potwierdzasz w swoim banku. To trzy krótkie kroki.', steps: [
     ['doc', 'Zaakceptujesz zgody programu', 'Regulamin i zgodę na naliczanie punktów'], ['card', 'Wybierzesz kartę', 'Punkty zbierasz za płatności tą kartą'], ['lock', 'Potwierdzisz PIN-em', 'Tak samo jak przelew']] },
 };
@@ -48,7 +48,7 @@ export function initJoin({ sheet, next, toast }) {
 
   let S = { d: '', checked: '', ok: false, t: 0 };
   // a card of a kind outside the programme: offer to order one that is in, at the same bank
-  const showRule = (r) => showResult(res, 'error', r[0], typeof r[1] === 'function' ? r[1]() : r[1], r[2],
+  const showRule = (r) => showResult(res, r[3] === 'order' ? 'info' : 'error', r[0], typeof r[1] === 'function' ? r[1]() : r[1], r[2],
     r[3] === 'order' ? { label: 'Zamów kartę w aplikacji banku', fn: () => toast && toast(bank().open, 'info') } : null);
   // the card's network shows as soon as the first digit is in: 4 is a Visa, 1 is unknown, the rest a Mastercard
   // no other network's name or mark: 1 and 4 show nothing, the rest the Mastercard mark
@@ -60,7 +60,7 @@ export function initJoin({ sheet, next, toast }) {
       fieldEl.classList.remove('is-checking'); const fresh = !(known || S.known === d), r = fresh ? RULES[d[0]] : null; S.checked = d; S.ok = !r;
       S.factory = fresh && d[0] === '6';
       if (S.factory) { showResult(res, 'ok', 'Ta karta już zbiera punkty', `${bank().name} dodał ją do programu. Uzupełnij tylko kilka danych.`); buzz(12); return; }
-      if (r) { fieldEl.classList.add('is-error'); showRule(r); buzz(20); }
+      if (r) { if (r[3] !== 'order') fieldEl.classList.add('is-error'); showRule(r); buzz(20); }
       else { showResult(res, 'ok', known || S.known === d ? 'Tą kartą dołączysz do programu' : 'Twoja karta bierze udział w programie', `${bank().name} · Mastercard Debit`); buzz(12); }
     }, 800);
   }
@@ -119,7 +119,10 @@ export function initJoinRest({ sheet, go, toast, finish }) {
 
   // step 2 follows the bank: its name in the hand-off and its own short steps
   const list2 = $('.bank-list', pane2), lead2 = $('.sheet__lead', pane2), name2 = $$('.handoff2__app small', pane2)[1];
-  function renderBank() { const b = bank(); if (name2) name2.textContent = b.name; const jl = $('[data-j2-lead]', body2); if (jl) jl.textContent = `${b.name} dodał Twoją kartę do programu. Załóż konto w aplikacji, żeby widzieć punkty i wybierać nagrody.`; if (!bankGo.classList.contains('is-busy')) $('.btn__label', bankGo).textContent = b.cta; if (lead2) lead2.textContent = b.lead;
+  // the bank's own sign in the hand-off: VeloBank gets its monogram tile (a stand-in until we have the official logo file)
+  const bankIc = $('.handoff2__ic--bank', pane2), bankIcOrig = bankIc ? bankIc.innerHTML : '';
+  function renderBank() { const b = bank(); if (name2) name2.textContent = b.name;
+    if (bankIc) { bankIc.classList.toggle('has-mono', !!b.mono); bankIc.innerHTML = b.mono ? `<span class="bank-mono">${b.mono}</span>` : bankIcOrig; } const jl = $('[data-j2-lead]', body2); if (jl) jl.textContent = `${b.name} dodał Twoją kartę do programu. Załóż konto w aplikacji, żeby widzieć punkty i wybierać nagrody.`; if (!bankGo.classList.contains('is-busy')) $('.btn__label', bankGo).textContent = b.cta; if (lead2) lead2.textContent = b.lead;
     if (list2) { list2.setAttribute('aria-label', `W aplikacji ${b.name}`); list2.innerHTML = b.steps.map(([ic, t, s]) => `<li><span class="bank-list__ic">${B_IC[ic]}</span><span><b>${t}</b><small>${s}</small></span></li>`).join(''); } }
   addEventListener('bc-join-bank', renderBank); renderBank();
   const body3 = grid.parentElement;
@@ -165,8 +168,8 @@ export function initJoinRest({ sheet, go, toast, finish }) {
 }
 
 /* ---------- the current app's welcome, in our style (Jarek, 09.12: to compare with ours) ----------
-   From the As-is map (Figma 4:180, 4:204, 4:250): how points are collected, one passion only, then one reward at a time
-   with its progress, "Zobacz inne nagrody" and "Wybierz". Their copy kept; the look is ours. */
+   Steps 1-2 from the As-is map (Figma 4:180, 4:204); step 3 from their recording: the catalogue grid and the reward page.
+   Their copy kept; the look is ours. */
 const WI = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const PASSIONS = [
   ['Film i kultura', 'Kino', CAT_IC.Kino], ['Podróże', 'Podróże', CAT_IC['Podróże']], ['Zakupy', 'Vouchery', WI('<path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8a3 3 0 0 1 6 0"/>')],
@@ -193,22 +196,42 @@ export function initWelcome({ sheet, go, finish }) {
   w2.addEventListener('click', (e) => { const b = e.target.closest('.w2-opt'); if (!b) return; passion = +b.dataset.i;
     $$('.w2-opt', w2).forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); }); w2msg.classList.remove('is-on'); buzz(8); });
   $('#w2-go', sheet).addEventListener('click', () => { if (passion < 0) { w2msg.textContent = 'Wybierz jedną pasję, żeby przejść dalej.'; w2msg.classList.remove('is-on'); void w2msg.offsetWidth; w2msg.classList.add('is-on'); buzz(20); return; } go(7); renderW3(); });
-  // step 3: one reward at a time, filtered by the passion
-  let tab = 'all', idx = 0;
-  const list = () => (tab === 'all' ? REWARDS : REWARDS.filter((r) => r.cat === PASSIONS[passion][1]));
+  // step 3 as the current app really has it (their recording, 09.12): the catalogue as a 2-column grid under the passion
+  // chips, with tags, Sortuj and Filtruj; a tap opens the reward: 0% · Punkty, the description, "Zobacz inne nagrody", "Wybierz"
+  let tab = 'all', open = null, asc = false;
+  const fmtP = (n) => n.toLocaleString('pl-PL');
+  const foot3 = $('#w3-go', sheet).closest('.sheet__foot');
+  const list = () => { const l = tab === 'all' ? REWARDS.slice() : REWARDS.filter((r) => r.cat === PASSIONS[passion][1]); return asc ? l.sort((a, b) => a.pts - b.pts) : l; };
+  const TAGS = `<div class="w3-tags"><span>${B_IC.star}Nowość</span><span>${WI('<path d="M4 17.5h16l1-9.5-5 4-4-6.5-4 6.5-5-4z"/>')}Premium</span><span>${WI('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')}Oferta limitowana</span></div>`;
+  const FILTER = `<div class="w3-filter" hidden><div class="w3-filter__in"><div class="w3-filter__head"><b>Filtruj</b><button type="button" data-w3="fclose" aria-label="Zamknij">${WI('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
+    ${['Nowość', 'Premium', 'Oferta limitowana', 'Do odbioru', 'Wkrótce wygaśnie'].map((n, i) => checkBox({ name: `wf${i}`, html: n })).join('')}
+    <div class="w3-filter__foot"><button type="button" class="lg-ghost lg-ghost--plain" data-w3="fclear">Wyczyść</button><button type="button" class="btn btn--dark" data-w3="fsave">Zapisz</button></div></div></div>`;
   function renderW3() {
-    const p = PASSIONS[passion] || PASSIONS[0], items = list(), r = items[idx % Math.max(1, items.length)];
+    const p = PASSIONS[passion] || PASSIONS[0], items = list(), sc = w3.closest('.pane__scroll');
+    foot3.hidden = !open;
+    if (open) { const r = open;
+      w3.innerHTML = `<article class="w3-detail"><span class="w3-card__img"><img src="${r.img}" alt=""></span>
+        <div class="w3-detail__prog"><b>0%</b><span>Punkty:<b>0/${fmtP(r.pts)}</b></span></div><i class="w3-detail__bar"><em></em></i>
+        <h1 class="w3-detail__name">${r.name}</h1><p class="w3-card__desc">${r.desc}. Szczegóły i warunki realizacji znajdziesz w opisie nagrody.</p></article>`;
+      if (sc) sc.scrollTop = 0; return; }
     w3.innerHTML = `<h1 class="sheet__title">Wybierz nagrodę, na którą chcesz zbierać</h1>
       <div class="w3-chips"><button type="button" class="cat-chip${tab === 'all' ? ' is-on' : ''}" data-tab="all">Wszystkie</button><button type="button" class="cat-chip${tab === 'p' ? ' is-on' : ''}" data-tab="p"><span class="cat-chip__ic">${p[2]}</span>${p[0]}</button></div>
-      ${r ? `<article class="w3-card"><span class="w3-card__img"><img src="${r.img}" alt=""></span>
-        <div class="w3-card__prog"><span><b>0%</b> · Punkty: 0/${r.pts.toLocaleString('pl-PL')}</span><i><em></em></i></div>
-        <b class="w3-card__name">${r.name}</b><p class="w3-card__desc">${r.desc}. Szczegóły i warunki realizacji znajdziesz w opisie nagrody.</p></article>`
-        : '<div class="w3-empty"><b>Brak celów w wybranej pasji</b><span>Sprawdź inne pasje.</span></div>'}`;
-    $('#w3-other', sheet).hidden = !r || items.length < 2; $('#w3-go', sheet).hidden = !r;
+      <div class="w3-sec"><i></i><b>${tab === 'all' ? 'Wszystkie' : p[0]}</b></div>${TAGS}
+      <div class="w3-tools"><button type="button" data-w3="sort">${WI('<path d="M8 5v14M5 8l3-3 3 3M16 19V5M13 16l3 3 3-3"/>')}${asc ? 'Od najtańszych' : 'Sortuj'}</button><button type="button" data-w3="filter">${WI('<path d="M4 6h16M7 12h10M10 18h4"/>')}Filtruj</button></div>
+      ${items.length ? `<div class="w3-grid">${items.map((r) => `<button type="button" class="w3-tile" data-id="${r.id}"><span class="w3-tile__img"><img src="${r.img}" alt="" loading="lazy"></span><span class="w3-tile__pts">0/${fmtP(r.pts)} pkt</span><b>${r.name}</b></button>`).join('')}</div>`
+        : '<div class="w3-empty"><b>Brak celów w wybranej pasji</b><span>Sprawdź inne pasje.</span></div>'}${FILTER}`;
   }
-  w3.addEventListener('click', (e) => { const c = e.target.closest('[data-tab]'); if (!c) return; tab = c.dataset.tab === 'p' ? 'p' : 'all'; idx = 0; renderW3(); });
-  $('#w3-other', sheet).addEventListener('click', () => { idx++; renderW3(); const card = $('.w3-card', w3); if (card) card.classList.add('is-in'); });
-  $('#w3-go', sheet).addEventListener('click', () => { const items = list(), r = items[idx % items.length]; if (r) finish([{ ...r, have: 0 }]); });
-  const reset = () => { passion = -1; tab = 'all'; idx = 0; $$('.w2-opt', w2).forEach((x) => { x.classList.remove('is-on'); x.setAttribute('aria-checked', 'false'); }); w2msg.classList.remove('is-on'); renderW3(); };
+  w3.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-tab]'); if (c) { tab = c.dataset.tab === 'p' ? 'p' : 'all'; renderW3(); return; }
+    const t = e.target.closest('.w3-tile'); if (t) { open = REWARDS.find((r) => r.id === t.dataset.id); renderW3(); return; }
+    const a = e.target.closest('[data-w3]'); if (!a) return; const f = $('.w3-filter', w3);
+    if (a.dataset.w3 === 'sort') { asc = !asc; renderW3(); }
+    else if (a.dataset.w3 === 'filter') { f.hidden = false; requestAnimationFrame(() => f.classList.add('is-on')); }
+    else if (a.dataset.w3 === 'fclear') $$('input', f).forEach((x) => (x.checked = false));
+    else { f.classList.remove('is-on'); setTimeout(() => (f.hidden = true), 250); }
+  });
+  $('#w3-other', sheet).addEventListener('click', () => { open = null; renderW3(); });
+  $('#w3-go', sheet).addEventListener('click', () => { if (open) finish([{ ...open, have: 0 }]); });
+  const reset = () => { passion = -1; tab = 'all'; open = null; asc = false; $$('.w2-opt', w2).forEach((x) => { x.classList.remove('is-on'); x.setAttribute('aria-checked', 'false'); }); w2msg.classList.remove('is-on'); renderW3(); };
   new MutationObserver(() => { if (sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] }); reset();
 }

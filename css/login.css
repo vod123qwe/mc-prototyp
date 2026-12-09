@@ -1333,3 +1333,57 @@
 .lock-note__t { display: grid; gap: 2px; }
 .lock-note__t b { font: 700 0.9375rem/1.3 var(--font-sans); }
 .lock-note__t small { font: 500 0.8125rem/1.35 var(--font-sans); color: var(--l-text-muted); }
+
+/* ---------- bank step, tighter (Jarek, 09.12): three steps, smaller text, the bank's sign ---------- */
+.bank-list li { padding: 11px 0; gap: 12px; grid-template-columns: 36px 1fr; }
+.bank-list__ic { width: 36px; height: 36px; }
+.bank-list__ic svg { width: 18px; height: 18px; }
+.bank-list b { font-size: 0.875rem; }
+.bank-list small { font-size: 0.75rem; }
+.handoff2__ic--bank.has-mono { background: #141413; }
+.bank-mono { font: 800 1.25rem/1 var(--font-sans); letter-spacing: -0.02em; color: #FFFFFF; }
+/* ---------- their reward step as in the app: catalogue grid, tags, sort and filter, then the reward page ---------- */
+.w3-sec { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.w3-sec i { width: 28px; height: 28px; border-radius: 50%; background: var(--mc-orange); }
+.w3-sec b { font: 600 1.25rem/1.2 var(--font-sans); }
+.w3-tags { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 0.75rem/1 var(--font-sans); color: #CF4500; }
+.w3-tags span { display: inline-flex; align-items: center; gap: 5px; }
+.w3-tags svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.w3-tools { display: flex; justify-content: space-between; }
+.w3-tools button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 2px; font: 600 0.875rem/1 var(--font-sans); color: var(--l-text); }
+.w3-tools svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.w3-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.w3-tile { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 0 10px 14px; border-radius: 18px; background: var(--l-surface); text-align: center; overflow: hidden; color: var(--l-text);
+  transition: transform 160ms var(--ease-out); animation: tile-in 360ms var(--ease-out) both; }
+.w3-tile:active { transform: scale(0.98); }
+.w3-tile__img { display: block; width: calc(100% + 20px); aspect-ratio: 4 / 3; margin-bottom: 6px; overflow: hidden; }
+.w3-tile__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.w3-tile__pts { font: 700 0.8125rem/1 var(--font-sans); color: #CF4500; }
+.w3-tile b { font: 600 0.875rem/1.3 var(--font-sans); }
+.w3-detail { display: grid; gap: 10px; animation: tile-in 360ms var(--ease-out) both; }
+.w3-detail__prog { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.w3-detail__prog > b { font: 800 1.75rem/1 var(--font-sans); color: #CF4500; }
+.w3-detail__prog span { display: grid; text-align: right; font: 500 0.8125rem/1.3 var(--font-sans); color: var(--l-text-muted); }
+.w3-detail__prog span b { color: var(--l-text); font-weight: 700; }
+.w3-detail__bar { display: block; height: 6px; border-radius: 3px; background: var(--l-surface-2); overflow: hidden; }
+.w3-detail__bar em { display: block; width: 6px; height: 100%; border-radius: 3px; background: var(--mc-orange); }
+.w3-detail__name { margin: 6px 0 0; font: 600 1.5rem/1.2 var(--font-sans); text-wrap: balance; }
+[data-step="7"] .sheet__foot .w3-other { display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 26px; box-shadow: inset 0 0 0 1.5px var(--l-text); text-decoration: none; font-weight: 700; }
+.w3-filter { position: absolute; inset: 0; z-index: 5; display: grid; align-items: center; padding: 24px; background: rgba(20, 20, 19, 0); transition: background-color 250ms var(--ease-out); }
+.w3-filter.is-on { background: rgba(20, 20, 19, 0.35); }
+.w3-filter__in { display: grid; gap: 14px; padding: 20px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 20px 50px rgba(20, 20, 19, 0.2); transform: translateY(12px); opacity: 0; transition: transform 300ms var(--ease-out), opacity 250ms var(--ease-out); }
+.w3-filter.is-on .w3-filter__in { transform: none; opacity: 1; }
+.w3-filter__head { display: flex; justify-content: space-between; align-items: center; }
+.w3-filter__head b { font: 700 1.0625rem/1 var(--font-sans); }
+.w3-filter__head svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.w3-filter__foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.w3-filter__foot .btn { width: auto; padding: 0 28px; }
+
+/* the info result (Jarek, 09.12): blue tones, an "i" instead of the tick, for a card that is fine but not in the programme */
+.lg-result[data-kind="info"] .lg-result__in { grid-template-columns: 36px 1fr; align-items: start; gap: 14px; padding: 16px 18px 16px 16px; background: #EDF3FE; border: 0; box-shadow: none; }
+.lg-result[data-kind="info"] .lg-result__ic { width: 36px; height: 36px; border-radius: 50%; background: #2A62D9; color: #FFFFFF; }
+.lg-result[data-kind="info"] .lg-result__ic svg { width: 20px; height: 20px; fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; }
+.lg-result[data-kind="info"] .lg-result__txt b { color: #14244A; }
+.lg-result[data-kind="info"] .lg-result__txt small { color: #3D4C6B; }
+.lg-result[data-kind="info"] .lg-result__act { background: #14244A; }
+[data-step="7"] .sheet__foot .w3-other { width: 100%; justify-self: stretch; }
