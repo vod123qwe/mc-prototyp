@@ -376,3 +376,18 @@
 .lg-fl .lg-field:focus-within .lg-in::placeholder { color: #C2B9AE; }
 .lg-fl .lg-field:focus-within .lg-label, .lg-fl .lg-field:has(.lg-in:not(:placeholder-shown)) .lg-label { top: 15px; font-size: 0.75rem; }
 .lg-fl .lg-field.is-error .lg-label { color: var(--l-error); }
+
+/* ---------- v6 (Jarek, 09.12): no cream in the forms; fields readable as fields (WCAG 1.4.11) ---------- */
+/* neutral greys instead of the warm cream ones, only inside the light forms */
+.sheet, .lg-home, .ds-light { --l-surface: #F4F4F3; --l-surface-2: #EBEBEA; --l-field-line: #8C8985; --l-placeholder: #75716C; }
+/* white fields with a 1.5 px border at 3.4:1 against white; focus and error keep their own colours */
+.lg-box, .lg-code__group { background: #FFFFFF; border-color: var(--l-field-line); }
+.lg-pin span { background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--l-field-line); }
+.lg-field.is-focus .lg-box, .lg-field:focus-within .lg-box { border-color: var(--l-text); box-shadow: inset 0 0 0 1px var(--l-text); }
+.lg-field.is-error .lg-box { border-color: var(--l-error); }
+/* hints that carry the format: 4.8:1 */
+.lg-in::placeholder { color: var(--l-placeholder); }
+.lg-ph, .lg-val .lg-ph { color: var(--l-placeholder); }
+/* chips: the tap area grows to 44 px without changing the look */
+.lg-chip { position: relative; }
+.lg-chip::after { content: ''; position: absolute; inset: -7px -4px; }
