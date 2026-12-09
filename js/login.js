@@ -53,7 +53,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
       ${field({ f: 'remail', label: 'E-mail', kind: 'email', name: 'bc-demo-remail', enter: 'send' })}`,
       `<button class="btn btn--dark" type="button" data-act="sendlink">Wyślij link</button>`) +
     stepHTML('sent', `<div class="lg-art" data-art="mail"></div><h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Link do ustawienia hasła jest w wiadomości od Bezcennych Chwil. Jest ważny przez 30 minut.</p>`,
-      `<button class="btn btn--dark" type="button" data-act="openmail">Otwórz pocztę</button><button class="lg-ghost" type="button" data-act="sendlink">Nie przyszło? Wyślij jeszcze raz</button>`));
+      `<button class="btn btn--dark" type="button" data-act="openmail">Otwórz pocztę</button><p class="lg-fine">Nie przyszło? <button class="lg-inline" type="button" data-act="sendlink">Wyślij jeszcze raz</button></p>`));
 
   // overlays: date wheel, scan, Face ID / PIN choice, system alert, Face ID HUD, mail notification
   sheet.insertAdjacentHTML('beforeend', wheelSheet() + `
@@ -175,7 +175,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   const syncFv = () => { const v = localStorage.getItem('bc-login-fv') || 'outline'; ['grey', 'soft', 'pill', 'shadow', 'filled', 'outline'].forEach((k) => sheet.classList.toggle('fv-' + k, k === v)); };
   window.addEventListener('bc-login-fv', syncFv); syncFv();
   // state screens (link sent, login paused): an illustration from the brand's pills, three looks to compare in the panel
-  const syncArt = () => { const v = localStorage.getItem('bc-art') || 'pills';
+  const syncArt = () => { const v = localStorage.getItem('bc-art') || 'plate';
     $$('[data-art]', panes).forEach((el) => { const lock = el.dataset.art === 'lock'; el.innerHTML = stateArt(v, lock ? IC.lock : IC.mail, lock ? 'lock' : 'mail'); }); };
   window.addEventListener('bc-art', syncArt); syncArt();
   renderSwitch();

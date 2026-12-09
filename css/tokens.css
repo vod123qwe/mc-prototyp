@@ -8,10 +8,10 @@
 
   /* Primitives: neutrals */
   --n-0: #000000;
-  --n-950: #0E0D0C;
-  --n-900: #161513;
-  --n-850: #1D1B19;
-  --n-800: #26231F;
+  --n-950: #141413;   /* Mastercard black (mastercard.com, 09.12) */
+  --n-900: #1C1B1A;
+  --n-850: #232220;
+  --n-800: #2C2A27;
   --n-700: #34302B;
   --n-500: #78716A;
   --n-300: #AFA89F;
@@ -90,7 +90,7 @@
   --l-surface-2: #E8E2D9;
   --l-line: rgba(26, 23, 20, 0.10);
   --l-line-strong: rgba(26, 23, 20, 0.18);
-  --l-text: #1A1714;
+  --l-text: #141413;   /* Mastercard black */
   --l-text-muted: #6B645C;
   --l-accent-text: #C24100;   /* orange for text on the warm white, 4.9:1 */
 

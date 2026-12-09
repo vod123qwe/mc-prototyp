@@ -107,8 +107,15 @@ export function showToast(el, msg, kind = 'ok', ms = 2600) { el.innerHTML = `<sp
    'pills'   two tilted 3D pills in the brand colours, a white pill with the icon in front
    'envelope' a softly shaded envelope with an orange "1" pill
    'window'  a large pill window with a gradient rim; the icon travels along a dotted arc */
-export const ARTS = [['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']];
-export function stateArt(v = 'pills', icon = IC.mail, kind = 'mail') {
+export const ARTS = [['plate', 'Szara pigułka i element'], ['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']];
+const ENV = `<svg class="art__env" viewBox="38 26 166 120" aria-hidden="true"><defs><linearGradient id="pEnvB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE7E1"/></linearGradient>
+  <linearGradient id="pEnvF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAF7F3"/><stop offset="1" stop-color="#E2DBD2"/></linearGradient></defs>
+  <rect x="38" y="44" width="144" height="96" rx="14" fill="url(#pEnvB)"/><rect class="art__letter" x="56" y="30" width="108" height="64" rx="8" fill="#FFFFFF" stroke="#EDE7E0"/>
+  <rect x="70" y="46" width="56" height="6" rx="3" fill="#FF5F00"/><rect x="70" y="58" width="80" height="5" rx="2.5" fill="#E7E1DA"/>
+  <path d="M38 58 L110 104 L182 58 L182 126 a14 14 0 0 1 -14 14 H52 a14 14 0 0 1 -14 -14 Z" fill="url(#pEnvF)"/><path d="M40 134 L94 96 M180 134 L126 96" stroke="#D3CABF" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+export function stateArt(v = 'plate', icon = IC.mail, kind = 'mail') {
+  // a grey pill as the ground, the object standing on it (Jarek, 09.12)
+  if (v === 'plate') return `<div class="art art--plate" aria-hidden="true"><span class="art__plate"></span>${kind === 'mail' ? `<span class="art__obj">${ENV}<span class="art__chip">1</span></span>` : `<span class="art__obj art__obj--tile">${icon}</span>`}</div>`;
   if (v === 'envelope' && kind === 'mail') return `<div class="art art--env" aria-hidden="true"><svg viewBox="0 0 220 170">
     <defs><linearGradient id="envB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE6DF"/></linearGradient>
       <linearGradient id="envF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F3EE"/><stop offset="1" stop-color="#DDD5CB"/></linearGradient>

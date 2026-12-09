@@ -36,7 +36,7 @@ function syncChrome(sheetOpen) {
   const open = sheetOpen === undefined ? app.classList.contains('has-sheet') : sheetOpen;
   const light = open || variant === 'jasny';
   document.documentElement.classList.toggle('is-light', light);
-  setThemeColor(open ? '#FFFFFF' : light ? '#FBF9F6' : '#0E0D0C');
+  setThemeColor(open ? '#FFFFFF' : light ? '#FBF9F6' : '#141413');
 }
 function applyVariant() {
   onb.classList.toggle('v-foto', variant === 'foto');
@@ -294,7 +294,7 @@ const SECTIONS = () => [
   { id: 'login', title: 'Logowanie', items: [
     { type: 'list', label: 'Karta czy e-mail', get: () => scn('bc-login-sw', 'tabs'), set: (v) => fire('bc-login-sw', v, 'bc-login-sw'), opts: [['tabs', 'Zakładki z ikonami'], ['segment', 'Przełącznik'], ['link', 'Link pod przyciskiem'], ['tiles', 'Kafelki z ikoną']] },
     { type: 'seg', label: 'Etykieta pól', get: () => scn('bc-login-fl', 'above'), set: (v) => fire('bc-login-fl', v, 'bc-login-fl'), opts: [['above', 'Nad polem'], ['inside', 'W polu']] },
-    { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'pills'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']] },
+    { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'plate'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [['plate', 'Szara pigułka i element'], ['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']] },
     { type: 'seg', label: 'Wygląd pól', get: () => scn('bc-login-fv', 'outline'), set: (v) => fire('bc-login-fv', v, 'bc-login-fv'), opts: [['outline', 'Białe z obrysem'], ['grey', 'Szare'], ['soft', 'Szare z jasnym obrysem'], ['pill', 'Szare pigułki'], ['shadow', 'Białe z cieniem'], ['filled', 'Szare z linią']] },
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'ok'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['ok', 'Poprawne dane'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób']] }] },
   { id: 'card', title: 'Rejestracja', items: [
@@ -585,4 +585,4 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
 
 /* ---------------- Login with the Karta / E-mail switch (js/login.js): demo keypad, date wheel, scan, code, Face ID or PIN ---------------- */
 import('./waves.js').then(({ initWaves }) => initWaves({ onb, app })).catch((e) => console.warn('waves unavailable', e));
-import('./login.js').then(({ initLogin }) => initLogin({ sheet: $('#login'), toJoin: () => presentSheet('join'), toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#0E0D0C'); } })).catch((e) => console.warn('login module unavailable', e));
+import('./login.js').then(({ initLogin }) => initLogin({ sheet: $('#login'), toJoin: () => presentSheet('join'), toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); } })).catch((e) => console.warn('login module unavailable', e));

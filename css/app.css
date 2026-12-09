@@ -757,7 +757,7 @@ html.is-light .app { background: var(--l-bg); }
   background: linear-gradient(172deg, #2F2B27 0%, #211E1B 55%, #1A1816 100%);
   box-shadow: inset 0 1px 0 rgba(255, 244, 230, 0.16), inset 0 0 0 0.5px rgba(255, 244, 230, 0.10), 0 24px 40px -24px rgba(0, 0, 0, 0.9);
   display: grid; justify-items: center; align-content: start; padding-top: 14px; row-gap: 14px; }
-.tap__screen { position: relative; width: 120px; height: 90px; border-radius: 15px; background: #0E0D0C; box-shadow: inset 0 0 0 0.5px rgba(255, 244, 230, 0.08), inset 0 6px 14px rgba(0, 0, 0, 0.6); }
+.tap__screen { position: relative; width: 120px; height: 90px; border-radius: 15px; background: #141413; box-shadow: inset 0 0 0 0.5px rgba(255, 244, 230, 0.08), inset 0 6px 14px rgba(0, 0, 0, 0.6); }
 .tap__amt, .tap__ok { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; }
 .tap__amt b { font: 800 1.125rem/1 var(--font-sans); color: #F4F1EC; letter-spacing: -0.01em; }
 .tap__amt small, .tap__ok small { font: 600 0.625rem/1 var(--font-sans); color: rgba(236, 230, 222, 0.55); letter-spacing: 0.02em; }
@@ -859,7 +859,7 @@ html.is-light .app { background: var(--l-bg); }
 .onb:not(.v-light) .ctx-offer small { color: rgba(236, 230, 222, 0.58); }
 /* icons: one family with the pills, flat tinted circles; only the front offer gets the solid accent */
 .onb:not(.v-light) .ctx-offer__ic { width: 38px; height: 38px; background: rgba(255, 95, 0, 0.13); color: #FF9A55; box-shadow: none; }
-.onb:not(.v-light) .ctx-offer__ic--a { background: #FF5F00; color: #1A1714; }
+.onb:not(.v-light) .ctx-offer__ic--a { background: #FF5F00; color: #141413; }
 .onb:not(.v-light) .ctx-offer__ic svg { width: 18px; height: 18px; }
 .onb:not(.v-light) .ctx-offer em { padding: 6px 9px; background: rgba(255, 95, 0, 0.16); color: #FFB27A; font-size: 0.6875rem; }
 /* one slow sheen across the front offer once it has landed */
