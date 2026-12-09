@@ -153,8 +153,8 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   // labels inside the fields are the default now (Jarek, 09.12); the panel can put them back above
   const syncFl = () => sheet.classList.toggle('lg-fl', localStorage.getItem('bc-login-fl') !== 'above');
   window.addEventListener('bc-login-fl', syncFl); syncFl();
-  // field look: plain grey (default, Jarek 09.12; the label inside identifies the field), grey with a bottom line, or white with an outline
-  const syncFv = () => { const v = localStorage.getItem('bc-login-fv') || 'grey'; ['grey', 'soft', 'pill', 'shadow', 'filled', 'outline'].forEach((k) => sheet.classList.toggle('fv-' + k, k === v)); };
+  // field look: white with an outline (default again, Jarek 09.12); the others stay in the panel to compare
+  const syncFv = () => { const v = localStorage.getItem('bc-login-fv') || 'outline'; ['grey', 'soft', 'pill', 'shadow', 'filled', 'outline'].forEach((k) => sheet.classList.toggle('fv-' + k, k === v)); };
   window.addEventListener('bc-login-fv', syncFv); syncFv();
   renderSwitch();
 
@@ -180,7 +180,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   /* ---------- inner steps: pushed from the right, back goes one step ---------- */
   const current = () => S.stack[S.stack.length - 1] || 'main';
   const paneOf = (id) => (id === 'main' ? first : $(`[data-lg-step="${id}"]`, panes));
-  const syncNav = () => { backBtn.hidden = !S.stack.length; };
+  const syncNav = () => { backBtn.hidden = false; };   // back on every step; on the first one it returns to the onboarding (app.js)
   function go(id) { const a = document.activeElement; if (a && a.classList && a.classList.contains('lg-in')) a.blur();
     const from = paneOf(current()); S.stack.push(id); from.classList.remove('is-current'); from.classList.add('is-past'); const to = paneOf(id); to.classList.remove('is-past'); requestAnimationFrame(() => to.classList.add('is-current'));
     syncNav(); if (id === 'code') { countdown(); clearTimeout(S.noteT); S.noteT = setTimeout(showCodeNote, 1300); } }

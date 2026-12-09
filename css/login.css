@@ -479,3 +479,12 @@
 @media (prefers-reduced-motion: reduce) { .lg-opt.is-pop .lg-opt__ic, .lg-opt.is-pop .fx-face, .lg-opt.is-pop .ic-dots { animation: none; } }
 /* chips stand out on grey fields */
 .fv-grey .lg-chip, .fv-soft .lg-chip, .fv-pill .lg-chip, .fv-filled .lg-chip { background: #FFFFFF; }
+
+/* ---------- label inside the field, by the numbers (Jarek, 09.12) ----------
+   box 60 px: the small label sits 12 px from the top (12/14), the value starts 4 px under it (17/22),
+   14 px stay below the value; at rest the label is centred like a placeholder */
+.lg-fl .lg-box { min-height: 54px; align-items: stretch; }
+.lg-fl .lg-box > .lg-chip, .lg-fl .lg-box > .lg-mark { align-self: center; }
+.lg-fl .lg-in { padding: 18px 2px 11px; font-size: 1.0625rem; line-height: 22px; }
+.lg-fl .lg-label { top: 28px; font-size: 1rem; line-height: 1; }
+.lg-fl .lg-field:focus-within .lg-label, .lg-fl .lg-field.is-focus .lg-label, .lg-fl .lg-field:has(.lg-in:not(:placeholder-shown)) .lg-label { top: 19px; font-size: 0.75rem; }

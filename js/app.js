@@ -293,7 +293,7 @@ const SECTIONS = () => [
   { id: 'login', title: 'Logowanie', items: [
     { type: 'list', label: 'Karta czy e-mail', get: () => scn('bc-login-sw', 'segment'), set: (v) => fire('bc-login-sw', v, 'bc-login-sw'), opts: [['segment', 'Przełącznik'], ['tabs', 'Zakładki'], ['link', 'Link pod przyciskiem'], ['tiles', 'Kafelki z ikoną']] },
     { type: 'seg', label: 'Etykieta pól', get: () => scn('bc-login-fl', 'inside'), set: (v) => fire('bc-login-fl', v, 'bc-login-fl'), opts: [['inside', 'W polu'], ['above', 'Nad polem']] },
-    { type: 'list', label: 'Wygląd pól', get: () => scn('bc-login-fv', 'grey'), set: (v) => fire('bc-login-fv', v, 'bc-login-fv'), opts: [['grey', 'Szare'], ['soft', 'Szare z jasnym obrysem'], ['pill', 'Szare pigułki'], ['shadow', 'Białe z cieniem'], ['filled', 'Szare z linią'], ['outline', 'Białe z obrysem']] },
+    { type: 'list', label: 'Wygląd pól', get: () => scn('bc-login-fv', 'outline'), set: (v) => fire('bc-login-fv', v, 'bc-login-fv'), opts: [['outline', 'Białe z obrysem'], ['grey', 'Szare'], ['soft', 'Szare z jasnym obrysem'], ['pill', 'Szare pigułki'], ['shadow', 'Białe z cieniem'], ['filled', 'Szare z linią']] },
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'ok'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['ok', 'Poprawne dane'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób']] }] },
   { id: 'card', title: 'Rejestracja', items: [
     { type: 'seg', label: 'Pole karty', get: () => cardV, set: (v) => { cardV = v; localStorage.setItem('bc-card', v); applyScreens(); }, opts: [['pole', 'Minimalne'], ['podglad', 'Z podglądem']] }] },
@@ -401,35 +401,39 @@ $$('[data-go]').forEach((b) => b.addEventListener('click', () => presentSheet(b.
 $$('.sheet [data-close]').forEach((b) => b.addEventListener('click', dismissSheet));
 $$('[data-switch]').forEach((b) => b.addEventListener('click', () => presentSheet(b.dataset.switch)));
 
-/* Navigation as on iOS: login and join are full-screen covers (X closes the whole cover, the first step
-   has no back); inner steps are pushed, so the chevron and a swipe from the left edge go back ONE step
-   and the pane follows the finger. Each cover tells us its stack through sheet._nav. */
+/* Navigation as on iOS, kept simple (Jarek, 09.12): login and join are pushed screens. The back chevron and a
+   swipe from the left edge go back ONE step; on the first step they go back to the onboarding. The screen or
+   the pane follows the finger. Each screen tells us its inner steps through sheet._nav. */
 function navBack() {
   const sh = openSheet; if (!sh) return;
-  if (sh._nav && sh._nav.depth() > 0) sh._nav.back();
+  if (sh._nav && sh._nav.depth() > 0) sh._nav.back(); else dismissSheet();
 }
 $$('.sheet [data-step-back]').forEach((b) => b.addEventListener('click', navBack));
 $$('.sheet').forEach((sheet) => {
   let d = null;
   sheet.addEventListener('pointerdown', (e) => {
-    const nav = sheet._nav; if (!nav || !nav.depth() || e.clientX - sheet.getBoundingClientRect().left > 26) return;
+    if (e.clientX - sheet.getBoundingClientRect().left > 26) return;
     d = { x: e.clientX, y: e.clientY, t: 0, dx: 0, on: false, id: e.pointerId };
   });
   sheet.addEventListener('pointermove', (e) => {
     if (!d) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (!d.on) { // a tap on the back chevron stays a tap; only a sideways move becomes the swipe
-      if (dx > 8 && dx > Math.abs(dy)) { d.on = true; d.t = performance.now(); d.cur = sheet._nav.cur(); d.prev = sheet._nav.prev(); sheet.classList.add('is-panedrag'); sheet.setPointerCapture(d.id); }
+      if (dx > 8 && dx > Math.abs(dy)) { d.on = true; d.t = performance.now(); d.root = !sheet._nav || !sheet._nav.depth(); sheet.setPointerCapture(d.id);
+        if (d.root) { app.classList.add('is-dragging'); onb.style.visibility = ''; } else { d.cur = sheet._nav.cur(); d.prev = sheet._nav.prev(); sheet.classList.add('is-panedrag'); } }
       else if (Math.abs(dy) > 10 || dx < -10) d = null;
       return;
     }
     const w = sheet.clientWidth, x = Math.max(0, dx), p = Math.min(1, x / w); d.dx = x;
+    if (d.root) { sheet.style.setProperty('--sheet-dx', `${x}px`); app.style.setProperty('--sheet-p', 1 - p); return; }
     d.cur.style.transform = `translateX(${x}px)`;
     if (d.prev) { d.prev.style.transform = `translateX(${-28 * (1 - p)}%)`; d.prev.style.opacity = String(p); }
   });
   const end = () => {
     if (!d) return; const g = d; d = null; if (!g.on) return;
     const v = g.dx / Math.max(performance.now() - g.t, 1), pop = g.dx > sheet.clientWidth * 0.35 || (g.dx > 30 && v > 0.5);
+    if (g.root) { app.classList.remove('is-dragging'); if (pop) return dismissSheet();
+      sheet.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1); clearTimeout(onbHideT); onbHideT = setTimeout(() => { if (openSheet) onb.style.visibility = 'hidden'; }, 520); return; }
     sheet.classList.remove('is-panedrag'); void sheet.offsetWidth;
     g.cur.style.transform = ''; if (g.prev) { g.prev.style.transform = ''; g.prev.style.opacity = ''; }
     if (pop) sheet._nav.back();
@@ -463,7 +467,7 @@ function showStep(n) {
     p.classList.toggle('is-past', s < n);
   });
   stepBars.forEach((b, i) => b.classList.toggle('is-on', i < Math.min(n, 3)));
-  backBtn.hidden = n === 1 || n === 4;
+  backBtn.hidden = n === 4;
   $('#stepper').style.visibility = n === 4 ? 'hidden' : '';
 }
 

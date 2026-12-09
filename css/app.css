@@ -947,11 +947,7 @@ html.is-light .app { background: var(--l-bg); }
 /* Jasny: no orange glow on the cream (it read as a stain); depth comes from the soft shadows alone */
 .onb.v-light .ctx-glow, .onb.v-light .tap::before { display: none !important; }
 
-/* Login and join are full-screen covers (iOS): up from the bottom, X closes all, inner steps push from the right */
-.sheet { transform: translateY(100%); box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.22); }
-.sheet.is-open { transform: none; }
-.app.has-sheet .onb { transform: none; filter: brightness(0.8); }
-.sheet .sheet__top [data-close] { display: grid !important; }
+/* Login and join are pushed screens (Jarek, 09.12): in from the right, a back chevron on every step, no X */
 .sheet.is-panedrag .pane { transition: none !important; }
 
 /* Onboarding: the call to join is brand orange (Jarek, 09.12) */
