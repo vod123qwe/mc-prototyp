@@ -1145,3 +1145,6 @@ html.in-frame { --safe-top: 50px; --safe-bottom: 28px; }
 .onb.v-video:not(.is-pre) .mks-tag { opacity: 1; transition: opacity 500ms 720ms; }
 .onb.v-video:not(.is-pre) .mks-small { opacity: 1; transition: opacity 500ms 840ms; }
 @media (prefers-reduced-motion: reduce) { .mks-spin { animation: none; } }
+
+/* the light look with video shows no 'Bezcenne Chwile' sign at the top (Jarek, 09.12); the panel still opens from the status bar or two fingers */
+.onb.v-video .brand { display: none; }

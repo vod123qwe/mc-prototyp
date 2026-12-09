@@ -27,7 +27,7 @@ const storedV = localStorage.getItem('bc-variant-v3');
 let variant = VARIANTS.includes(qv) ? qv : (VARIANTS.includes(storedV) ? storedV : 'kontekst');
 // ready presets (the panel offers only these): [look, background]. Slide 1 is always the terminal, text centred, AirDrop wave.
 // 'Lekkie tło' dropped (Jarek, 09.12); a stored 'tlo' falls back to the default
-const PRESETS = { zdjecie: ['kontekst', 'photo'], poswiata: ['kontekst', 'glow'], jasny: ['jasny', 'glow'], marka: ['jasny', 'glow'], 'marka-wideo': ['jasny', 'glow'] };   // marka: light, photos in circles and pills (Jarek, 09.12)
+const PRESETS = { zdjecie: ['kontekst', 'photo'], poswiata: ['kontekst', 'glow'], jasny: ['jasny', 'glow'], 'marka-wideo': ['jasny', 'glow'] };   // the still photo look dropped (Jarek, 09.12)   // marka: light, photos in circles and pills (Jarek, 09.12)
 let preset = PRESETS[localStorage.getItem('bc-preset-v2')] ? localStorage.getItem('bc-preset-v2') : 'poswiata';   // default: no photo, the light glow
 if (!VARIANTS.includes(qv)) variant = PRESETS[preset][0];
 const ph = $('#ph'), phImgs = $$('.ph__img'), phChips = $$('.ph__chip');
@@ -294,7 +294,7 @@ const scn = (k, d) => localStorage.getItem(k) || d;
 const fire = (k, v, ev) => { localStorage.setItem(k, v); window.dispatchEvent(new Event(ev)); };
 const SECTIONS = () => [
   { id: 'onboarding', title: 'Onboarding', items: [
-    { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['jasny', 'Jasny'], ['marka', 'Jasny ze zdjęciami (marka)'], ['marka-wideo', 'Jasny z wideo (marka)']] }] },
+    { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['jasny', 'Jasny'], ['marka-wideo', 'Jasny z wideo (marka)']] }] },
   { id: 'join', title: 'Rejestracja', items: [
     { type: 'seg', label: 'Po aktywacji', get: () => scn('bc-join-flow', 'ours'), set: (v) => fire('bc-join-flow', v, 'bc-join-flow'), opts: [['ours', 'Nasza: od razu cele'], ['theirs', 'Obecna: powitanie']] },
     { type: 'seg', label: 'Bank karty', get: () => scn('bc-join-bank', 'velo'), set: (v) => fire('bc-join-bank', v, 'bc-join-bank'), opts: [['velo', 'VeloBank'], ['generic', 'Inny bank']] }] },
