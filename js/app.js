@@ -27,7 +27,7 @@ const storedV = localStorage.getItem('bc-variant-v3');
 let variant = VARIANTS.includes(qv) ? qv : (VARIANTS.includes(storedV) ? storedV : 'kontekst');
 // ready presets (the panel offers only these): [look, background]. Slide 1 is always the terminal, text centred, AirDrop wave.
 // 'Lekkie tło' dropped (Jarek, 09.12); a stored 'tlo' falls back to the default
-const PRESETS = { zdjecie: ['kontekst', 'photo'], poswiata: ['kontekst', 'glow'], jasny: ['jasny', 'glow'], marka: ['jasny', 'glow'] };   // marka: light, photos in circles and pills (Jarek, 09.12)
+const PRESETS = { zdjecie: ['kontekst', 'photo'], poswiata: ['kontekst', 'glow'], jasny: ['jasny', 'glow'], marka: ['jasny', 'glow'], 'marka-wideo': ['jasny', 'glow'] };   // marka: light, photos in circles and pills (Jarek, 09.12)
 let preset = PRESETS[localStorage.getItem('bc-preset-v2')] ? localStorage.getItem('bc-preset-v2') : 'poswiata';   // default: no photo, the light glow
 if (!VARIANTS.includes(qv)) variant = PRESETS[preset][0];
 const ph = $('#ph'), phImgs = $$('.ph__img'), phChips = $$('.ph__chip');
@@ -46,7 +46,10 @@ function applyVariant() {
   onb.classList.toggle('v-render', variant === 'render');
   onb.classList.toggle('v-ctx', variant === 'kontekst' || variant === 'jasny');
   onb.classList.toggle('v-light', variant === 'jasny');
-  onb.classList.toggle('v-brand', variant === 'jasny' && preset === 'marka');
+  const brand = variant === 'jasny' && /^marka/.test(preset), vids = brand && preset === 'marka-wideo';
+  onb.classList.toggle('v-brand', brand); onb.classList.toggle('v-video', vids);
+  // the clips load only in the video look; each plays on its loop (4 s there and back, so the loop has no cut)
+  $$('.mk--v video').forEach((v) => { if (vids) { if (!v.getAttribute('src')) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); });
   syncChrome();
   if (rvid) { if (variant === 'render') rvid.play().catch(() => {}); else rvid.pause(); }
 }
@@ -81,7 +84,7 @@ function applyWave() { onb.classList.toggle('wave-air', waveMode === 'airdrop');
 applyWave();
 function kickTap() {
   clearTimeout(tapT);
-  if (!(idx === 0 && s1 === 'tap' && (variant === 'kontekst' || variant === 'jasny') && preset !== 'marka' && !onb.classList.contains('is-pre'))) return;   // no terminal and no wave in 'marka'
+  if (!(idx === 0 && s1 === 'tap' && (variant === 'kontekst' || variant === 'jasny') && !/^marka/.test(preset) && !onb.classList.contains('is-pre'))) return;   // no terminal and no wave in 'marka'
   tapT = setTimeout(() => {
     if (!airwave || waveMode !== 'airdrop' || idx !== 0 || app.classList.contains('has-sheet')) return;
     const sc = $('.tap__screen').getBoundingClientRect();
@@ -287,7 +290,7 @@ const scn = (k, d) => localStorage.getItem(k) || d;
 const fire = (k, v, ev) => { localStorage.setItem(k, v); window.dispatchEvent(new Event(ev)); };
 const SECTIONS = () => [
   { id: 'onboarding', title: 'Onboarding', items: [
-    { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['jasny', 'Jasny'], ['marka', 'Jasny ze zdjęciami (marka)']] }] },
+    { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['jasny', 'Jasny'], ['marka', 'Jasny ze zdjęciami (marka)'], ['marka-wideo', 'Jasny z wideo (marka)']] }] },
   { id: 'join', title: 'Rejestracja', items: [
     { type: 'seg', label: 'Po aktywacji', get: () => scn('bc-join-flow', 'ours'), set: (v) => fire('bc-join-flow', v, 'bc-join-flow'), opts: [['ours', 'Nasza: od razu cele'], ['theirs', 'Obecna: powitanie']] },
     { type: 'seg', label: 'Bank karty', get: () => scn('bc-join-bank', 'velo'), set: (v) => fire('bc-join-bank', v, 'bc-join-bank'), opts: [['velo', 'VeloBank'], ['generic', 'Inny bank']] }] },
