@@ -617,3 +617,45 @@
 .lg-scan.is-found .lg-scan__video { filter: blur(10px) brightness(0.5); transform: scale(1.04); }
 .lg-scan.no-cam.is-found .lg-scan__card { filter: blur(6px) brightness(0.6); transition: filter 320ms var(--ease-out); }
 .lg-scan.is-found .lg-scan__num { font-size: 1.375rem; letter-spacing: 0.06em; padding: 12px 20px; background: rgba(26, 23, 20, 0.55); border-radius: 999px; width: max-content; margin: 0 auto; }
+
+/* ---------- links read as links (Jarek, 09.12) ---------- */
+.lg-ghost { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+/* ---------- state screens: centred, with an illustration made of brand pills ---------- */
+[data-lg-step="sent"] .sheet__body, [data-lg-step="locked"] .sheet__body { text-align: center; justify-items: center; }
+.lg-art { display: grid; place-items: center; margin: 28px 0 6px; }
+.art { position: relative; width: 220px; height: 170px; }
+/* pills */
+.art__p { position: absolute; width: 150px; height: 62px; border-radius: 999px; box-shadow: 0 18px 30px rgba(255, 95, 0, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -10px 18px rgba(120, 30, 0, 0.12); }
+.art__p1 { left: 4px; top: 26px; background: linear-gradient(165deg, #FFD08A, #F79E1B); transform: rotate(-16deg); }
+.art__p2 { right: 2px; top: 76px; background: linear-gradient(165deg, #FF8A4C, #EB001B 130%); transform: rotate(12deg); }
+.art__card { position: absolute; left: 50%; top: 50%; width: 116px; height: 64px; margin: -32px 0 0 -58px; border-radius: 999px; display: grid; place-items: center;
+  background: linear-gradient(#FFFFFF, #F4F1ED); color: var(--mc-orange); box-shadow: 0 16px 32px rgba(20, 18, 16, 0.16), inset 0 1px 0 #FFFFFF; }
+.art__card svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.art__s { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #FF5F00; opacity: 0.8; }
+.art__s1 { left: 20px; top: 118px; background: #F79E1B; } .art__s2 { right: 16px; top: 18px; } .art__s3 { left: 110px; top: 6px; width: 5px; height: 5px; background: #F79E1B; }
+.art--pills.is-in .art__p1 { animation: art-p1 700ms cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+.art--pills.is-in .art__p2 { animation: art-p2 760ms 80ms cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+.art--pills.is-in .art__card { animation: art-pop 640ms 200ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.art__s { animation: art-twinkle 2.6s ease-in-out infinite; } .art__s2 { animation-delay: 0.8s; } .art__s3 { animation-delay: 1.5s; }
+@keyframes art-p1 { from { transform: rotate(-34deg) translate(-16px, 18px); opacity: 0; } }
+@keyframes art-p2 { from { transform: rotate(30deg) translate(16px, 18px); opacity: 0; } }
+@keyframes art-pop { from { transform: scale(0.7); opacity: 0; } }
+@keyframes art-twinkle { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(0.5); opacity: 0.3; } }
+/* envelope */
+.art--env svg { width: 100%; height: 100%; overflow: visible; }
+.art--env .art__float { animation: art-bob 3.6s ease-in-out infinite; transform-origin: 110px 90px; }
+.art--env.is-in .art__letter { animation: art-letter 900ms 150ms cubic-bezier(0.3, 1.2, 0.5, 1) both; }
+.art--env.is-in .art__badge { animation: art-pop 600ms 600ms cubic-bezier(0.3, 1.5, 0.5, 1) both; transform-origin: 180px 39px; }
+@keyframes art-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes art-letter { from { transform: translateY(36px); } }
+/* pill window */
+.art--win { display: grid; place-items: center; }
+.art__rim { display: block; width: 216px; height: 104px; padding: 3px; border-radius: 999px; background: linear-gradient(100deg, #EB001B, #FF5F00 50%, #F79E1B); box-shadow: 0 18px 36px rgba(255, 95, 0, 0.18); }
+.art__pane { position: relative; display: block; width: 100%; height: 100%; border-radius: 999px; overflow: hidden; background: radial-gradient(120% 140% at 30% 20%, #FFFFFF, #F6F1EB 60%, #EFE7DE); }
+.art__arc { position: absolute; left: 8px; right: 8px; top: 6px; width: calc(100% - 16px); height: 86px; }
+.art__flyer { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #FFFFFF; color: var(--mc-orange);
+  box-shadow: 0 8px 18px rgba(20, 18, 16, 0.14); offset-path: path('M32 72 C 78 14, 138 14, 184 58'); offset-rotate: 0deg; animation: art-fly 3.2s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+.art__flyer svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes art-fly { 0% { offset-distance: 0%; opacity: 0; } 12% { opacity: 1; } 70% { offset-distance: 100%; opacity: 1; } 85%, 100% { offset-distance: 100%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .art *, .art { animation: none !important; } }

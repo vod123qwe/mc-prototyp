@@ -103,6 +103,26 @@ export function showToast(el, msg, kind = 'ok', ms = 2600) { el.innerHTML = `<sp
   el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on'); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('is-on'), ms);
   if (!el._tap) { el._tap = true; el.addEventListener('click', () => el.classList.remove('is-on')); } }
 
+/* ---------- State art: an illustration for empty / confirmation screens, built from the brand's pill shape ----------
+   'pills'   two tilted 3D pills in the brand colours, a white pill with the icon in front
+   'envelope' a softly shaded envelope with an orange "1" pill
+   'window'  a large pill window with a gradient rim; the icon travels along a dotted arc */
+export const ARTS = [['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']];
+export function stateArt(v = 'pills', icon = IC.mail, kind = 'mail') {
+  if (v === 'envelope' && kind === 'mail') return `<div class="art art--env" aria-hidden="true"><svg viewBox="0 0 220 170">
+    <defs><linearGradient id="envB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE6DF"/></linearGradient>
+      <linearGradient id="envF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F3EE"/><stop offset="1" stop-color="#DDD5CB"/></linearGradient>
+      <linearGradient id="envP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A3D"/><stop offset="1" stop-color="#FF5F00"/></linearGradient></defs>
+    <ellipse class="art__shadow" cx="110" cy="152" rx="62" ry="7" fill="rgba(20,18,16,0.12)"/>
+    <g class="art__float"><rect x="38" y="44" width="144" height="96" rx="14" fill="url(#envB)"/>
+      <rect class="art__letter" x="56" y="30" width="108" height="64" rx="8" fill="#FFFFFF" stroke="#EDE7E0"/><rect x="70" y="46" width="56" height="6" rx="3" fill="#FF5F00"/><rect x="70" y="58" width="80" height="5" rx="2.5" fill="#E7E1DA"/>
+      <path d="M38 58 L110 104 L182 58 L182 126 a14 14 0 0 1 -14 14 H52 a14 14 0 0 1 -14 -14 Z" fill="url(#envF)"/>
+      <path d="M40 134 L94 96 M180 134 L126 96" stroke="#D3CABF" stroke-width="1.5" stroke-linecap="round"/>
+      <g class="art__badge"><rect x="160" y="26" width="40" height="26" rx="13" fill="url(#envP)"/><text x="180" y="44" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="800" font-size="15" fill="#fff">1</text></g></g></svg></div>`;
+  if (v === 'window') return `<div class="art art--win" aria-hidden="true"><span class="art__rim"><span class="art__pane"><svg class="art__arc" viewBox="0 0 200 90"><path d="M24 66 C 70 8, 130 8, 176 52" fill="none" stroke="#FFB27A" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/></svg><span class="art__flyer">${icon}</span></span></span></div>`;
+  return `<div class="art art--pills" aria-hidden="true"><span class="art__p art__p1"></span><span class="art__p art__p2"></span><span class="art__card">${icon}</span><i class="art__s art__s1"></i><i class="art__s art__s2"></i><i class="art__s art__s3"></i></div>`;
+}
+
 // a button that is waiting for the server shows a small loader instead of its label
 export function busy(btn, on) { btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', String(on)); }
 

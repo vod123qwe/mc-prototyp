@@ -8,7 +8,7 @@
 // Navigation follows iOS: the login is a full-screen cover (X closes all of it), inner steps are pushed
 // (back chevron and the left-edge swipe go one step back).
 import { $, $$, IC, wait, buzz, digits, fmtCard, fmtDate, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, shake,
-  modeSwitch, syncSwitch, bindChoice, banner, showBanner as setBanner, busy, noticeSheet, cardThumb, wheelSheet, choiceSheet, createWheel, dragSheet, alertBox, hud, runHud, note, bindNote } from './ui.js';
+  modeSwitch, syncSwitch, bindChoice, banner, showBanner as setBanner, busy, noticeSheet, cardThumb, stateArt, wheelSheet, choiceSheet, createWheel, dragSheet, alertBox, hud, runHud, note, bindNote } from './ui.js';
 
 // Test scenarios (prototype panel): the answer after Zaloguj się. Age, impossible dates, a bad e-mail
 // and a wrong code come from what is typed. The scan reads the scenario's card (it cannot read a real one).
@@ -47,12 +47,12 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
       <div class="lg-msg" data-code-msg><p>Ten kod nie pasuje albo wygasł.</p></div><button class="lg-resend" type="button" data-act="resend">Wyślij ponownie za 0:28</button>`) +
     stepHTML('pin', `<h1 class="sheet__title" data-pin-t>Ustaw PIN aplikacji</h1><p class="sheet__lead" data-pin-l>Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.</p>
       ${otp({ kind: 'pin', name: 'bc-demo-pin', label: 'PIN aplikacji' })}<div class="lg-msg lg-msg--c" data-pin-msg><p>PIN-y się różnią. Ustaw go jeszcze raz.</p></div><button class="lg-pin__show" type="button" data-act="pinshow">Pokaż cyfry</button>`) +
-    stepHTML('locked', `<span class="lg-big-ic">${IC.lock}</span><h1 class="sheet__title">Wstrzymaliśmy logowanie kartą</h1><p class="sheet__lead">Po kilku nieudanych próbach logowanie kartą wróci za 15 minut. Tak chronimy Twoje konto.</p>`,
+    stepHTML('locked', `<div class="lg-art" data-art="lock"></div><h1 class="sheet__title">Wstrzymaliśmy logowanie kartą</h1><p class="sheet__lead">Po kilku nieudanych próbach logowanie kartą wróci za 15 minut. Tak chronimy Twoje konto.</p>`,
       `<button class="btn btn--dark" type="button" data-act="tomail">Zaloguj się e-mailem</button><button class="lg-ghost" type="button" data-act="helpline">Kontakt z infolinią</button>`) +
     stepHTML('reset', `<h1 class="sheet__title">Ustaw nowe hasło</h1><p class="sheet__lead">Wyślemy link do ustawienia hasła na adres przypisany do konta.</p>
       ${field({ f: 'remail', label: 'E-mail', kind: 'email', name: 'bc-demo-remail', enter: 'send' })}`,
       `<button class="btn btn--dark" type="button" data-act="sendlink">Wyślij link</button>`) +
-    stepHTML('sent', `<span class="lg-big-ic">${IC.mail}</span><h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Link do ustawienia hasła jest w wiadomości od Bezcennych Chwil. Jest ważny przez 30 minut.</p>`,
+    stepHTML('sent', `<div class="lg-art" data-art="mail"></div><h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Link do ustawienia hasła jest w wiadomości od Bezcennych Chwil. Jest ważny przez 30 minut.</p>`,
       `<button class="btn btn--dark" type="button" data-act="openmail">Otwórz pocztę</button><button class="lg-ghost" type="button" data-act="sendlink">Nie przyszło? Wyślij jeszcze raz</button>`));
 
   // overlays: date wheel, scan, Face ID / PIN choice, system alert, Face ID HUD, mail notification
@@ -174,6 +174,10 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   // field look: white with an outline (default again, Jarek 09.12); the others stay in the panel to compare
   const syncFv = () => { const v = localStorage.getItem('bc-login-fv') || 'outline'; ['grey', 'soft', 'pill', 'shadow', 'filled', 'outline'].forEach((k) => sheet.classList.toggle('fv-' + k, k === v)); };
   window.addEventListener('bc-login-fv', syncFv); syncFv();
+  // state screens (link sent, login paused): an illustration from the brand's pills, three looks to compare in the panel
+  const syncArt = () => { const v = localStorage.getItem('bc-art') || 'pills';
+    $$('[data-art]', panes).forEach((el) => { const lock = el.dataset.art === 'lock'; el.innerHTML = stateArt(v, lock ? IC.lock : IC.mail, lock ? 'lock' : 'mail'); }); };
+  window.addEventListener('bc-art', syncArt); syncArt();
   renderSwitch();
 
   /* ---------- submit: nothing is ever greyed out ---------- */
@@ -199,7 +203,8 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   const current = () => S.stack[S.stack.length - 1] || 'main';
   const paneOf = (id) => (id === 'main' ? first : $(`[data-lg-step="${id}"]`, panes));
   const syncNav = () => { backBtn.hidden = false; };   // back on every step; on the first one it returns to the onboarding (app.js)
-  function go(id) { const a = document.activeElement; if (a && a.classList && a.classList.contains('lg-in')) a.blur();
+  function go(id) { const art = $(`[data-lg-step="${id}"] .art`, panes); if (art) { art.classList.remove('is-in'); void art.offsetWidth; art.classList.add('is-in'); }
+    const a = document.activeElement; if (a && a.classList && a.classList.contains('lg-in')) a.blur();
     const from = paneOf(current()); S.stack.push(id); from.classList.remove('is-current'); from.classList.add('is-past'); const to = paneOf(id); to.classList.remove('is-past'); requestAnimationFrame(() => to.classList.add('is-current'));
     syncNav(); if (id === 'code') { countdown(); clearTimeout(S.noteT); S.noteT = setTimeout(showCodeNote, 1300); } }
   function back() { if (!S.stack.length) return false; const leaving = S.stack.pop(); const from = paneOf(leaving); from.classList.remove('is-current'); const to = paneOf(current()); to.classList.remove('is-past'); to.classList.add('is-current');
