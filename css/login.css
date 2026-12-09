@@ -1387,3 +1387,16 @@
 .lg-result[data-kind="info"] .lg-result__txt small { color: #3D4C6B; }
 .lg-result[data-kind="info"] .lg-result__act { background: #14244A; }
 [data-step="7"] .sheet__foot .w3-other { width: 100%; justify-self: stretch; }
+
+/* ---------- the info note, built like "your card takes part" (Jarek, 09.12): a turquoise-to-blue ground,
+   a blue gradient circle with the "i", dots in the same tint in the corner, a black button ---------- */
+.lg-result[data-kind="info"] .lg-result__in { grid-template-columns: 36px 1fr; align-items: center; background: linear-gradient(100deg, #E3F6F4, #E6EEFD); }
+.lg-result[data-kind="info"] .lg-result__ic { background: linear-gradient(135deg, #22B8C4, #2A62D9); }
+.lg-result[data-kind="info"] .lg-result__txt b { color: var(--l-text); }
+.lg-result[data-kind="info"] .lg-result__txt small { color: var(--l-text-muted); }
+.lg-result[data-kind="info"] .lg-result__act { background: var(--l-text); }
+.lg-result[data-kind="info"] .lg-result__in::after { content: ''; position: absolute; top: 0; right: 0; width: 150px; height: 100%; pointer-events: none;
+  background: radial-gradient(circle, rgba(42, 98, 217, 0.4) 1.1px, transparent 1.6px) 0 0 / 9px 9px;
+  -webkit-mask-image: radial-gradient(140px 90px at 100% 0%, #000 12%, transparent 72%); mask-image: radial-gradient(140px 90px at 100% 0%, #000 12%, transparent 72%);
+  opacity: 0; transition: opacity 600ms 200ms var(--ease-out); }
+.lg-result.is-on[data-kind="info"] .lg-result__in::after { opacity: 1; }

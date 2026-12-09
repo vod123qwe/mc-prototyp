@@ -1021,3 +1021,7 @@ html.is-light .app { background: var(--l-bg); }
 
 /* inside the desktop view's phone (shell.html): room for its drawn status bar and home bar */
 html.in-frame { --safe-top: 50px; --safe-bottom: 28px; }
+
+/* a phone app shows no scrollbars (Jarek, 09.12): scrolling stays, the bars are hidden everywhere in the prototype */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
