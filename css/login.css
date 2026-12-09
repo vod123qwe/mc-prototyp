@@ -981,3 +981,21 @@
 .goal-grid.is-in .gt { animation: tile-in 360ms var(--ease-out) both; }
 .goal-grid.is-in .gt:nth-child(2) { animation-delay: 40ms; } .goal-grid.is-in .gt:nth-child(3) { animation-delay: 80ms; }
 .goal-grid.is-in .gt:nth-child(4) { animation-delay: 120ms; } .goal-grid.is-in .gt:nth-child(n+5) { animation-delay: 160ms; }
+
+/* ---------- reward tiles, take 2 (Jarek, 09.12): no frame; a level, wider pill masks the reward's photo,
+   a soft circle with the points sits on it, the title and a quiet line below, + beside the title ---------- */
+.goal-grid { gap: 22px 14px; }
+.gt__img { height: auto; aspect-ratio: 2 / 1; margin-bottom: 10px; border-radius: 999px; background: linear-gradient(120deg, var(--c1, #EB001B), var(--c2, #FF5F00)); box-shadow: none; }
+.gt__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gt__ic { margin-right: 34%; }
+.gt__ic svg { width: 28px; height: 28px; }
+.gt__pts { left: auto; bottom: auto; right: 7px; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; padding: 0; border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: 2px;
+  background: rgba(255, 255, 255, 0.9); color: #141413; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgba(20, 20, 19, 0.12);
+  font: 600 0.625rem/1 var(--font-sans); color: var(--l-text-muted); }
+.gt__pts b { font: 800 0.875rem/1 var(--font-sans); color: #141413; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.gt__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.gt__row b { padding-top: 3px; }
+.gt__add { position: static; flex: none; width: 28px; height: 28px; background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--l-line-strong); }
+.gt.is-selected .gt__add { box-shadow: none; }
+.gt.is-selected .gt__img { box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--mc-orange); }
+.gt:active .gt__img { transform: scale(0.98); }

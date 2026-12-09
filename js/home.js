@@ -13,16 +13,17 @@ export const CAT_IC = {
 };
 export const CATS = Object.keys(CAT_IC);
 // example rewards for the prototype's catalogue (names and points are placeholders, not the programme's offer)
+// img: a photo of the reward (fills the pill); without it the pill shows the category's gradient and icon
 export const REWARDS = [
-  { id: 'kino2d', name: 'Bilet do kina 2D', cat: 'Kino', pts: 800 },
-  { id: 'kino3d', name: 'Bilet do kina 3D', cat: 'Kino', pts: 1100 },
-  { id: 'popcorn', name: 'Popcorn i napój', cat: 'Kino', pts: 400 },
-  { id: 'nocleg', name: 'Voucher na nocleg', cat: 'Podróże', pts: 4000 },
-  { id: 'pociag', name: 'Bilet kolejowy', cat: 'Podróże', pts: 1600 },
-  { id: 'ksiegarnia', name: 'Voucher do księgarni', cat: 'Vouchery', pts: 1500 },
-  { id: 'kawa', name: 'Kawa na Rynku', cat: 'Vouchery', pts: 300 },
-  { id: 'gry', name: 'Doładowanie do gier', cat: 'Gaming', pts: 1200 },
-  { id: 'audiobook', name: 'Audiobook', cat: 'Audiobooki', pts: 2600 },
+  { id: 'kino2d', name: 'Bilet do kina 2D', cat: 'Kino', pts: 800, desc: 'Seans w kinie partnerskim' },
+  { id: 'kino3d', name: 'Bilet do kina 3D', cat: 'Kino', pts: 1100, desc: 'Seans 3D z okularami' },
+  { id: 'popcorn', name: 'Popcorn i napój', cat: 'Kino', pts: 400, desc: 'Zestaw na seans' },
+  { id: 'nocleg', name: 'Voucher na nocleg', cat: 'Podróże', pts: 4000, desc: 'Noc dla dwojga' },
+  { id: 'pociag', name: 'Bilet kolejowy', cat: 'Podróże', pts: 1600, desc: 'Przejazd po Polsce' },
+  { id: 'ksiegarnia', name: 'Voucher do księgarni', cat: 'Vouchery', pts: 1500, desc: 'Na dowolne książki' },
+  { id: 'kawa', name: 'Kawa na Rynku', cat: 'Vouchery', pts: 300, desc: 'Jedna kawa do wyboru' },
+  { id: 'gry', name: 'Doładowanie do gier', cat: 'Gaming', pts: 1200, desc: 'Do portfela gracza' },
+  { id: 'audiobook', name: 'Audiobook', cat: 'Audiobooki', pts: 2600, desc: 'Miesiąc słuchania' },
 ];
 const fmt = (n) => n.toLocaleString('pl-PL');
 // someone who logs in already collects: one goal under way (the onboarding's 600 / 800)
