@@ -197,7 +197,7 @@ function newRun() { return { t0: 0, t1: 0, taps: 0, screens: new Set(), last: ''
 const fmt = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function testCard() {
   const c = cmp && CMP.find((x) => x.id === cmp.id); if (!c || !c.bet) return '';
-  const col = (k) => `<div class="tc-run" data-run="${k}"><span class="tc-run__k"><i>${k}</i><em data-r="st">Czeka na aktywację</em></span>
+  const col = (k) => `<div class="tc-run" data-run="${k}"><span class="tc-run__k"><i>${k}</i><em data-r="st">Czeka</em></span>
       <span class="tc-num"><b data-r="t">0:00</b><small>czas</small></span><span class="tc-num"><b data-r="n">0</b><small>dotknięcia</small></span><span class="tc-num"><b data-r="s">0</b><small>ekrany</small></span></div>`;
   return `<div class="tc"><b class="map__head">Karta testu</b>
     <div class="tc-sec tc-sec--run"><span class="tc-lbl">Ten przebieg <small>od aktywacji do wybranego celu</small></span>${col('A')}${col('B')}</div>
@@ -217,6 +217,6 @@ setInterval(() => { if (!cmp) return; const c = CMP.find((x) => x.id === cmp.id)
     const el = paneCmp.querySelector(`[data-run="${k}"]`); if (!el) return;
     el.querySelector('[data-r="t"]').textContent = r.t0 ? fmt((r.t1 || Date.now()) - r.t0) : '0:00';
     el.querySelector('[data-r="n"]').textContent = r.taps; el.querySelector('[data-r="s"]').textContent = r.screens.size;
-    el.querySelector('[data-r="st"]').textContent = r.t1 ? 'Cel wybrany' : r.t0 ? 'W trakcie' : 'Czeka na aktywację';
+    el.querySelector('[data-r="st"]').textContent = r.t1 ? 'Gotowe' : r.t0 ? 'W trakcie' : 'Czeka';
     el.classList.toggle('is-done', !!r.t1); el.classList.toggle('is-live', !!r.t0 && !r.t1); });
 }, 250);
