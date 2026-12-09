@@ -194,7 +194,10 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   window.addEventListener('bc-login-fv', syncFv); syncFv();
   // state screens (link sent, login paused): an illustration from the brand's pills, three looks to compare in the panel
   const syncArt = () => { const v = localStorage.getItem('bc-art') || 'flat';
-    $$('[data-art]', panes).forEach((el) => { const lock = el.dataset.art === 'lock'; el.innerHTML = stateArt(v, lock ? IC.lock : IC.mail, lock ? 'lock' : 'mail'); }); };
+    $$('[data-art]', panes).forEach((el) => { const lock = el.dataset.art === 'lock'; el.innerHTML = stateArt(v, lock ? IC.lock : IC.mail, lock ? 'lock' : 'mail');
+      const pane = el.closest('.pane'); pane.dataset.artv = v;
+      // a small label above the title separates the picture from the words (all the dotted takes)
+      let eb = $('.art-eyebrow', pane); if (['dots', 'halo', 'hero'].includes(v)) { if (!eb) { eb = document.createElement('p'); eb.className = 'art-eyebrow'; $('.sheet__title', pane).before(eb); } eb.textContent = lock ? 'Bezpieczeństwo' : 'Poczta'; } else if (eb) eb.remove(); }); };
   window.addEventListener('bc-art', syncArt); syncArt();
   renderSwitch();
 

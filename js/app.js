@@ -291,7 +291,7 @@ const SECTIONS = () => [
     { type: 'seg', label: 'Po aktywacji', get: () => scn('bc-join-flow', 'ours'), set: (v) => fire('bc-join-flow', v, 'bc-join-flow'), opts: [['ours', 'Nasza: od razu cele'], ['theirs', 'Obecna: powitanie']] },
     { type: 'seg', label: 'Bank karty', get: () => scn('bc-join-bank', 'velo'), set: (v) => fire('bc-join-bank', v, 'bc-join-bank'), opts: [['velo', 'VeloBank'], ['generic', 'Inny bank']] }] },
   { id: 'login', title: 'Logowanie', items: [
-    { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'flat'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [['flat', 'Płaska pigułka z ikoną'], ['plate', 'Szara pigułka i element'], ['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']] },
+    { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'flat'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [['flat', 'Płaska pigułka z ikoną'], ['dots', 'Pigułka z kropkami'], ['halo', 'Kropki rozchodzą się od ikony'], ['hero', 'Pole z kropkami, tekst do lewej'], ['plate', 'Szara pigułka i element'], ['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']] },
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'auto'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['auto', 'Według pierwszej cyfry (1 spoza, 2 zgodność, 3 próby, 6 karta z banku, reszta ok)'], ['ok', 'Zawsze poprawne'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób'], ['factory', 'Karta z banku, bez konta']] }] },
 ];
 function currentPage() {

@@ -1108,3 +1108,43 @@
 .w3-empty { display: grid; gap: 4px; padding: 28px 20px; border-radius: 18px; background: var(--l-surface); text-align: center; }
 .w3-empty b { font: 700 1rem/1.3 var(--font-sans); } .w3-empty span { font: 500 0.875rem/1.4 var(--font-sans); color: var(--l-text-muted); }
 .w3-other { justify-self: center; }
+
+/* ---------- state art, three dotted takes (Jarek, 09.12) ---------- */
+/* a small orange label above the title: it separates the picture from the words */
+.art-eyebrow { margin: 6px 0 -6px; font: 700 0.75rem/1 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: #B23F00; }
+/* 1. dots: the brand's dots inside the pill, strongest at its ends, clear around the circle */
+.art--dots .art__pill { overflow: hidden; }
+.art--dots .art__pill::after { content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle, rgba(255, 95, 0, 0.5) 1.2px, transparent 1.8px) 0 0 / 9px 9px;
+  -webkit-mask-image: radial-gradient(closest-side, transparent 38%, #000 100%); mask-image: radial-gradient(closest-side, transparent 38%, #000 100%); }
+.art--dots.is-in .art__pill::after { animation: dots-in 900ms 260ms ease-out both; }
+@keyframes dots-in { from { opacity: 0; transform: scale(0.94); } }
+/* 2. halo: dotted rings spread from the icon, fading outwards */
+.art--halo { width: 280px; height: 160px; }
+.art--halo .art__pill { inset: 32px 36px; }
+.art__rings { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.art__rings circle { fill: none; stroke: var(--mc-orange); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0.1 7.5; opacity: calc(0.55 - var(--i) * 0.13); }
+.art--halo.is-in .art__rings circle { animation: ring-in 900ms calc(200ms + var(--i) * 110ms) cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: 140px 80px; }
+@keyframes ring-in { from { opacity: 0; transform: scale(0.8); } }
+/* 3. hero: the picture is a field of its own across the top (dots fading down, a white pill), the words sit to the left under it */
+.art--hero { position: relative; width: auto; height: 210px; margin: 0 calc(-1 * var(--space-6)); display: grid; place-items: center; border-radius: 0 0 32px 32px; background: #F4F3F0; overflow: hidden; }
+.art__field { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255, 95, 0, 0.42) 1.2px, transparent 1.8px) 0 0 / 10px 10px;
+  -webkit-mask-image: linear-gradient(#000, transparent 85%); mask-image: linear-gradient(#000, transparent 85%); }
+.art--hero .art__pill { position: relative; inset: auto; width: 208px; height: 96px; border-radius: 999px; background: #FFFFFF; display: grid; place-items: center; box-shadow: 0 12px 30px rgba(20, 20, 19, 0.08); }
+.art--hero.is-in .art__pill { animation: plate-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.art--hero.is-in .art__dot { animation: art-pop 560ms 140ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.art--hero.is-in .art__field { animation: dots-in 900ms ease-out both; }
+[data-artv="hero"] .pane__scroll { justify-content: flex-start !important; }
+[data-artv="hero"] .sheet__body { text-align: left !important; justify-items: stretch !important; padding-top: 0; }
+[data-artv="hero"] .lg-art { margin-bottom: 18px; }
+[data-artv="hero"] .sheet__lead { max-width: none !important; }
+[data-artv="hero"] .sheet__title { font-size: 1.875rem; }
+/* fixes after a look (09.12): the hero field spans the screen; the halo has room so its rings stay off the label */
+[data-artv="hero"] .lg-art { width: auto; justify-self: stretch; align-self: stretch; }
+[data-artv="hero"] .art--hero { width: auto; }
+.art--halo { height: 240px; }
+.art--halo .art__pill { inset: 72px 36px; }
+.art__rings { top: 40px; height: 160px; }
+.art__rings circle { opacity: calc(0.75 - var(--i) * 0.16); }
+[data-artv="hero"] .lg-art { display: block; margin-top: 0; }
+[data-artv="hero"] .art--hero { width: calc(100% + 2 * var(--space-6)); }

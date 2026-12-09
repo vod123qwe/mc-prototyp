@@ -181,7 +181,7 @@ export function initWelcome({ sheet, go, finish }) {
   w1.innerHTML = `<h1 class="sheet__title">Jak zbierać punkty?</h1>
     <ol class="bank-list w1-list">
       <li><span class="bank-list__ic">${B_IC.card}</span><span><b>Płać kartą Mastercard u Partnerów</b><small>5 zł = 2 do 8 punktów</small></span></li>
-      <li><span class="bank-list__ic">${WI('<rect x="4" y="9" width="16" height="11" rx="1.8"/><path d="M3 9h18v-2.2A1.8 1.8 0 0 0 19.2 5H4.8A1.8 1.8 0 0 0 3 6.8zM12 5v15"/>')}</span><span><b>Wymieniaj punkty na nagrody</b><small>Kino, podróże, vouchery i więcej</small></span></li>
+      <li><span class="bank-list__ic">${WI('<rect x="4" y="9" width="16" height="11" rx="1.8"/><path d="M3 9h18v-2.2A1.8 1.8 0 0 0 19.2 5H4.8A1.8 1.8 0 0 0 3 6.8zM12 5v15"/>')}</span><span><b>Wymieniaj punkty na nagrody</b></span></li>
       <li><span class="bank-list__ic">${B_IC.star}</span><span><b>Dodatkowe korzyści</b><small>Oferty specjalne i Strefa Premium</small></span></li>
     </ol>`;
   $('#w1-go', sheet).addEventListener('click', () => go(6));
