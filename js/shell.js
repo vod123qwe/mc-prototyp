@@ -1,5 +1,5 @@
 // The desktop view: the app in a phone on a light stage, a panel on the right with two pillars:
-// "Ekran" (the variants and states you can switch) and "Mapa" (every screen, one click away; the design system below).
+// "Mapa" first (every screen, one click away; the design system below), then "Ekran" (the variants and states of that screen).
 // The app runs in the iframe and exposes window.__bc (sections, where, go); both are on the same origin.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const frame = $('#app'), phone = $('#phone'), paneScreen = $('#pane-screen'), paneMap = $('#pane-map');
@@ -10,10 +10,13 @@ const MAP = [
   { area: 'join', title: 'Rejestracja', items: [['join-1', 'Sprawdź swoją kartę'], ['join-2', 'Potwierdź w aplikacji banku'], ['join-3', 'Na co zbierasz?']] },
   { area: 'home', title: 'Po zalogowaniu', items: [['home', 'Pulpit']] },
 ];
-// which panel section belongs to which part of the app
-const AREA_OF = { onboarding: 'onb', login: 'login', join: 'join' };
-// how to reach the states that follow from what you type (shown under the section)
-const HINTS = { join: 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1 nie rozpoznajemy, 2 bank spoza programu, 3 rodzaj karty bez punktów, 4 Visa, 5–9 karta bierze udział.' };
+// what can be switched on each screen: [panel section id, item label] (Jarek, 09.12: the "Ekran" tab follows the chosen screen)
+const ONB = [['onboarding', 'Wygląd']], ART = [['login', 'Ilustracja na ekranach stanu']];
+const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB, 'login-main': [['login', 'Odpowiedź po „Zaloguj się”']], 'login-sent': ART, 'login-locked': ART };
+// states that follow from what you type on the screen
+const HINTS = { 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1 nie rozpoznajemy, 2 bank spoza programu, 3 rodzaj karty bez punktów, 4 Visa, 5–9 karta bierze udział.',
+  'join-3': 'Bez wybranego celu przycisk podpowiada, czego brakuje. Wybrane cele trafiają na pulpit.' };
+const screenName = (id) => { for (const g of MAP) { const f = g.items.find(([k]) => k === id); if (f) return [g.title, f[1]]; } return ['', '']; };
 
 const bc = () => (frame.contentWindow && frame.contentWindow.__bc) || null;
 const areaOf = (id) => (id || '').split('-')[0];
@@ -28,21 +31,20 @@ function syncTone() { try { const light = frame.contentDocument.documentElement.
 
 /* ---------- tabs ---------- */
 function setTab(t) { $$('.side__tabs [data-tab]').forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
-  $$('.side__pane').forEach((p) => p.classList.toggle('is-on', p.dataset.pane === t)); $('.side__tabs').dataset.on = t; sessionStorage.setItem('bc-shell-tab', t); }
+  $$('.side__pane').forEach((p) => p.classList.toggle('is-on', p.dataset.pane === t)); $('.side__tabs').dataset.on = t; sessionStorage.setItem('bc-shell-tab2', t); }
 $$('.side__tabs [data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
-setTab(sessionStorage.getItem('bc-shell-tab') || 'screen');
+setTab(sessionStorage.getItem('bc-shell-tab2') || 'map');
 
-/* ---------- "Ekran": the variants and states, the section of the screen you are on first ---------- */
+/* ---------- "Ekran": the variants and states of the screen on the phone ---------- */
+function screenItems(api) { return (PROPS[where] || []).map(([sid, label]) => { const sec = api.sections().find((x) => x.id === sid); const i = sec ? sec.items.findIndex((x) => x.label === label) : -1; return i < 0 ? null : { sid, i, it: sec.items[i] }; }).filter(Boolean); }
 function renderScreen() {
   const api = bc(); if (!api) { paneScreen.innerHTML = '<p class="side__empty">Ładuję prototyp…</p>'; return; }
-  const area = areaOf(where), secs = [...api.sections(), ...Object.keys(HINTS).filter((k) => !api.sections().some((s) => s.id === k)).map((k) => ({ id: k, title: 'Rejestracja', items: [] }))];
-  const sig = JSON.stringify([area, secs.map((s) => s.items.map((i) => i.get()))]); if (sig === lastSections) return; lastSections = sig;
-  const order = [...secs].sort((a, b) => (AREA_OF[b.id] === area) - (AREA_OF[a.id] === area));
-  paneScreen.innerHTML = order.map((s) => {
-    const here = AREA_OF[s.id] === area;
-    return `<div class="grp${here ? ' is-here' : ''}"><div class="grp__head"><b>${s.title}</b>${here ? '<span class="grp__now">Na ekranie</span>' : ''}</div>
-      ${s.items.map((it, i) => item(s.id, i, it)).join('')}${HINTS[s.id] ? `<p class="grp__hint">${HINTS[s.id]}</p>` : ''}</div>`;
-  }).join('');
+  const items = screenItems(api), sig = JSON.stringify([where, items.map((x) => x.it.get())]); if (sig === lastSections) return; lastSections = sig;
+  const [group, name] = screenName(where), hint = HINTS[where];
+  const n = items.length; const tn = $('[data-tab="screen"] .tab-n'); if (tn) { tn.textContent = n || ''; tn.classList.toggle('is-on', !!n); }
+  paneScreen.innerHTML = `<div class="scr"><small>${group}</small><b>${name}</b></div>`
+    + (n || hint ? `<div class="grp">${items.map((x) => item(x.sid, x.i, x.it)).join('')}${hint ? `<p class="grp__hint">${hint}</p>` : ''}</div>`
+      : '<p class="side__empty">Ten ekran nie ma wariantów do przełączania. Wybierz inny na mapie.</p>');
 }
 function item(sid, i, it) {
   const v = it.get(), key = `${sid}:${i}`;

@@ -40,7 +40,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .side__tabs button { position: relative; z-index: 1; height: 36px; border-radius: 999px; font-weight: 700; color: var(--muted); transition: color 250ms; }
 .side__tabs button.is-on { color: var(--ink); }
 .side__tabs-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(20, 20, 19, 0.1); transition: transform 350ms var(--ease); }
-.side__tabs[data-on="map"] .side__tabs-ind { transform: translateX(100%); }
+.side__tabs[data-on="screen"] .side__tabs-ind { transform: translateX(100%); }
 .side__body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 20px 20px; }
 .side__pane { display: none; }
 .side__pane.is-on { display: grid; gap: 14px; animation: pane-in 300ms var(--ease); }
@@ -91,3 +91,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* a narrow window: the panel goes under the phone */
 @media (max-width: 860px) { body { grid-template-columns: 1fr; overflow: auto; } .side { border-left: 0; } }
+
+/* the screen the "Ekran" tab is about, and how many switches it has */
+.scr { display: grid; gap: 2px; padding: 4px 4px 2px; }
+.scr small { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.scr b { font-size: 18px; font-weight: 800; }
+.tab-n { display: inline-grid; place-items: center; vertical-align: 1px; width: 0; height: 18px; margin-left: 0; border-radius: 9px; overflow: hidden; opacity: 0; transform: scale(0.4);
+  background: var(--orange); color: #FFFFFF; font: 800 11px/1 Manrope, sans-serif; font-style: normal; transition: width 320ms var(--ease), margin-left 320ms var(--ease), opacity 200ms, transform 320ms var(--ease); }
+.tab-n.is-on { width: 18px; margin-left: 6px; opacity: 1; transform: none; }

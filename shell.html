@@ -38,13 +38,13 @@
     <button class="side__icon" type="button" id="restart" title="Od początku" aria-label="Uruchom prototyp od początku"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.8h3.8"/></svg></button>
   </header>
   <div class="side__tabs" role="tablist">
-    <button type="button" role="tab" class="is-on" data-tab="screen" aria-selected="true">Ekran</button>
-    <button type="button" role="tab" data-tab="map" aria-selected="false">Mapa</button>
+    <button type="button" role="tab" class="is-on" data-tab="map" aria-selected="true">Mapa</button>
+    <button type="button" role="tab" data-tab="screen" aria-selected="false">Ekran<i class="tab-n"></i></button>
     <i class="side__tabs-ind" aria-hidden="true"></i>
   </div>
   <div class="side__body">
-    <section class="side__pane is-on" data-pane="screen" id="pane-screen"></section>
-    <section class="side__pane" data-pane="map" id="pane-map"></section>
+    <section class="side__pane is-on" data-pane="map" id="pane-map"></section>
+    <section class="side__pane" data-pane="screen" id="pane-screen"></section>
   </div>
   <footer class="side__foot">
     <a class="side__ds" href="ds.html"><span><b>Design system</b><small>Komponenty, kolory, typografia</small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
