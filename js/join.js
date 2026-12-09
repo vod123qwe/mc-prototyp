@@ -27,6 +27,7 @@ export const BANKS = {
   generic: { name: 'Bank Przykładowy', loc: 'w swoim banku', open: 'Otwieramy aplikację banku', cta: 'Otwórz aplikację banku', lead: 'Dołączenie do programu potwierdzasz w swoim banku. To trzy krótkie kroki.', steps: [
     ['doc', 'Zaakceptujesz zgody programu', 'Regulamin i zgodę na naliczanie punktów'], ['card', 'Wybierzesz kartę', 'Punkty zbierasz za płatności tą kartą'], ['lock', 'Potwierdzisz PIN-em', 'Tak samo jak przelew']] },
 };
+const flow = () => (localStorage.getItem('bc-join-flow') === 'theirs' ? 'theirs' : 'ours');
 const bankKey = () => (BANKS[localStorage.getItem('bc-join-bank')] ? localStorage.getItem('bc-join-bank') : 'velo');
 const bank = () => BANKS[bankKey()];
 
@@ -112,7 +113,7 @@ export function initJoinRest({ sheet, go, toast, finish }) {
     if (!iRules.checked) { fieldMsg(fRules, 'Zaznacz zgodę na regulamin, żeby założyć konto.'); bad = true; }
     if (bad) { buzz(20); return; }
     document.activeElement && document.activeElement.blur(); busy(dataGo, true);
-    setTimeout(() => { busy(dataGo, false); go(3); setTimeout(() => showResult(act, 'ok', 'Konto gotowe', 'Zostało już tylko wybrać, na co zbierasz.'), 380); }, 900); });
+    setTimeout(() => { busy(dataGo, false); if (flow() === 'theirs') return go(5); go(3); setTimeout(() => showResult(act, 'ok', 'Konto gotowe', 'Zostało już tylko wybrać, na co zbierasz.'), 380); }, 900); });
   const resetData = () => { J.email = ''; J.date = ''; iMail.value = ''; iDate.value = ''; iDate._ghost && iDate._ghost(); iRules.checked = false; [fMail, fDate, fRules].forEach((f) => fieldMsg(f, '')); sheet.dataset.j2 = 'bank'; };
   new MutationObserver(() => { if (sheet.hidden) resetData(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] }); resetData();
 
@@ -130,7 +131,7 @@ export function initJoinRest({ sheet, go, toast, finish }) {
   const bar = document.createElement('div'); bar.className = 'cat-bar'; chips.before(bar); bar.append(chips);
   bankGo.addEventListener('click', () => {
     const l = $('.btn__label', bankGo); busy(bankGo, true); l.textContent = 'Czekamy na potwierdzenie z banku';
-    setTimeout(() => { busy(bankGo, false); l.textContent = bank().cta; go(3);
+    setTimeout(() => { busy(bankGo, false); l.textContent = bank().cta; if (flow() === 'theirs') return go(5); go(3);
       setTimeout(() => showResult(act, 'ok', 'Program aktywny', 'Zostało już tylko wybrać, na co zbierasz.'), 380); }, 1600);
   });
   const ALL = 'Wszystkie'; let cat = ALL; const picked = new Set();
@@ -161,4 +162,53 @@ export function initJoinRest({ sheet, go, toast, finish }) {
   function reset() { picked.clear(); chips.scrollLeft = 0; setCat(ALL); sync(); msg.classList.remove('is-on'); showResult(act); const sc = grid.closest('.pane__scroll'); if (sc) sc.scrollTop = 0; }
   new MutationObserver(() => { if (sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();
+}
+
+/* ---------- the current app's welcome, in our style (Jarek, 09.12: to compare with ours) ----------
+   From the As-is map (Figma 4:180, 4:204, 4:250): how points are collected, one passion only, then one reward at a time
+   with its progress, "Zobacz inne nagrody" and "Wybierz". Their copy kept; the look is ours. */
+const WI = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const PASSIONS = [
+  ['Film i kultura', 'Kino', CAT_IC.Kino], ['Podróże', 'Podróże', CAT_IC['Podróże']], ['Zakupy', 'Vouchery', WI('<path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8a3 3 0 0 1 6 0"/>')],
+  ['Gaming', 'Gaming', CAT_IC.Gaming], ['Kulinaria', '', WI('<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M16.5 21V3c-2 1-3 3.5-3 7 0 1.7 1 3 3 3"/>')],
+  ['Moda', '', WI('<path d="M12 6a1.8 1.8 0 1 0-1.8-1.8M12 6v1.5L3.5 14a1.3 1.3 0 0 0 .8 2.3h15.4a1.3 1.3 0 0 0 .8-2.3L12 7.5"/>')],
+  ['Sport', '', WI('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6c3 2.5 3 9.5 0 12M18 6c-3 2.5-3 9.5 0 12"/>')],
+  ['Rozrywka', 'Audiobooki', WI('<path d="M12 4l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.9l-4.6 2.4.9-5.2-3.8-3.6 5.2-.7z"/>')],
+  ['Uroda', '', WI('<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6zM18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>')],
+];
+export function initWelcome({ sheet, go, finish }) {
+  const w1 = $('#w1', sheet), w2 = $('#w2', sheet), w3 = $('#w3', sheet); if (!w1 || !w2 || !w3) return;
+  w1.innerHTML = `<h1 class="sheet__title">Jak zbierać punkty?</h1>
+    <ol class="bank-list w1-list">
+      <li><span class="bank-list__ic">${B_IC.card}</span><span><b>Płać kartą Mastercard u Partnerów</b><small>5 zł = 2 do 8 punktów</small></span></li>
+      <li><span class="bank-list__ic">${WI('<rect x="4" y="9" width="16" height="11" rx="1.8"/><path d="M3 9h18v-2.2A1.8 1.8 0 0 0 19.2 5H4.8A1.8 1.8 0 0 0 3 6.8zM12 5v15"/>')}</span><span><b>Wymieniaj punkty na nagrody</b><small>Kino, podróże, vouchery i więcej</small></span></li>
+      <li><span class="bank-list__ic">${B_IC.star}</span><span><b>Dodatkowe korzyści</b><small>Oferty specjalne i Strefa Premium</small></span></li>
+    </ol>`;
+  $('#w1-go', sheet).addEventListener('click', () => go(6));
+  // step 2: one passion only, as in the current app
+  let passion = -1;
+  w2.innerHTML = `<h1 class="sheet__title">Co Cię interesuje?</h1><p class="sheet__lead">Możesz zaznaczyć tylko jedną pasję.</p>
+    <div class="w2-grid" role="radiogroup" aria-label="Pasje">${PASSIONS.map(([n, , ic], i) => `<button type="button" class="w2-opt" role="radio" aria-checked="false" data-i="${i}"><span class="w2-opt__ic">${ic}</span><b>${n}</b></button>`).join('')}</div>`;
+  const w2msg = $('#w2-msg', sheet);
+  w2.addEventListener('click', (e) => { const b = e.target.closest('.w2-opt'); if (!b) return; passion = +b.dataset.i;
+    $$('.w2-opt', w2).forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); }); w2msg.classList.remove('is-on'); buzz(8); });
+  $('#w2-go', sheet).addEventListener('click', () => { if (passion < 0) { w2msg.textContent = 'Wybierz jedną pasję, żeby przejść dalej.'; w2msg.classList.remove('is-on'); void w2msg.offsetWidth; w2msg.classList.add('is-on'); buzz(20); return; } go(7); renderW3(); });
+  // step 3: one reward at a time, filtered by the passion
+  let tab = 'all', idx = 0;
+  const list = () => (tab === 'all' ? REWARDS : REWARDS.filter((r) => r.cat === PASSIONS[passion][1]));
+  function renderW3() {
+    const p = PASSIONS[passion] || PASSIONS[0], items = list(), r = items[idx % Math.max(1, items.length)];
+    w3.innerHTML = `<h1 class="sheet__title">Wybierz nagrodę, na którą chcesz zbierać</h1>
+      <div class="w3-chips"><button type="button" class="cat-chip${tab === 'all' ? ' is-on' : ''}" data-tab="all">Wszystkie</button><button type="button" class="cat-chip${tab === 'p' ? ' is-on' : ''}" data-tab="p"><span class="cat-chip__ic">${p[2]}</span>${p[0]}</button></div>
+      ${r ? `<article class="w3-card"><span class="w3-card__img"><img src="${r.img}" alt=""></span>
+        <div class="w3-card__prog"><span><b>0%</b> · Punkty: 0/${r.pts.toLocaleString('pl-PL')}</span><i><em></em></i></div>
+        <b class="w3-card__name">${r.name}</b><p class="w3-card__desc">${r.desc}. Szczegóły i warunki realizacji znajdziesz w opisie nagrody.</p></article>`
+        : '<div class="w3-empty"><b>Brak celów w wybranej pasji</b><span>Sprawdź inne pasje.</span></div>'}`;
+    $('#w3-other', sheet).hidden = !r || items.length < 2; $('#w3-go', sheet).hidden = !r;
+  }
+  w3.addEventListener('click', (e) => { const c = e.target.closest('[data-tab]'); if (!c) return; tab = c.dataset.tab === 'p' ? 'p' : 'all'; idx = 0; renderW3(); });
+  $('#w3-other', sheet).addEventListener('click', () => { idx++; renderW3(); const card = $('.w3-card', w3); if (card) card.classList.add('is-in'); });
+  $('#w3-go', sheet).addEventListener('click', () => { const items = list(), r = items[idx % items.length]; if (r) finish([{ ...r, have: 0 }]); });
+  const reset = () => { passion = -1; tab = 'all'; idx = 0; $$('.w2-opt', w2).forEach((x) => { x.classList.remove('is-on'); x.setAttribute('aria-checked', 'false'); }); w2msg.classList.remove('is-on'); renderW3(); };
+  new MutationObserver(() => { if (sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] }); reset();
 }

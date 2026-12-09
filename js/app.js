@@ -288,6 +288,7 @@ const SECTIONS = () => [
   { id: 'onboarding', title: 'Onboarding', items: [
     { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['jasny', 'Jasny']] }] },
   { id: 'join', title: 'Rejestracja', items: [
+    { type: 'seg', label: 'Po aktywacji', get: () => scn('bc-join-flow', 'ours'), set: (v) => fire('bc-join-flow', v, 'bc-join-flow'), opts: [['ours', 'Nasza: od razu cele'], ['theirs', 'Obecna: powitanie']] },
     { type: 'seg', label: 'Bank karty', get: () => scn('bc-join-bank', 'velo'), set: (v) => fire('bc-join-bank', v, 'bc-join-bank'), opts: [['velo', 'VeloBank'], ['generic', 'Inny bank']] }] },
   { id: 'login', title: 'Logowanie', items: [
     { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'flat'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [['flat', 'Płaska pigułka z ikoną'], ['plate', 'Szara pigułka i element'], ['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']] },
@@ -459,13 +460,15 @@ function showStep(n) {
     p.classList.toggle('is-current', s === n);
     p.classList.toggle('is-past', s < n);
   });
-  stepBars.forEach((b, i) => { b.classList.toggle('is-done', i < n - 1); b.classList.toggle('is-on', i === n - 1); });
-  const st = $('#stepper-t'); if (st) st.textContent = `${Math.min(n, 3)} z 3`;
-  backBtn.hidden = n === 4;
+  // steps 5-7: the current app's welcome (variant "Obecna"), counted again 1 to 3
+  const k = n >= 5 ? n - 4 : n;
+  stepBars.forEach((b, i) => { b.classList.toggle('is-done', i < k - 1); b.classList.toggle('is-on', i === k - 1); });
+  const st = $('#stepper-t'); if (st) st.textContent = `${Math.min(k, 3)} z 3`;
+  backBtn.hidden = n === 4 || n === 5;
   $('#stepper').style.visibility = n === 4 ? 'hidden' : '';
 }
 
-join._nav = { depth: () => (step > 1 && step < 4 ? 1 : 0), cur: () => panes.find((p) => +p.dataset.step === step), prev: () => panes.find((p) => +p.dataset.step === step - 1), back: () => showStep(step - 1) };
+join._nav = { depth: () => ((step > 1 && step < 4) || step > 5 ? 1 : 0), cur: () => panes.find((p) => +p.dataset.step === step), prev: () => panes.find((p) => +p.dataset.step === step - 1), back: () => showStep(step - 1) };
 
 // Step 1 (the first 8 digits) is built by js/join.js from the shared components
 
@@ -501,7 +504,8 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
 /* ---------------- Login with the Karta / E-mail switch (js/login.js): demo keypad, date wheel, scan, code, Face ID or PIN ---------------- */
 const chromeLight = (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); };
 const homeP = import('./home.js').then(({ initHome }) => initHome({ root: $('#login').parentElement, chrome: chromeLight }));
-import('./join.js').then(({ initJoin, initJoinRest }) => { initJoin({ sheet: $('#join'), next: () => showStep(2), toast });
+import('./join.js').then(({ initJoin, initJoinRest, initWelcome }) => { initJoin({ sheet: $('#join'), next: () => showStep(2), toast });
+  initWelcome({ sheet: $('#join'), go: showStep, finish: (goals) => homeP.then((h) => { h.show(goals); dismissSheet(); setTimeout(() => { chromeLight(true); toast('Gotowe. Twój cel jest na pulpicie.'); }, 40); }) });
   initJoinRest({ sheet: $('#join'), go: showStep, toast, finish: (goals) => homeP.then((h) => { h.show(goals); dismissSheet(); setTimeout(() => { chromeLight(true); toast(goals.length === 1 ? 'Gotowe. Twój cel jest na pulpicie.' : 'Gotowe. Twoje cele są na pulpicie.'); }, 40); }) }); }).catch((e) => console.warn('join module unavailable', e));
 import('./waves.js').then(({ initWaves }) => initWaves({ onb, app })).catch((e) => console.warn('waves unavailable', e));
 Promise.all([import('./login.js'), homeP]).then(([{ initLogin }, home]) => initLogin({ home, sheet: $('#login'), toJoin: (d8) => { presentSheet('join'); if (d8) setTimeout(() => { const j = $('#join'); if (j._prefill) j._prefill(d8); }, 80); }, toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); } })).catch((e) => console.warn('login module unavailable', e));
@@ -511,7 +515,7 @@ window.__bc = {
   sections: SECTIONS,
   where() {
     const h = document.querySelector('.lg-home'); if (h && !h.hidden && !h.classList.contains('is-out')) return 'home';
-    if (openSheet === join) return step === 2 && join.dataset.j2 === 'data' ? 'join-data' : 'join-' + Math.min(step, 3);
+    if (openSheet === join) return step === 2 && join.dataset.j2 === 'data' ? 'join-data' : 'join-' + (step >= 5 ? step : Math.min(step, 3));
     const lg = $('#login'); if (openSheet === lg) return 'login-' + (lg._where ? lg._where() : 'main');
     return 'onb-' + idx;
   },

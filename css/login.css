@@ -1083,3 +1083,28 @@
 #join[data-j2="data"] .j2-bank, #join[data-j2="data"] #bank-go, #join[data-j2="data"] [data-step="2"] .sheet__note { display: none; }
 #join:not([data-j2="data"]) .j2-data, #join:not([data-j2="data"]) #data-go { display: none; }
 .j2-data .lg-chip[data-act="wheel"] { display: none; }
+
+/* ---------- the current app's welcome in our style (variant "Obecna") ---------- */
+.w1-list { margin-top: 8px; }
+.w2-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+.w2-opt { display: grid; justify-items: center; gap: 8px; padding: 16px 6px 14px; border-radius: 18px; background: var(--l-surface); color: var(--l-text); text-align: center;
+  box-shadow: inset 0 0 0 0 var(--mc-orange); transition: box-shadow 220ms var(--ease-out), background-color 220ms var(--ease-out), transform 160ms var(--ease-out); }
+.w2-opt:active { transform: scale(0.97); }
+.w2-opt b { font: 600 0.8125rem/1.25 var(--font-sans); }
+.w2-opt__ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #FFFFFF; color: var(--mc-orange); transition: background-color 220ms, color 220ms; }
+.w2-opt__ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.w2-opt.is-on { background: #FFF1E6; box-shadow: inset 0 0 0 2px var(--mc-orange); }
+.w2-opt.is-on .w2-opt__ic { background: var(--mc-orange); color: #FFFFFF; }
+.w3-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.w3-card { display: grid; gap: 10px; animation: tile-in 360ms var(--ease-out) both; }
+.w3-card__img { position: relative; display: block; aspect-ratio: 2 / 1; border-radius: 999px; overflow: hidden; background: var(--l-surface); transform: translateZ(0); }
+.w3-card__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.w3-card__prog { display: grid; gap: 8px; margin-top: 6px; font: 500 0.8125rem/1 var(--font-sans); color: var(--l-text-muted); }
+.w3-card__prog b { color: var(--l-text); }
+.w3-card__prog i { display: block; height: 6px; border-radius: 3px; background: var(--l-surface-2); overflow: hidden; }
+.w3-card__prog em { display: block; width: 6px; height: 100%; border-radius: 3px; background: var(--mc-orange); }
+.w3-card__name { font: 700 1.125rem/1.3 var(--font-sans); }
+.w3-card__desc { margin: 0; font: 500 0.875rem/1.5 var(--font-sans); color: var(--l-text-muted); }
+.w3-empty { display: grid; gap: 4px; padding: 28px 20px; border-radius: 18px; background: var(--l-surface); text-align: center; }
+.w3-empty b { font: 700 1rem/1.3 var(--font-sans); } .w3-empty span { font: 500 0.875rem/1.4 var(--font-sans); color: var(--l-text-muted); }
+.w3-other { justify-self: center; }
