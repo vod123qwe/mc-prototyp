@@ -1400,3 +1400,12 @@
   -webkit-mask-image: radial-gradient(140px 90px at 100% 0%, #000 12%, transparent 72%); mask-image: radial-gradient(140px 90px at 100% 0%, #000 12%, transparent 72%);
   opacity: 0; transition: opacity 600ms 200ms var(--ease-out); }
 .lg-result.is-on[data-kind="info"] .lg-result__in::after { opacity: 1; }
+
+/* ---------- lock screen, take 2 (Jarek, 09.12): content higher, a divider, the time with a bare icon, help in the header ---------- */
+[data-lg-step="locked"] .pane__scroll { justify-content: flex-start !important; }
+[data-lg-step="locked"] .sheet__body { padding-top: 0; }
+[data-lg-step="locked"] .lg-art { margin-top: -8px; }
+.lock-note { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 18px 4px 0; border-radius: 0; background: none; border-top: 1px solid var(--l-line); width: 100%; max-width: 320px; justify-self: center; }
+.lock-note__ic { width: 24px; height: 24px; background: none; color: var(--l-text); }
+.lock-note__ic svg { width: 24px; height: 24px; stroke-width: 1.7; }
+#login .lg-help { grid-column: 3; grid-row: 1; justify-self: end; }
