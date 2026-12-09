@@ -1154,3 +1154,10 @@ html.in-frame { --safe-top: 50px; --safe-bottom: 28px; }
 .onb .bgph { -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.85) 42%, transparent 86%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.85) 42%, transparent 86%); }
 .bgph::after { width: 400px; height: 400px; margin: -200px 0 0 -200px; background: radial-gradient(closest-side, rgba(20, 20, 19, 0.82) 0%, rgba(20, 20, 19, 0.6) 45%, rgba(20, 20, 19, 0.2) 75%, transparent 100%); }
 .bgph__img { background-position: center var(--fy, 40%); filter: brightness(0.78) saturate(0.95) sepia(0.1); }
+
+/* "Ze zdjęciem", round 2 (Jarek, 09.12: the shadow behind and the fade did not work): no dark disc any more;
+   the photo is evenly dimmed, softened in contrast, and dissolves into the page from the middle down */
+.onb .bgph { -webkit-mask-image: none; mask-image: none; }
+.bgph::after { left: 0; top: 0; width: auto; height: auto; margin: 0; inset: 0; border-radius: 0;
+  background: linear-gradient(to bottom, rgba(20, 20, 19, 0.30) 0%, rgba(20, 20, 19, 0.42) 38%, rgba(20, 20, 19, 0.82) 70%, var(--color-bg) 96%); }
+.bgph__img { filter: brightness(0.8) contrast(0.86) saturate(0.88) sepia(0.08); }
