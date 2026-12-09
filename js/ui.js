@@ -84,8 +84,8 @@ export const choiceSheet = ({ title, sub, options, cta, skip }) => `<div class="
   ${options.map((o, i) => `<button class="lg-opt" type="button" role="radio" aria-checked="${i === 0}" data-opt="${o.id}"><span class="lg-opt__ic">${o.icon}</span><span><b>${o.title}</b><small>${o.sub}</small></span><span class="lg-opt__radio"></span></button>`).join('')}
   <button class="btn btn--dark" type="button" data-act="biocta">${cta}</button><button class="lg-ghost" type="button" data-act="bioskip">${skip}</button></div></div>`;
 // sheets follow the finger: down moves them, up stretches them (rubber band), a flick or 90 px down closes
-export function dragSheet(rootEl, panel, onClose) { let g = null;
-  panel.addEventListener('pointerdown', (e) => { if (e.target.closest('button, input, .lg-wheel__cols')) return;
+export function dragSheet(rootEl, panel, onClose, { handle } = {}) { let g = null;
+  panel.addEventListener('pointerdown', (e) => { if (e.target.closest('button, input, .lg-wheel__cols') || (handle && !e.target.closest(handle))) return;
     g = { y: e.clientY, t: performance.now(), dy: 0, pb: parseFloat(getComputedStyle(panel).paddingBottom) }; rootEl.classList.add('is-drag'); panel.setPointerCapture(e.pointerId); });
   panel.addEventListener('pointermove', (e) => { if (!g) return; const dy = e.clientY - g.y; g.dy = dy;
     if (dy >= 0) { panel.style.transform = `translateY(${dy}px)`; panel.style.paddingBottom = ''; }

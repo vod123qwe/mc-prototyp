@@ -308,24 +308,15 @@
   <div class="devzone" id="devzone" aria-hidden="true"></div>
   <div class="panel" id="panel" hidden>
     <div class="panel__scrim" data-panel-close></div>
-    <div class="panel__card" role="dialog" aria-label="Panel prototypu">
-      <span class="panel__grab" aria-hidden="true"></span>
-      <div class="panel__tabs" role="tablist">
-        <button class="panel__tab" type="button" role="tab" data-tab="page">Ten ekran</button>
-        <button class="panel__tab" type="button" role="tab" data-tab="global">Globalne</button>
-      </div>
-      <div class="panel__pane" data-pane="page"><div id="panel-page"></div></div>
-      <div class="panel__pane" data-pane="global" hidden>
-        <p class="panel__group">Logowanie i rejestracja</p>
-        <div class="panel__opts" data-group="subs">
-          <button type="button" data-val="light"><b>Jasne, pełny ekran</b><small>Domyślne</small></button>
-          <button type="button" data-val="dark"><b>Ciemne</b><small>Kopia rezerwowa</small></button>
-        </div>
-        <button class="btn btn--secondary panel__reset" type="button" data-reset>Wyczyść ustawienia prototypu</button>
-      </div>
-      <div class="panel__actions">
-        <button class="btn btn--secondary" type="button" data-replay>Odtwórz intro</button>
-        <button class="btn btn--primary" type="button" data-panel-close>Gotowe</button>
+    <div class="panel__card" role="dialog" aria-label="Ustawienia prototypu">
+      <div class="panel__head"><span class="panel__grab" aria-hidden="true"></span>
+        <div class="panel__bar"><b>Ustawienia prototypu</b><button class="panel__done" type="button" data-panel-close>Gotowe</button></div></div>
+      <div class="panel__body">
+        <div id="panel-sections"></div>
+        <div class="pg"><p class="pg__title">Prototyp</p><div class="pg__box">
+          <button class="pg__row pg__row--act" type="button" data-replay>Odtwórz intro</button>
+          <button class="pg__row pg__row--act pg__row--danger" type="button" data-reset>Wyczyść ustawienia prototypu</button>
+        </div></div>
       </div>
     </div>
   </div>

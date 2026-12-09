@@ -274,7 +274,7 @@ document.addEventListener('touchstart', (e) => { if (e.touches.length === 2) two
 document.addEventListener('touchend', (e) => { if (twoT && e.touches.length === 0 && performance.now() - twoT < 400) { twoT = 0; openPanel(); } }, { passive: true });
 /* Prototype panel: this screen first, global settings next to it */
 const panel = $('#panel');
-let loginV = localStorage.getItem('bc-login-v2') || 'segment';   // the Karta / E-mail switch is the baseline (Jarek 09.12)
+let loginV = 'segment';   // the Karta / E-mail switch with fields is the login (Jarek 09.12); the older layouts stay in the code, out of the panel
 let cardV = localStorage.getItem('bc-card') || 'pole';
 function applyScreens() {
   $('#login').classList.toggle('login--lista', loginV === 'lista');
@@ -282,50 +282,41 @@ function applyScreens() {
   $('#join').classList.toggle('card--podglad', cardV === 'podglad');
 }
 applyScreens();
-const PAGES = {
-  onboarding: { title: 'Onboarding', get: () => preset, set: (v) => setPreset(v), opts: [
-    ['poswiata', 'Bez zdjęcia', 'Ciepła poświata za grafiką'],
-    ['zdjecie', 'Ze zdjęciem', 'Zdjęcie u góry, zanika ku środkowi'],
-    ['tlo', 'Lekkie tło', 'Dwa rozmyte koła pod slajdami'],
-    ['jasny', 'Jasny', 'Kremowy, terminal i pigułki w jasnej wersji'] ],
-    extras: [{ title: 'Tło: fale z kropek (jak na stronach Mastercard)', get: () => localStorage.getItem('bc-waves') || 'on', set: (v) => { localStorage.setItem('bc-waves', v); window.dispatchEvent(new Event('bc-waves')); }, opts: [
-      ['on', 'Włączone', 'W górnych rogach, płyną bardzo powoli'], ['off', 'Wyłączone', 'Samo tło, jak dotąd'] ] }] },
-  login: { title: 'Logowanie: wybór sposobu', get: () => loginV, set: (v) => { loginV = v; localStorage.setItem('bc-login-v2', v); applyScreens(); }, opts: [
-    ['kafle', 'Duże kafle z ikonami', 'Wcześniejsza wersja'],
-    ['lista', 'Lista z obrysem', 'Zwarta, pierwsza wersja'],
-    ['pigulki', 'Duże pigułki', 'Jak przyciski Mastercard'],
-    ['glowny', 'Jeden główny sposób', 'Karta jako przycisk, e-mail jako link'],
-    ['segment', 'Przełącznik i pola', 'Wyjściowy: karta lub e-mail, od razu formularz'] ],
-    extras: [{ title: 'Pola: etykieta', get: () => localStorage.getItem('bc-login-fl') || 'above', set: (v) => { localStorage.setItem('bc-login-fl', v); window.dispatchEvent(new Event('bc-login-fl')); }, opts: [
-      ['above', 'Nad polem', 'Etykieta stoi nad polem'], ['inside', 'W polu, przeskakuje w górę', 'Jak w ALAB: po dotknięciu etykieta idzie na górę pola'] ] },
-      { title: 'Karta czy e-mail: kontrolka', get: () => localStorage.getItem('bc-login-sw') || 'segment', set: (v) => { localStorage.setItem('bc-login-sw', v); window.dispatchEvent(new Event('bc-login-sw')); }, opts: [
-      ['segment', 'Przełącznik', 'Dwie połówki w pigułce'], ['tabs', 'Zakładki', 'Podkreślenie, jak na stronach Mastercard'], ['link', 'Link pod przyciskiem', 'Karta na start, e-mail jako druga droga'], ['tiles', 'Kafelki', 'Dwie opcje z ikoną'] ] },
-      { title: 'Scenariusz testowy (przełącznik i pola)', get: () => localStorage.getItem('bc-login-sc') || 'ok', set: (v) => { localStorage.setItem('bc-login-sc', v); }, opts: [
-      ['ok', 'Poprawne dane', 'Dowolne 16 cyfr, potem kod z powiadomienia'], ['badnum', 'Zły numer karty', 'Błąd w polu po 16 cyfrach'], ['notin', 'Karta spoza programu', 'Baner nad polami'],
-      ['mismatch', 'Dane się nie zgadzają', 'Komunikat bez wskazania pola'], ['locked', 'Za dużo prób', 'Blokada po drugiej próbie'] ] }] },
-  card: { title: 'Rejestracja: pole karty', get: () => cardV, set: (v) => { cardV = v; localStorage.setItem('bc-card', v); applyScreens(); }, opts: [
-    ['pole', 'Minimalne pole', 'Obecne, sygnet pojawia się w polu'],
-    ['podglad', 'Pole z podglądem karty', 'Szkic karty wypełnia się cyframi'] ] },
-};
+// The prototype panel: one scrolling list, grouped by screen, the screen you are on first.
+// Short choices are segments, longer ones a list with a tick, on/off a switch.
+const scn = (k, d) => localStorage.getItem(k) || d;
+const fire = (k, v, ev) => { localStorage.setItem(k, v); window.dispatchEvent(new Event(ev)); };
+const SECTIONS = () => [
+  { id: 'onboarding', title: 'Onboarding', items: [
+    { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['tlo', 'Lekkie tło'], ['jasny', 'Jasny']] },
+    { type: 'toggle', label: 'Fale z kropek w tle', get: () => scn('bc-waves', 'on') === 'on', set: (on) => fire('bc-waves', on ? 'on' : 'off', 'bc-waves') }] },
+  { id: 'login', title: 'Logowanie', items: [
+    { type: 'list', label: 'Karta czy e-mail', get: () => scn('bc-login-sw', 'segment'), set: (v) => fire('bc-login-sw', v, 'bc-login-sw'), opts: [['segment', 'Przełącznik'], ['tabs', 'Zakładki'], ['link', 'Link pod przyciskiem'], ['tiles', 'Kafelki z ikoną']] },
+    { type: 'seg', label: 'Etykieta pól', get: () => scn('bc-login-fl', 'above'), set: (v) => fire('bc-login-fl', v, 'bc-login-fl'), opts: [['above', 'Nad polem'], ['inside', 'W polu']] },
+    { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'ok'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['ok', 'Poprawne dane'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób']] }] },
+  { id: 'card', title: 'Rejestracja', items: [
+    { type: 'seg', label: 'Pole karty', get: () => cardV, set: (v) => { cardV = v; localStorage.setItem('bc-card', v); applyScreens(); }, opts: [['pole', 'Minimalne'], ['podglad', 'Z podglądem']] }] },
+  { id: 'global', title: 'Ogólne', items: [
+    { type: 'seg', label: 'Logowanie i rejestracja', get: () => (darkSubs ? 'dark' : 'light'), set: setSubs, opts: [['light', 'Jasne'], ['dark', 'Ciemne']] }] },
+];
 function currentPage() {
   if (!openSheet) return 'onboarding';
   if (openSheet.id === 'login') return 'login';
-  if (openSheet.id === 'join' && step === 1) return 'card';
+  if (openSheet.id === 'join') return 'card';
   return null;
 }
-function renderPanel(tab) {
-  const conf = PAGES[currentPage()];
-  tab = tab || (conf ? 'page' : 'global');
-  $$('.panel__tab', panel).forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-  $$('.panel__pane', panel).forEach((p) => (p.hidden = p.dataset.pane !== tab));
-  const box = $('#panel-page');
-  if (conf) {
-    box.innerHTML = `<p class="panel__group">${conf.title}</p><div class="panel__opts">${conf.opts.map(([v, t, d]) => `<button type="button" data-val="${v}" aria-pressed="${conf.get() === v}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`;
-    (conf.extras || []).forEach((ex, n) => box.insertAdjacentHTML('beforeend', `<p class="panel__group">${ex.title}</p><div class="panel__opts" data-extra="${n}">${ex.opts.map(([v, t, d]) => `<button type="button" data-val="${v}" aria-pressed="${ex.get() === v}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`));
-    $$('.panel__opts:not([data-extra]) button', box).forEach((b) => b.addEventListener('click', () => { conf.set(b.dataset.val); renderPanel('page'); }));
-    $$('[data-extra] button', box).forEach((b) => b.addEventListener('click', () => { conf.extras[+b.parentElement.dataset.extra].set(b.dataset.val); renderPanel('page'); }));
-  } else box.innerHTML = '<p class="panel__empty">Ten ekran nie ma jeszcze wariantów. Ustawienia globalne są w drugiej zakładce.</p>';
-  $$('[data-group="subs"] button', panel).forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.val === 'dark') === darkSubs)));
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function renderPanel() {
+  const here = currentPage(), list = SECTIONS(), items = [];
+  list.sort((a, b) => (b.id === here) - (a.id === here));
+  $('#panel-sections').innerHTML = list.map((sec) => `<div class="pg"><p class="pg__title">${sec.title}${sec.id === here ? '<span class="pg__here">Ten ekran</span>' : ''}</p><div class="pg__box">${sec.items.map((it) => {
+    const i = items.push(it) - 1, cur = it.get();
+    if (it.type === 'toggle') return `<button class="pg__row pg__toggle" type="button" role="switch" aria-checked="${cur}" data-i="${i}">${it.label}<span class="pg__sw"></span></button>`;
+    if (it.type === 'seg') return `<div class="pg__item"><p class="pg__label">${it.label}</p><div class="pg__seg">${it.opts.map(([v, t]) => `<button type="button" data-i="${i}" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div></div>`;
+    return `<div class="pg__item"><p class="pg__label">${it.label}</p><div class="pg__list">${it.opts.map(([v, t]) => `<button class="pg__row" type="button" data-i="${i}" data-v="${v}" aria-pressed="${cur === v}">${t}${TICK}</button>`).join('')}</div></div>`;
+  }).join('')}</div></div>`).join('');
+  $$('#panel-sections [data-i]').forEach((el) => el.addEventListener('click', () => { const it = items[+el.dataset.i];
+    if (it.type === 'toggle') it.set(!it.get()); else it.set(el.dataset.v); renderPanel(); }));
 }
 function setPreset(v) {
   preset = v; localStorage.setItem('bc-preset-v2', v); bgMode = PRESETS[v][1];
@@ -337,18 +328,18 @@ function setVariant(v) {
   else if (hero) hero.stop();
   if (card3d) syncCard();
 }
-function setSubs(v) { darkSubs = v === 'dark'; localStorage.setItem('bc-subs', v); renderPanel('global'); }
+function setSubs(v) { darkSubs = v === 'dark'; localStorage.setItem('bc-subs', v); }
 function openPanel() {
   if (navigator.vibrate) navigator.vibrate(10);
   renderPanel(); panel.hidden = false; paused = true;
   requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open')));
 }
 function closePanel() { panel.classList.remove('is-open'); paused = false; setTimeout(() => (panel.hidden = true), 420); }
-$$('.panel__tab', panel).forEach((b) => b.addEventListener('click', () => renderPanel(b.dataset.tab)));
-$$('[data-group="subs"] button', panel).forEach((b) => b.addEventListener('click', () => setSubs(b.dataset.val)));
+// pull the header down to close, like any iOS sheet
+import('./ui.js').then(({ dragSheet }) => dragSheet(panel, $('.panel__card', panel), closePanel, { handle: '.panel__head' }));
 $$('[data-panel-close]', panel).forEach((b) => b.addEventListener('click', closePanel));
 panel.querySelector('[data-replay]').addEventListener('click', () => { closePanel(); setTimeout(playIntro, 320); });
-panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-preset', 'bc-preset-v2', 'bc-variant-v3', 'bc-variant-v2', 'bc-variant', 'bc-login', 'bc-login-v2', 'bc-card', 'bc-subs', 'bc-bg', 'bc-s1', 'bc-txt', 'bc-wave', 'bc-dust'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
+panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-preset', 'bc-preset-v2', 'bc-variant-v3', 'bc-variant-v2', 'bc-variant', 'bc-login', 'bc-login-v2', 'bc-card', 'bc-subs', 'bc-bg', 'bc-s1', 'bc-txt', 'bc-wave', 'bc-dust', 'bc-waves', 'bc-login-sw', 'bc-login-fl', 'bc-login-sc'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
 // Fallback for the status-bar tap: long press on the header of the light screens
 $$('.sheet__top').forEach((h) => {
   let t = 0;
