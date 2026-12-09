@@ -85,7 +85,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
       options: [{ id: 'face', icon: IC.face, title: 'Face ID', sub: 'Jedno spojrzenie i jesteś w środku' }, { id: 'pin', icon: IC.pin, title: 'PIN aplikacji', sub: '4 cyfry, gdy wolisz bez skanu twarzy' }] }) +
     alertBox({ title: 'Czy zezwolić aplikacji „Bezcenne Chwile” na używanie Face ID?', body: 'Logujesz się jednym spojrzeniem, bez karty i daty.', no: 'Nie pozwalaj', ok: 'OK' }) +
     hud() + note() +
-    noticeSheet({ id: 'notin', title: 'Ta karta jeszcze nie zbiera punktów', sub: 'Możesz dołączyć nią do programu. Jeśli masz kartę, która już zbiera punkty, zaloguj się nią.', cta: 'Dołącz tą kartą', skip: 'Wpisz inną kartę' }));
+    noticeSheet({ id: 'notin', title: 'Ta karta jeszcze nie zbiera punktów', sub: 'Możesz ją zarejestrować w Bezcennych Chwilach. Jeśli masz kartę, która już zbiera punkty, zaloguj się nią.', cta: 'Zarejestruj tę kartę', skip: 'Wpisz inną kartę' }));
 
   const wheel = $('.lg-wheel', sheet), scan = $('.lg-scan', sheet), bio = $('.lg-sheet:not(.lg-notice)', sheet), notice = $('[data-notice="notin"]', sheet), alertEl = $('.ios-alert', sheet), hudEl = $('.ios-hud', sheet), noteEl = $('.ios-note', sheet);
   // overlays must not start the cover's edge swipe
