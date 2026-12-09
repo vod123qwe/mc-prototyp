@@ -544,3 +544,35 @@
 .lg-switch--tabs .lg-switch__ic svg { width: 20px; height: 20px; }
 /* the PIN / CVC note in the middle */
 #login .hint { justify-content: center; text-align: center; }
+
+/* ---------- v10 (Jarek, 09.12) ---------- */
+/* fields 60 px */
+.lg-box, .lg-fl .lg-box { min-height: 60px; }
+.lg-fl .lg-box { height: 60px; }
+
+/* the message lives under the fields, above Zaloguj się; closed it takes no room (it cancels the grid gap above it) */
+.lg-banner-wrap { margin-top: calc(-1 * var(--space-4)); }
+.lg-banner__in { grid-template-columns: 24px 1fr; align-items: center; gap: 12px; margin: 4px 0 0; padding: 14px 16px; }
+.lg-banner__ic { width: 24px; height: 24px; border-radius: 0; background: none; color: var(--l-error); display: block; align-self: center; }
+.lg-banner__ic svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.lg-banner__txt { display: grid; gap: 4px; }
+.lg-banner__in p { font: 600 0.875rem/1.4 var(--font-sans); }
+.lg-banner__txt button { justify-self: start; padding: 2px 0; }
+.lg-banner-wrap.is-info .lg-banner__in { background: #FFF3EA; }
+.lg-banner-wrap.is-info .lg-banner__ic { color: var(--l-accent-text); }
+
+/* a button waiting for the server: a small loader instead of the label, same size */
+.btn { position: relative; }
+.btn.is-busy { pointer-events: none; }
+.btn.is-busy > span, .btn.is-busy { color: transparent; }
+.lg-submit.is-busy span { animation: none; }
+.btn.is-busy::after { content: ''; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3); border-top-color: #FFFFFF; animation: lg-spin 700ms linear infinite; }
+@keyframes lg-spin { to { transform: rotate(360deg); } }
+
+/* scan: on a phone the camera opens at once (black while it starts); the drawn card and haze only without a camera */
+.lg-scan:not(.no-cam) .lg-scan__card { display: none; }
+.lg-scan:not(.no-cam):not(.has-cam)::before { background: #000; filter: none; animation: none; }
+.lg-scan__video { transition-duration: 200ms; }
+/* the action sits under the text, not beside it */
+.lg-banner__txt button { grid-column: auto; }

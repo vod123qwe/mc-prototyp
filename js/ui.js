@@ -74,8 +74,17 @@ export function modeSwitch(v = 'tabs') { if (v === 'link') return '';
 export function syncSwitch(el, mode) { if (!el) return; el.classList.toggle('is-mail', mode === 'mail'); $$('[data-mode]', el).forEach((x) => x.setAttribute('aria-selected', String(x.dataset.mode === mode))); }
 
 /* ---------- Banner above the fields ---------- */
-export const banner = () => '<div class="lg-banner-wrap"><div class="lg-banner"><div class="lg-banner__in"><span class="lg-banner__ic">!</span><p></p><button type="button" hidden></button></div></div></div>';
-export function showBanner(wrap, text, action, fn) { if (!text) { wrap.classList.remove('is-on'); return; } const b = $('button', wrap); $('p', wrap).textContent = text; b.hidden = !action; b.textContent = action || ''; b.onclick = fn || null; wrap.classList.add('is-on'); }
+// a message under the fields: 'info' (warm, an i) for things that are not the user's mistake, 'error' (red, an !) for those that are
+const MSG_IC = {
+  info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M12 11v5.5M12 7.6v.2"/></svg>',
+  error: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M12 7.5V13M12 16.4v.2"/></svg>',
+};
+export const banner = () => '<div class="lg-banner-wrap" role="status" aria-live="polite"><div class="lg-banner"><div class="lg-banner__in"><span class="lg-banner__ic"></span><div class="lg-banner__txt"><p></p><button type="button" hidden></button></div></div></div></div>';
+export function showBanner(wrap, text, action, fn, kind = 'error') { if (!text) { wrap.classList.remove('is-on'); return; } const b = $('button', wrap);
+  wrap.classList.toggle('is-info', kind === 'info'); $('.lg-banner__ic', wrap).innerHTML = MSG_IC[kind] || MSG_IC.error;
+  $('p', wrap).textContent = text; b.hidden = !action; b.textContent = action || ''; b.onclick = fn || null; wrap.classList.add('is-on'); }
+// a button that is waiting for the server shows a small loader instead of its label
+export function busy(btn, on) { btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', String(on)); }
 
 /* ---------- Bottom sheets: date wheel and a choice sheet ---------- */
 export const wheelSheet = (title = 'Data urodzenia', sub = 'Sprawdzimy ją razem z numerem karty.') => `<div class="lg-wheel" aria-hidden="true"><div class="lg-wheel__scrim"></div><div class="lg-wheel__sheet lg-dragpanel"><div class="lg-wheel__grab lg-handle"></div>

@@ -8,7 +8,7 @@
 // Navigation follows iOS: the login is a full-screen cover (X closes all of it), inner steps are pushed
 // (back chevron and the left-edge swipe go one step back).
 import { $, $$, IC, wait, buzz, digits, fmtCard, fmtDate, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, shake,
-  modeSwitch, syncSwitch, bindChoice, banner, showBanner as setBanner, wheelSheet, choiceSheet, createWheel, dragSheet, alertBox, hud, runHud, note, bindNote } from './ui.js';
+  modeSwitch, syncSwitch, bindChoice, banner, showBanner as setBanner, busy, wheelSheet, choiceSheet, createWheel, dragSheet, alertBox, hud, runHud, note, bindNote } from './ui.js';
 
 // Test scenarios (prototype panel): the answer after Zaloguj się. Age, impossible dates, a bad e-mail
 // and a wrong code come from what is typed. The scan reads the scenario's card (it cannot read a real one).
@@ -28,12 +28,13 @@ const BAD_CARD = 'To nie wygląda na numer karty. Sprawdź cyfry albo zeskanuj k
 export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   const block = $('.lv--segment', sheet); if (!block) return;
   block.innerHTML = '';
-  block.insertAdjacentHTML('beforeend', `<div class="lg-switch-slot"></div>${banner()}
+  block.insertAdjacentHTML('beforeend', `<div class="lg-switch-slot"></div>
     <div class="lg-panes">
       <div class="lg-pane" data-lg-pane="card">${field({ f: 'card', label: 'Numer karty', kind: 'card', name: 'bc-demo-n' })}${field({ f: 'date', label: 'Data urodzenia', kind: 'date', name: 'bc-demo-d' })}</div>
       <div class="lg-pane" data-lg-pane="mail" aria-hidden="true">${field({ f: 'email', label: 'E-mail', kind: 'email', name: 'bc-demo-mail' })}${field({ f: 'pass', label: 'Hasło', kind: 'password', name: 'bc-demo-pass' })}
         <button class="lg-link" type="button" data-act="forgot">Nie pamiętasz hasła?</button></div>
     </div>
+    ${banner()}
     <button class="btn btn--dark lg-submit" type="button"><span>Zaloguj się</span></button>
     <button class="lg-link lg-swap" type="button" data-act="swap" hidden></button>`);
 
@@ -75,7 +76,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   $$('.pane__scroll', sheet).forEach((el) => lockScroll(el, true));
 
   const F = {}; $$('.lg-field', sheet).forEach((el) => { F[el.dataset.f] = { el, inp: $('.lg-in', el) }; });
-  const bannerEl = $('.lg-banner-wrap', block), showBanner = (t, a, fn) => setBanner(bannerEl, t, a, fn);
+  const bannerEl = $('.lg-banner-wrap', block), showBanner = (t, a, fn, kind) => setBanner(bannerEl, t, a, fn, kind);
   const submit = $('.lg-submit', block), backBtn = $('[data-step-back]', sheet);
   const S = sheet._lg = { card: '', date: '', email: '', pass: '', remail: '', reveal: false, fresh: false, mode: 'card', code: '', codeTarget: '', pin: '', pin1: '', pinShow: false, stack: [], tries: 0, autofilled: false };
   const msg = (f, text, info) => fieldMsg(F[f].el, text, info);
@@ -135,7 +136,8 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     if (act === 'scan') openScan(); else if (act === 'reveal') { const shown = S.reveal || S.fresh; S.reveal = !shown; S.fresh = false; cardView(); } else if (act === 'swap') setMode(S.mode === 'card' ? 'mail' : 'card');
     else if (act === 'wheel') openWheel();
     else if (act === 'forgot') { blurAll(); stopKc(); S.remail = S.email; F.remail.inp.value = S.email; msg('remail', ''); go('reset'); }
-    else if (act === 'sendlink') { if (current() === 'sent') return toast('Wysłaliśmy link jeszcze raz'); blurAll(); const er = mailError(S.remail); if (er) { msg('remail', er); buzz(20); return; } go('sent'); }
+    else if (act === 'sendlink') { if (current() === 'sent') return toast('Wysłaliśmy link jeszcze raz'); blurAll(); const er = mailError(S.remail); if (er) { msg('remail', er); buzz(20); return; }
+      busy(a, true); setTimeout(() => { busy(a, false); go('sent'); }, 700); }
     else if (act === 'openmail') toast('Tu otworzy się aplikacja poczty');
     else if (act === 'tomail') { backTo(); setMode('mail'); } else if (act === 'helpline') toast('Infolinia programu: 22 000 00 00');
     else if (act === 'resend') resend(); else if (act === 'pinshow') { S.pinShow = !S.pinShow; a.textContent = S.pinShow ? 'Ukryj cyfry' : 'Pokaż cyfry'; renderPin(); }
@@ -179,10 +181,10 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     if (S.mode === 'mail') out = 'bio'; else if (k === 'notin') out = 'notin'; else if (k === 'locked') { S.tries++; out = S.tries >= 2 ? 'locked' : 'mismatch'; } else if (k === 'mismatch') out = 'mismatch';
     // the code field takes the focus inside this tap, so the keyboard stays up for the next step
     if (out === 'code') { prepCode(); codeIn.focus({ preventScroll: true }); } else blurAll();
-    submit.classList.add('is-busy'); $('span', submit).textContent = 'Sprawdzamy';
-    setTimeout(() => { submit.classList.remove('is-busy'); $('span', submit).textContent = 'Zaloguj się';
+    busy(submit, true);
+    setTimeout(() => { busy(submit, false);
       if (out === 'bio') return openBio();
-      if (out === 'notin') return showBanner('Ta karta nie jest jeszcze w programie. Sprawdź numer albo dołącz tą kartą.', 'Dołącz tą kartą', () => toJoin());
+      if (out === 'notin') return showBanner('Ta karta nie jest jeszcze w Bezcennych Chwilach. Możesz nią dołączyć do programu.', 'Dołącz tą kartą', () => toJoin(), 'info');
       if (out === 'locked') return go('locked');
       if (out === 'mismatch') return showBanner('Numer karty albo data urodzenia się nie zgadzają. Sprawdź oba pola.', 'Zaloguj się e-mailem', () => setMode('mail'));
       go('code'); }, 750); });
@@ -290,12 +292,12 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     if (run !== scanRun) return; scanT.textContent = 'Umieść kartę w ramce';
     while (run === scanRun) { const c = grab(); if (c) { try { const { data } = await w.recognize(c); if (run !== scanRun) return; S.ocrText = data.text; /* last read, for checks */ const n = findCard(data.text || ''); if (n) return found(n, true); } catch (e) {} } await wait(160); } }
   function found(n, cam) { scanned = n; scanNum.textContent = fmtCard(n); scanT.textContent = 'Sprawdź numer'; scan.classList.add('is-found'); buzz(15); if (cam) video.pause(); }
-  function openScan() { blurAll(); scan.classList.remove('is-found', 'torch'); scanNum.textContent = ''; scanned = ''; scan.classList.add('is-open'); scan.setAttribute('aria-hidden', 'false');
+  function openScan() { blurAll(); scan.classList.remove('is-found', 'torch', 'no-cam'); scanNum.textContent = ''; scanned = ''; scan.classList.add('is-open'); scan.setAttribute('aria-hidden', 'false');
     const run = ++scanRun; clearTimeout(S.scanT);
     startCam().then((cam) => { if (run !== scanRun) return;
       if (cam) scanLoop(run);
-      // no camera (a computer, or access refused): the test scenario's card stands in
-      else S.scanT = setTimeout(() => { if (run === scanRun) found(scenario().card, false); }, 1700); }); }
+      // no camera (a computer, or access refused): the drawn card and the test scenario's number stand in
+      else { scan.classList.add('no-cam'); } if (!cam) S.scanT = setTimeout(() => { if (run === scanRun) found(scenario().card, false); }, 1700); }); }
   function rescan() { scan.classList.remove('is-found'); scanNum.textContent = ''; scanned = ''; const run = ++scanRun; if (stream) { video.play().catch(() => {}); scanLoop(run); } else S.scanT = setTimeout(() => { if (run === scanRun) found(scenario().card, false); }, 1700); }
   function closeScan(use) { scanRun++; clearTimeout(S.scanT); scan.classList.remove('is-open'); scan.setAttribute('aria-hidden', 'true'); stopCam(); torch(false);
     if (use && scanned) { S.card = scanned; S.fresh = true; S.reveal = false; msg('card', ''); showBanner(''); cardView();
