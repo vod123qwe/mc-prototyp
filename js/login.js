@@ -89,7 +89,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     const v = hide ? '•••• ' + d.slice(-4) : fmtCard(d); if (cardIn.value !== v) cardIn.value = v;
     F.card.el.classList.toggle('has-mark', /^[25]/.test(d));
     $('[data-act="scan"]', F.card.el).hidden = d.length > 0;
-    const rv = $('[data-act="reveal"]', F.card.el); rv.hidden = !(d.length === 16 && !focused); rv.textContent = hide ? 'Pokaż' : 'Ukryj'; }
+    const rv = $('[data-act="reveal"]', F.card.el); rv.hidden = !(d.length === 16 && !focused); rv.textContent = hide ? 'Pokaż' : 'Ukryj'; cardIn._ghost && cardIn._ghost(); }
   // unmasked on focus: the cursor goes to the end, unless typing has already started
   cardIn.addEventListener('focus', () => { const was = cardIn.value; cardView(); if (cardIn.value === was) return; const v = cardIn.value, end = () => { if (cardIn.value === v) try { cardIn.setSelectionRange(v.length, v.length); } catch (e) {} }; end(); setTimeout(end, 0); });
   cardIn.addEventListener('blur', cardView);
@@ -102,7 +102,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     const dt = new Date(yr, mon - 1, day); if (mon < 1 || mon > 12 || dt.getDate() !== day || yr < 1900) return 'Taki dzień nie istnieje. Sprawdź datę.';
     const now = new Date(); let age = now.getFullYear() - yr; if (now.getMonth() < mon - 1 || (now.getMonth() === mon - 1 && now.getDate() < day)) age--;
     if (age < 18) return 'Program jest dla osób od 18 lat. Sprawdź rok urodzenia.'; return ''; }
-  const dateView = () => { const v = fmtDate(S.date); if (dateIn.value !== v) dateIn.value = v; };
+  const dateView = () => { const v = fmtDate(S.date); if (dateIn.value !== v) dateIn.value = v; dateIn._ghost && dateIn._ghost(); };
   bindMasked(dateIn, 8, fmtDate, (d) => { S.date = d; msg('date', ''); showBanner(''); if (S.fresh) { S.fresh = false; msg('card', ''); cardView(); }
     if (d.length === 8) { const e = dateError(d); if (e) msg('date', e); } });
   dateIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); dateIn.blur(); } });

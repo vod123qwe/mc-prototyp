@@ -40,12 +40,17 @@ export function field({ f, label, kind = 'email', name, placeholder, enter }) { 
   // With the label inside (.lg-fl), an empty unfocused field shows the label in the middle at body size;
   // with the label above, the outer label is used instead. The box never changes its height.
   return `<div class="lg-field" data-f="${f}"><span class="lg-label">${label}</span>
-    <label class="lg-box"><span class="lg-fld"><span class="lg-flabel" aria-hidden="true">${label}</span><input class="${k.cls}" ${attrs} name="${name || 'bc-demo-' + f}" placeholder="${placeholder || k.ph}" ${IN} aria-label="${label}"></span>${k.after}</label>
+    <label class="lg-box"><span class="lg-fld"><span class="lg-flabel" aria-hidden="true">${label}</span><span class="lg-inwrap"><input class="${k.cls}" ${attrs} name="${name || 'bc-demo-' + f}" placeholder="${placeholder || k.ph}" ${kind === 'card' || kind === 'date' ? `data-mask="${placeholder || k.ph}"` : ''} ${IN} aria-label="${label}"><span class="lg-mask" aria-hidden="true"><i></i><b></b></span></span></span>${k.after}</label>
     <div class="lg-msg"><p></p></div></div>`; }
 // message under a field: error (red frame) or info
 export function fieldMsg(el, text, info) { const m = $('.lg-msg', el); if (text) { $('p', m).textContent = text; m.classList.toggle('is-info', !!info); m.classList.add('is-on'); el.classList.toggle('is-error', !info); } else { m.classList.remove('is-on'); el.classList.remove('is-error'); } }
 // a numeric field with a mask (card, date)
-export function bindMasked(inp, max, fmt, onChange) { inp.addEventListener('input', () => onChange(maskInput(inp, max, fmt))); }
+export function bindMasked(inp, max, fmt, onChange) { inp.addEventListener('input', () => onChange(maskInput(inp, max, fmt))); if (inp.dataset.mask) bindGhost(inp, inp.dataset.mask); }
+// the rest of the mask shows in grey right after what is typed, so you see how much is missing (card, date)
+export function bindGhost(inp, mask) { const g = inp.parentElement.querySelector('.lg-mask'); if (!g) return; const [typed, rest] = g.children;
+  const paint = () => { const v = inp.value, on = document.activeElement === inp && v && !v.includes('•') && v.length < mask.length;
+    typed.textContent = on ? v : ''; rest.textContent = on ? mask.slice(v.length) : ''; };
+  ['input', 'focus', 'blur'].forEach((e) => inp.addEventListener(e, paint)); inp._ghost = paint; paint(); }
 // Pokaż / Ukryj on a password field; the tap never takes the keyboard away
 export function bindShowPass(el) { const inp = $('.lg-in', el), chip = $('[data-act="showpass"]', el); let on = false;
   const view = () => { inp.type = on ? 'text' : 'password'; chip.hidden = !inp.value; chip.textContent = on ? 'Ukryj' : 'Pokaż'; };

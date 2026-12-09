@@ -576,3 +576,13 @@
 .lg-scan__video { transition-duration: 200ms; }
 /* the action sits under the text, not beside it */
 .lg-banner__txt button { grid-column: auto; }
+
+/* ---------- the rest of the mask in grey while typing (card, date) ---------- */
+.lg-inwrap { position: relative; display: flex; min-width: 0; }
+.lg-inwrap .lg-in { position: relative; z-index: 1; width: 100%; }
+.lg-mask { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; padding: 0 2px; white-space: pre; overflow: hidden; pointer-events: none;
+  font: 600 1.125rem/1.2 var(--font-sans); color: var(--l-placeholder); }
+.lg-mask i { font-style: normal; color: transparent; }
+.lg-mask b { font-weight: inherit; }
+.lg-in--num + .lg-mask { font-size: 1.0625rem; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.lg-fl .lg-mask { font-size: 1.0625rem; line-height: 20px; }
