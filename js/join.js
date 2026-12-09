@@ -1,7 +1,7 @@
 // Joining, step 1: the first 8 digits of the card. Built from the components in ui.js, like the login.
 // Nothing is greyed out: Dalej always answers (how many digits are missing, or the result of the check).
 // The check runs by itself once 8 digits are in. For the prototype the first digit picks the answer, as in the login:
-// 1 a card we do not recognise, 2 a bank not in the programme yet, 3 a kind of card that does not collect points, 4 a Visa (as in life), 5-9 take part.
+// 1 a card we do not recognise, 2 a bank not in the programme yet, 3 a kind of card that does not collect points, 4 not a Mastercard, 5-9 take part.
 import { $, $$, field, fieldMsg, bindMasked, fmtCard, buzz, busy, result, showResult } from './ui.js';
 import { REWARDS, CATS, CAT_IC } from './home.js';
 
@@ -10,7 +10,8 @@ const RULES = {
   1: ['Nie rozpoznajemy tej karty', 'Sprawdź pierwsze cyfry albo listę banków w programie.', 'card-q'],
   2: ['Ten bank nie bierze jeszcze udziału', 'Sprawdź listę banków w programie albo spróbuj karty z innego banku.', 'bank'],
   3: ['Ten rodzaj karty nie zbiera punktów', 'Spróbuj innej swojej karty Mastercard.', 'card-off'],
-  4: ['To karta Visa', 'Program działa z kartami Mastercard. Spróbuj innej karty.', 'excl'],
+  // generic, without naming the other network (Jarek, 09.12)
+  4: ['To nie jest karta Mastercard', 'Program działa tylko z kartami Mastercard. Spróbuj innej karty.', 'excl'],
 };
 
 export function initJoin({ sheet, next }) {
@@ -30,7 +31,8 @@ export function initJoin({ sheet, next }) {
 
   let S = { d: '', checked: '', ok: false, t: 0 };
   // the card's network shows as soon as the first digit is in: 4 is a Visa, 1 is unknown, the rest a Mastercard
-  const net = (d) => { fieldEl.classList.toggle('has-visa', d[0] === '4'); fieldEl.classList.toggle('has-mark', !!d[0] && !'14'.includes(d[0])); };
+  // no other network's name or mark: 1 and 4 show nothing, the rest the Mastercard mark
+  const net = (d) => { fieldEl.classList.toggle('has-mark', !!d[0] && !'14'.includes(d[0])); };
   const clearState = () => { fieldMsg(fieldEl, ''); fieldEl.classList.remove('is-error', 'is-checking'); net(S.d); showResult(res); };
   function check(d) {
     clearTimeout(S.t); fieldEl.classList.add('is-checking'); showResult(res);
