@@ -14,6 +14,21 @@ const RULES = {
   4: ['To nie jest karta Mastercard', 'Program działa tylko z kartami Mastercard. Spróbuj innej karty.', 'excl'],
 };
 
+/* ---------- the bank the card belongs to and how joining goes there (Jarek, 09.12: an instruction per bank) ----------
+   VeloBank: from our recording of its app (Figma As-is 5:258-5:339); the entry sits in the card's details. */
+const BI = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const B_IC = { card: BI('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>'), star: BI('<path d="M12 4l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.9l-4.6 2.4.9-5.2-3.8-3.6 5.2-.7z"/>'),
+  doc: BI('<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.8 13l1.8 1.8 3.4-3.6"/>'), lock: BI('<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5M12 14.5v2"/>') };
+export const BANKS = {
+  velo: { name: 'VeloBank', cta: 'Otwórz aplikację VeloBanku', lead: 'W VeloBanku program nazywa się VeloChwile. Potwierdzisz go w czterech krokach.', steps: [
+    ['card', 'Otwórz szczegóły karty Mastercard', 'W aplikacji VeloBanku'], ['star', 'Wybierz Program VeloChwile', 'Przy karcie, opcja Aktywuj'],
+    ['doc', 'Zaakceptuj zgody i wybierz kartę', 'Regulamin i przekazanie danych do Mastercard'], ['lock', 'Potwierdź PIN-em', 'Tak samo jak przelew']] },
+  generic: { name: 'Bank Przykładowy', cta: 'Otwórz aplikację banku', lead: 'Dołączenie do programu potwierdzasz w swoim banku. To trzy krótkie kroki.', steps: [
+    ['doc', 'Zaakceptujesz zgody programu', 'Regulamin i zgodę na naliczanie punktów'], ['card', 'Wybierzesz kartę', 'Punkty zbierasz za płatności tą kartą'], ['lock', 'Potwierdzisz PIN-em', 'Tak samo jak przelew']] },
+};
+const bankKey = () => (BANKS[localStorage.getItem('bc-join-bank')] ? localStorage.getItem('bc-join-bank') : 'velo');
+const bank = () => BANKS[bankKey()];
+
 export function initJoin({ sheet, next }) {
   const pane = $('[data-step="1"]', sheet), body = $('.sheet__body', pane), btn = $('#bin-next', pane);
   if (!pane || !body || !btn) return;
@@ -39,7 +54,7 @@ export function initJoin({ sheet, next }) {
     S.t = setTimeout(() => {
       fieldEl.classList.remove('is-checking'); const r = RULES[d[0]]; S.checked = d; S.ok = !r;
       if (r) { fieldEl.classList.add('is-error'); showResult(res, 'error', r[0], r[1], r[2]); buzz(20); }
-      else { showResult(res, 'ok', 'Twoja karta bierze udział w programie', 'Bank Przykładowy · Mastercard Debit'); buzz(12); }
+      else { showResult(res, 'ok', 'Twoja karta bierze udział w programie', `${bank().name} · Mastercard Debit`); buzz(12); }
     }, 800);
   }
   bindMasked(inp, 8, fmtCard, (d) => { S.d = d; S.ok = false; S.checked = ''; clearTimeout(S.t); clearState(); if (d.length === 8) { inp.blur(); check(d); } });
@@ -64,6 +79,11 @@ const plGoals = (n) => (n === 1 ? 'cel' : n % 10 >= 2 && n % 10 <= 4 && (n % 100
 export function initJoinRest({ sheet, go, toast, finish }) {
   const bankGo = $('#bank-go', sheet), chips = $('#cat-chips', sheet), grid = $('#goal-grid', sheet), goBtn = $('#goal-go', sheet), msg = $('#goal-msg', sheet);
   if (!bankGo || !chips || !grid || !goBtn) return;
+  // step 2 follows the bank: its name in the hand-off and its own short steps
+  const pane2 = bankGo.closest('.pane'), list2 = $('.bank-list', pane2), lead2 = $('.sheet__lead', pane2), name2 = $$('.handoff2__app small', pane2)[1];
+  function renderBank() { const b = bank(); if (name2) name2.textContent = b.name; if (!bankGo.classList.contains('is-busy')) $('.btn__label', bankGo).textContent = b.cta; if (lead2) lead2.textContent = b.lead;
+    if (list2) { list2.setAttribute('aria-label', `W aplikacji ${b.name}`); list2.innerHTML = b.steps.map(([ic, t, s]) => `<li><span class="bank-list__ic">${B_IC[ic]}</span><span><b>${t}</b><small>${s}</small></span></li>`).join(''); } }
+  addEventListener('bc-join-bank', renderBank); renderBank();
   const body3 = grid.parentElement;
   body3.insertAdjacentHTML('afterbegin', result().replace('class="lg-result"', 'class="lg-result lg-result--x"'));
   const act = body3.firstElementChild;
@@ -73,7 +93,7 @@ export function initJoinRest({ sheet, go, toast, finish }) {
   const bar = document.createElement('div'); bar.className = 'cat-bar'; chips.before(bar); bar.append(chips);
   bankGo.addEventListener('click', () => {
     const l = $('.btn__label', bankGo); busy(bankGo, true); l.textContent = 'Czekamy na potwierdzenie z banku';
-    setTimeout(() => { busy(bankGo, false); l.textContent = 'Otwórz aplikację banku'; go(3);
+    setTimeout(() => { busy(bankGo, false); l.textContent = bank().cta; go(3);
       setTimeout(() => showResult(act, 'ok', 'Program aktywny', 'Zostało już tylko wybrać, na co zbierasz.'), 380); }, 1600);
   });
   const ALL = 'Wszystkie'; let cat = ALL; const picked = new Set();

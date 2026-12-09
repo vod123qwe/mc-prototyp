@@ -12,7 +12,7 @@ const MAP = [
 ];
 // what can be switched on each screen: [panel section id, item label] (Jarek, 09.12: the "Ekran" tab follows the chosen screen)
 const ONB = [['onboarding', 'Wygląd']], ART = [['login', 'Ilustracja na ekranach stanu']];
-const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB, 'login-main': [['login', 'Odpowiedź po „Zaloguj się”', 'demo']], 'login-sent': ART, 'login-locked': ART };
+const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB, 'login-main': [['login', 'Odpowiedź po „Zaloguj się”', 'demo']], 'login-sent': ART, 'login-locked': ART, 'join-1': [['join', 'Bank karty']], 'join-2': [['join', 'Bank karty']] };
 // states that follow from what you type on the screen
 const HINTS = { 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1 nie rozpoznajemy, 2 bank spoza programu, 3 rodzaj karty bez punktów, 4 to nie jest karta Mastercard, 5–9 karta bierze udział.',
   'join-3': 'Bez wybranego celu przycisk podpowiada, czego brakuje. Wybrane cele trafiają na pulpit.' };

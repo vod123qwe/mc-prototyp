@@ -287,6 +287,8 @@ const fire = (k, v, ev) => { localStorage.setItem(k, v); window.dispatchEvent(ne
 const SECTIONS = () => [
   { id: 'onboarding', title: 'Onboarding', items: [
     { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['jasny', 'Jasny']] }] },
+  { id: 'join', title: 'Rejestracja', items: [
+    { type: 'seg', label: 'Bank karty', get: () => scn('bc-join-bank', 'velo'), set: (v) => fire('bc-join-bank', v, 'bc-join-bank'), opts: [['velo', 'VeloBank'], ['generic', 'Inny bank']] }] },
   { id: 'login', title: 'Logowanie', items: [
     { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'flat'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [['flat', 'Płaska pigułka z ikoną'], ['plate', 'Szara pigułka i element'], ['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']] },
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'auto'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['auto', 'Według pierwszej cyfry (4–9 ok, 1 spoza, 2 zgodność, 3 próby)'], ['ok', 'Zawsze poprawne'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób']] }] },
