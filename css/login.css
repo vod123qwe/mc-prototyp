@@ -519,3 +519,15 @@
 .lg-fl .lg-field:not(:focus-within):not(.is-focus):has(.lg-in:placeholder-shown) .lg-flabel { transform: translateY(10px) scale(1.3333); }
 /* the format hint while typing keeps its readable colour (4.8:1) */
 .lg-fl .lg-field:focus-within .lg-in::placeholder { color: var(--l-placeholder); }
+
+/* ---------- v8 (Jarek, 09.12) ---------- */
+/* both tabs share one grid cell; the card pane was stretched to the taller e-mail pane and spread its fields apart */
+.lg-pane { align-self: start; align-content: start; }
+/* bottom sheets: 32 px on the left and right */
+.lg-sheet__in, .lg-wheel__sheet { padding-left: 32px; padding-right: 32px; }
+/* choice sheets read from the middle: title, line and the tiles' content */
+.lg-sheet__in h2, .lg-sheet__in > p { text-align: center; }
+.lg-opts .lg-opt { justify-items: center; text-align: center; }
+/* setting the PIN: centred like the slots under it */
+[data-lg-step="pin"] .sheet__title, [data-lg-step="pin"] .sheet__lead { text-align: center; }
+[data-lg-step="pin"] .lg-pin__show { justify-self: center; }
