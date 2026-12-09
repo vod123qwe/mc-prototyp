@@ -771,3 +771,30 @@
 .code-wrap { justify-self: stretch; width: 100%; }
 /* while the tick shows, the resend link steps back */
 .code-wrap.is-ok ~ .lg-resend, .code-wrap.is-ok ~ .lg-msg { opacity: 0; transition: opacity 200ms; }
+
+/* ---------- the code, styled like the PIN (Jarek, 09.12): six places, grey rings until typed, big digits, an orange caret ---------- */
+.code-wrap { margin: 34px 0 4px; }
+.otp-step .lg-code { display: flex; justify-content: center; gap: 26px; }
+.otp-step .lg-code__group, .otp-step .lg-code.is-bad .lg-code__group, .otp-step .lg-code.is-good .lg-code__group { display: flex; gap: 12px; border: 0; background: none; border-radius: 0; overflow: visible; }
+.otp-step .lg-code__slot { width: 30px; height: 44px; box-shadow: none; font: 700 1.875rem/1 var(--font-sans); }
+.otp-step .lg-code__slot + .lg-code__slot { box-shadow: none; }
+.otp-step .lg-code__slot .lg-ph { display: block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--l-field-line); font-size: 0; }
+.otp-step .lg-code.is-bad .lg-ph { border-color: var(--l-error); }
+.otp-step .lg-code__slot.is-caret::after { height: 30px; }
+.otp-step .lg-resend { margin-top: 22px; }
+
+/* digits: a quiet entrance while typing and a calm colour wave when the code is right, no jumping (Jarek, 09.12) */
+.otp-step .lg-code__slot span.new { display: inline-block; animation: code-in 180ms var(--ease-out); }
+@keyframes code-in { from { opacity: 0; transform: scale(0.88); } }
+.lg-code.is-good .lg-code__slot span { animation: code-wave2 520ms calc(var(--i, 0) * 55ms) ease-out both; }
+@keyframes code-wave2 { 0% { color: var(--l-text); transform: none; } 50% { transform: scale(1.05); } 100% { color: var(--l-accent-text); transform: none; } }
+
+/* ---------- one pattern for the code and the PIN (Jarek, 09.12): grey ring = empty, orange ring with a line under it = here you type ---------- */
+.otp-step .lg-code__slot { position: relative; }
+.otp-step .lg-code__slot.is-caret::before { content: ''; display: block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--mc-orange); }
+.otp-step .lg-code__slot.is-caret::after, .pin__dots > span.is-cur::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 22px; height: 2px; margin-left: -11px; border-radius: 1px;
+  background: var(--mc-orange); animation: lg-blink 1.1s steps(1) infinite; }
+.pin__dots > span:not(.pin__ok) { position: relative; }
+.pin__dots > span.is-cur { border-color: var(--mc-orange); }
+.pin__dots > span.is-cur::after { bottom: -14px; }
+.pin__dots.is-show > span.is-cur::after { display: none; }

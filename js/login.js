@@ -49,7 +49,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   const stepHTML = (id, body, foot = '') => `<div class="pane lg-step" data-lg-step="${id}"><div class="pane__scroll"><div class="sheet__body">${body}</div></div>${foot ? `<footer class="sheet__foot">${foot}</footer>` : ''}</div>`;
   panes.insertAdjacentHTML('beforeend',
     // the code, like the PIN: centred, the app shows the iOS number pad itself so the code from Mail can be suggested above it
-    stepHTML('code', `<div class="otp-step"><h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Wysłaliśmy 6-cyfrowy kod na adres przypisany do karty. Gdy przyjdzie, telefon podpowie go nad klawiaturą.</p>
+    stepHTML('code', `<div class="otp-step"><h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Wysłaliśmy 6-cyfrowy kod na adres przypisany do karty.</p>
       <div class="code-wrap">${otp({ kind: 'code', name: 'bc-demo-code', label: 'Kod z e-maila' })}<span class="code__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5L18.5 8"/></svg></span></div>
       <div class="lg-msg lg-msg--c" data-code-msg><p>Ten kod nie pasuje albo wygasł.</p></div><button class="lg-resend" type="button" data-act="resend">Wyślij ponownie za 0:28</button></div>`) +
     // PIN, the way banking apps do it: big dots in brand orange, the app's own round keypad, a small Pokaż cyfry link
@@ -272,7 +272,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   const pinStep = $('[data-lg-step="pin"]', panes), pinDotsBox = $('[data-pin-dots]', panes), pinDots = $$('[data-pin-dots] > span:not(.pin__ok)', panes), pinMsgEl = $('[data-pin-msg]', panes), pinHint = $('[data-pin-hint]', panes);
   function pinStage(n) { $('[data-pin-t]', panes).textContent = n === 1 ? 'Ustaw PIN aplikacji' : 'Powtórz PIN'; $('[data-pin-l]', panes).textContent = n === 1 ? 'Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.' : 'Wpisz te same 4 cyfry jeszcze raz.';
     pinHint.hidden = n !== 1; }
-  function renderPin(newIdx = -1) { pinDots.forEach((s, i) => { s.classList.toggle('is-set', i < S.pin.length); s.classList.toggle('is-new', i === newIdx); s.textContent = S.pinShow && i < S.pin.length ? S.pin[i] : ''; });
+  function renderPin(newIdx = -1) { pinDots.forEach((s, i) => { s.classList.toggle('is-set', i < S.pin.length); s.classList.toggle('is-new', i === newIdx); s.classList.toggle('is-cur', i === S.pin.length && !S.pinBusy); s.textContent = S.pinShow && i < S.pin.length ? S.pin[i] : ''; });
     pinDotsBox.classList.toggle('is-show', S.pinShow); pinDotsBox.setAttribute('aria-label', `Wpisane cyfry: ${S.pin.length} z 4`); }
   const pinMsg = (t) => { if (t) { $('p', pinMsgEl).textContent = t; pinMsgEl.classList.add('is-on'); } else pinMsgEl.classList.remove('is-on'); };
   // too easy: four of a kind or a run up or down
