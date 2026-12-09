@@ -77,8 +77,9 @@ export function initJoinRest({ sheet, go, toast, finish }) {
   const ALL = 'Wszystkie'; let cat = ALL; const picked = new Set();
   chips.innerHTML = [ALL, ...CATS].map((c) => `<button class="cat-chip" type="button" role="tab" data-cat="${c}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('');
   const tile = (r) => `<button class="gt${picked.has(r.id) ? ' is-selected' : ''}" type="button" aria-pressed="${picked.has(r.id)}" data-id="${r.id}" data-cat="${r.cat}" style="--rot:${ROT[REWARDS.indexOf(r) % ROT.length]}deg">`
-    + `<span class="gt__img">${r.img ? `<img src="${r.img}" alt="" loading="lazy">` : `<span class="gt__ic">${CAT_IC[r.cat]}</span>`}<span class="gt__pts"><b>${r.pts.toLocaleString('pl-PL')}</b>pkt</span></span>`
-    + `<span class="gt__row"><b>${r.name}</b><span class="gt__add">${PLUS}${TICK}</span></span><small>${r.desc || r.cat}</small></button>`;
+    // + and the tick sit on the photo; the points are a badge above the name (Jarek, 09.12)
+    + `<span class="gt__img">${r.img ? `<img src="${r.img}" alt="" loading="lazy">` : `<span class="gt__ic">${CAT_IC[r.cat]}</span>`}<span class="gt__add">${PLUS}${TICK}</span></span>`
+    + `<span class="gt__pts"><b>${r.pts.toLocaleString('pl-PL')}</b> pkt</span><b class="gt__name">${r.name}</b><small>${r.desc || r.cat}</small></button>`;
   const renderGrid = () => { grid.classList.remove('is-in'); grid.innerHTML = REWARDS.filter((r) => cat === ALL || r.cat === cat).map(tile).join(''); void grid.offsetWidth; grid.classList.add('is-in'); };
   const setCat = (c) => { cat = c; $$('.cat-chip', chips).forEach((x) => { const on = x.dataset.cat === c; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', String(on)); }); renderGrid(); };
   function sync() {

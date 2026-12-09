@@ -1027,3 +1027,31 @@
 /* the sticky wrapper must not take the chips' full scroll width as its own */
 .cat-bar { min-width: 0; }
 [data-step="3"] .sheet__body { grid-template-columns: minmax(0, 1fr); }
+/* ---------- reward pills, fixes (Jarek, 09.12): orange points when chosen, more air, clean photo edges ---------- */
+.goal-grid { gap: 34px 18px; }
+.gt__img { margin-bottom: 14px; transform: translateZ(0); }
+/* the category gradient only behind the icon placeholder: behind a photo it showed through the rounded edge */
+.gt__img:has(img) { background: var(--l-surface); }
+.gt__img img { border-radius: inherit; }
+/* the chosen ring sits off the photo, so no white seam meets its edge */
+.gt.is-selected .gt__img { box-shadow: none; outline: 2px solid var(--mc-orange); outline-offset: 3px; }
+.gt__img { outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 240ms var(--ease-out), transform 200ms var(--ease-out); }
+.gt__pts { transition: background-color 260ms var(--ease-out), color 260ms var(--ease-out); }
+.gt__pts b { transition: color 260ms var(--ease-out); }
+.gt.is-selected .gt__pts { background: var(--mc-orange); color: rgba(255, 255, 255, 0.85); }
+.gt.is-selected .gt__pts b { color: #FFFFFF; }
+/* ---------- reward pills, take 3 (Jarek, 09.12): + / tick on the photo, the points as a badge above the name ---------- */
+.gt { gap: 4px; }
+.gt__img { margin-bottom: 10px; }
+.gt__ic { margin-right: 22%; }
+.gt__add { position: absolute; top: 50%; right: 10px; width: 36px; height: 36px; transform: translateY(-50%); background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgba(20, 20, 19, 0.14); }
+.gt__add svg { width: 18px; height: 18px; }
+.gt.is-selected .gt__add { box-shadow: 0 4px 14px rgba(235, 0, 27, 0.25); }
+.gt__pts { position: static; justify-self: start; width: auto; height: auto; padding: 5px 9px; border-radius: 999px; display: inline-flex; align-items: baseline; gap: 0;
+  transform: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: #FFF1E6; color: #B23F00; font: 700 0.75rem/1 var(--font-sans); }
+.gt__pts b { font: 800 0.75rem/1 var(--font-sans); color: #B23F00; }
+.gt.is-selected .gt__pts { background: var(--mc-orange); color: #FFFFFF; }
+.gt.is-selected .gt__pts b { color: #FFFFFF; }
+.gt__name { margin-top: 4px; font: 700 0.9375rem/1.25 var(--font-sans); }
+.gt__pts { gap: 3px; }
