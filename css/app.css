@@ -496,7 +496,8 @@ html.is-light .app { background: var(--l-bg); }
 /* ---------- Kontekst: finer craft ---------- */
 /* Fine film grain over the dark background (premium paper feel, barely visible) */
 .onb.v-ctx::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 160px; opacity: 0.05; mix-blend-mode: overlay; }
-.onb.v-ctx::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(120% 70% at 50% 28%, transparent 40%, rgba(0, 0, 0, 0.35) 100%); }
+/* no vignette (Jarek, 09.12): its darker edges made the middle read as a lighter, banded disc; the ground is one Mastercard black */
+.onb.v-ctx::after { content: none; }
 
 /* Card: grain in the metal, a slow light sweep, a lit bottom edge and a light pool under it */
 .ctx-card__brush { background: repeating-linear-gradient(95deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: auto, 120px; opacity: 0.32; mix-blend-mode: overlay; }
@@ -887,7 +888,7 @@ html.is-light .app { background: var(--l-bg); }
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.62) 40%, transparent 92%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.62) 40%, transparent 92%); }
 /* a soft black disc in the middle, about twice the ring: the photo stays only round the outside, like a vignette from the top */
 .bgph::after { content: ""; position: absolute; left: 50%; top: var(--vis-cy, 38%); width: 470px; height: 470px; margin: -235px 0 0 -235px; border-radius: 50%;
-  background: radial-gradient(closest-side, var(--color-bg) 0%, var(--color-bg) 52%, rgba(14, 13, 12, 0.85) 66%, transparent 100%); }
+  background: radial-gradient(closest-side, var(--color-bg) 0%, var(--color-bg) 52%, rgba(20, 20, 19, 0.85) 66%, transparent 100%); }
 .onb.v-ctx.bg-photo:not(.v-light) .bgph { display: block; }
 .bgph__img { position: absolute; inset: 0; background-size: cover; background-position: center 40%; opacity: 0;
   filter: brightness(0.66) saturate(0.92) sepia(0.14); transform: scale(1.06); transition: opacity 900ms var(--ease-out), transform 6s var(--ease-out); }

@@ -25,7 +25,7 @@ export function initWaves({ onb, app }) {
 
   function draw() { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
     const light = onb.classList.contains('v-light');
-    ctx.strokeStyle = light ? 'rgba(20,20,19,0.40)' : 'rgba(246,242,236,0.30)'; ctx.lineWidth = 1.9; ctx.lineCap = 'round'; ctx.setLineDash([0.01, 5]);
+    ctx.strokeStyle = light ? 'rgba(20,20,19,0.46)' : 'rgba(246,242,236,0.38)'; ctx.lineWidth = 2.1;   /* a touch clearer (Jarek, 09.12) */ ctx.lineCap = 'round'; ctx.setLineDash([0.01, 5]);
     // lines over the whole screen, centred on it in the rotated frame; the mask decides where they show
     const R = Math.hypot(W, H) / 2 + 40, gap = 8, step = 18, ox = W / 2, oy = H / 2;
     for (let v = -R; v <= R; v += gap) {

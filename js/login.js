@@ -13,13 +13,19 @@ import { $, $$, IC, wait, buzz, digits, fmtCard, fmtDate, field, fieldMsg, bindM
 // Test scenarios (prototype panel): the answer after Zaloguj się. Age, impossible dates, a bad e-mail
 // and a wrong code come from what is typed. The scan reads the scenario's card (it cannot read a real one).
 export const SCENARIOS = {
+  auto:     { label: 'Według pierwszej cyfry', card: '5123456789010837' },
   ok:       { label: 'Poprawne dane',         card: '5123456789010837' },
   badnum:   { label: 'Zły numer karty',       card: '5123456789010873' },
   notin:    { label: 'Karta spoza programu',  card: '5123456789014417' },
   mismatch: { label: 'Dane się nie zgadzają', card: '5123456789010837' },
   locked:   { label: 'Za dużo prób',          card: '5123456789010837' },
 };
-const scKey = () => (SCENARIOS[localStorage.getItem('bc-login-sc')] ? localStorage.getItem('bc-login-sc') : 'ok');
+const scKey = () => (SCENARIOS[localStorage.getItem('bc-login-sc')] ? localStorage.getItem('bc-login-sc') : 'auto');
+// easy to try on the phone (Jarek, 09.12): the card's first digit picks the answer. 4-9 log in (e.g. sixteen 4s),
+// 1 = not in the programme, 2 = number and date do not match, 3 = too many tries (paused after the second go).
+// A scenario chosen in the panel overrides this; a wrong checksum stays a panel scenario.
+const byDigit = { 1: 'notin', 2: 'mismatch', 3: 'locked' };
+const outcomeKey = (card) => { const k = scKey(); return k !== 'auto' ? k : byDigit[card[0]] || 'ok'; };
 const scenario = () => SCENARIOS[scKey()];
 // a random test number would fail a real checksum, so the checksum error belongs to its own scenario
 const luhn = () => scKey() !== 'badnum';
@@ -192,7 +198,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
       if (!S.date) { msg('date', 'Wpisz datę urodzenia.'); bad = true; } else { const e = dateError(S.date); if (e) { msg('date', e); bad = true; } }
     } else { const er = mailError(S.email); if (er) { msg('email', er); bad = true; } if (!S.pass) { msg('pass', 'Wpisz hasło.'); bad = true; } }
     if (bad) { blurAll(); buzz(20); return; }
-    const k = scKey(); let out = 'code';
+    const k = outcomeKey(S.card); let out = 'code';
     if (S.mode === 'mail') out = 'bio'; else if (k === 'notin') out = 'notin'; else if (k === 'locked') { S.tries++; out = S.tries >= 2 ? 'locked' : 'mismatch'; } else if (k === 'mismatch') out = 'mismatch';
     // the code field takes the focus inside this tap, so the keyboard stays up for the next step
     if (out === 'code') { prepCode(); codeIn.focus({ preventScroll: true }); } else blurAll();
