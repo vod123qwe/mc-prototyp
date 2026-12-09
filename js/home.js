@@ -25,6 +25,8 @@ export const REWARDS = [
   { id: 'gry', name: 'Doładowanie do gier', cat: 'Gaming', pts: 1200, desc: 'Do portfela gracza' },
   { id: 'audiobook', name: 'Audiobook', cat: 'Audiobooki', pts: 2600, desc: 'Miesiąc słuchania' },
 ];
+// photos of the rewards (Unsplash, free licence), one per reward, named after its id
+REWARDS.forEach((r) => { r.img = `assets/rewards/${r.id}.jpg`; });
 const fmt = (n) => n.toLocaleString('pl-PL');
 // someone who logs in already collects: one goal under way (the onboarding's 600 / 800)
 const SAMPLE = [{ ...REWARDS[0], have: 600 }];
