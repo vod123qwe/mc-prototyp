@@ -1006,3 +1006,6 @@ html.is-light .app { background: var(--l-bg); }
 /* the toast comes from the top: at the bottom it covered the tab bar and the footer buttons */
 .toast { top: calc(var(--safe-top) + 10px); bottom: auto; transform: translate(-50%, -24px) scale(0.96); }
 .toast.is-on { transform: translate(-50%, 0) scale(1); }
+
+/* splash: the symbol and the name fade and settle a little as the onboarding comes in (no flight to the header) */
+.intro.is-leave .intro__logo, .intro.is-leave .intro__word { opacity: 0; transform: scale(0.94); transition: opacity 420ms var(--ease-out), transform 560ms var(--ease-out); }

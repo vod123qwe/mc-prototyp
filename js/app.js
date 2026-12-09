@@ -232,21 +232,15 @@ async function playIntro() {
     onb.classList.remove('is-pre');
     await wait(700);
   } else {
-    // the symbol keeps its colour and glides into the header; the name follows
-    const brandSig = $('.brand__signet'), brandTxt = $('#replay span'), word = $('.intro__word', intro);
-    // header still sits 12 px low while hidden (.reveal); aim for where it will settle
-    const fly = (from, to) => { const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(); return `translate(${b.left - a.left}px, ${b.top - 12 - a.top}px) scale(${b.height / a.height})`; };
-    const tLogo = fly(logo, brandSig);
-    intro.classList.add('is-dock');
-    await frame(); await frame();
-    logo.style.transform = tLogo;
-    await wait(640);
-    onb.classList.remove('is-pre');      // header, text and the card arrive under the docked symbol
+    // a light hand-over (Jarek, 09.12): the symbol and the name fade and settle a little, the onboarding comes in under them.
+    // No flight of the symbol to the header any more.
+    intro.classList.add('is-leave');
+    await wait(240);
+    onb.classList.remove('is-pre');      // header, text and the card arrive as the splash lets go
     syncCard();
-    await wait(420);
     intro.classList.add('is-out');
-    await wait(400);
-    logo.style.transform = '';
+    await wait(560);
+    intro.classList.remove('is-leave');
   }
   intro.hidden = true;
   startSlider();
