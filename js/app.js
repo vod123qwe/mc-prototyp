@@ -529,6 +529,7 @@ window.__bc = {
     const sheetId = area === 'join' ? 'join' : 'login', el = $('#' + sheetId);
     if (openSheet !== el) presentSheet(sheetId);
     // the screen resets itself when it opens (a MutationObserver), so the jump waits a moment
+    if (area === 'join' && /^[3567]$/.test(sub)) fire('bc-join-flow', sub === '3' ? 'ours' : 'theirs', 'bc-join-flow');
     setTimeout(() => { if (area === 'join') { el.dataset.j2 = sub === 'data' ? 'data' : 'bank'; showStep(sub === 'data' ? 2 : +sub); } else if (el._jump) el._jump(sub); }, 60);
   },
 };

@@ -15,7 +15,7 @@ const MAP = [
 ];
 // what can be switched on each screen: [panel section id, item label] (Jarek, 09.12: the "Ekran" tab follows the chosen screen)
 const ONB = [['onboarding', 'Wygląd']], ART = [['login', 'Ilustracja na ekranach stanu']];
-const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB, 'login-main': [['login', 'Odpowiedź po „Zaloguj się”', 'demo']], 'login-sent': ART, 'login-locked': ART, 'join-1': [['join', 'Bank karty']], 'join-2': [['join', 'Po aktywacji'], ['join', 'Bank karty']], 'join-3': [['join', 'Po aktywacji']], 'join-5': [['join', 'Po aktywacji']], 'join-6': [['join', 'Po aktywacji']], 'join-7': [['join', 'Po aktywacji']], 'join-data': [['join', 'Bank karty']] };
+const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB, 'login-main': [['login', 'Odpowiedź po „Zaloguj się”', 'demo']], 'login-sent': ART, 'login-locked': ART, 'join-1': [['join', 'Bank karty']], 'join-2': [['join', 'Po aktywacji'], ['join', 'Bank karty']], 'join-3': [['join', 'Po aktywacji', 'flow']], 'join-5': [['join', 'Po aktywacji', 'flow']], 'join-6': [['join', 'Po aktywacji', 'flow']], 'join-7': [['join', 'Po aktywacji', 'flow']], 'join-data': [['join', 'Bank karty']] };
 // states that follow from what you type on the screen
 const HINTS = { 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1 nie rozpoznajemy, 2 bank spoza programu, 3 karta Mastercard spoza programu (propozycja zamówienia innej), 4 to nie jest karta Mastercard, 6 karta już w programie z banku (uzupełnij dane), 5 i 7–9 karta bierze udział.',
   'join-data': 'Pojawia się po karcie zaczynającej się od 6: bank dodał ją do programu, brakuje konta w aplikacji.',
@@ -61,13 +61,15 @@ function renderScreen() {
       : empty('sliders', 'Ten ekran nie ma wariantów', 'Wybierz inny ekran na mapie albo zajrzyj do zakładki Porównaj.'));
 }
 function item(sid, i, it, demo) {
-  const v = it.get(), key = `${sid}:${i}`, dm = demo ? ' data-demo="1"' : '';
+  const v = it.get(), key = `${sid}:${i}`, dm = demo ? ` data-demo="${demo}"` : '';
   if (it.type === 'toggle') return `<label class="row row--toggle"><span>${it.label}</span><input type="checkbox" data-key="${key}" ${v ? 'checked' : ''}><i class="sw"></i></label>`;
   const opts = it.opts.map(([val, lab]) => `<button type="button" class="opt${String(v) === String(val) ? ' is-on' : ''}" data-key="${key}" data-val="${val}"${dm}>${lab}</button>`).join('');
   return `<div class="row"><span class="row__label">${it.label}</span><div class="${it.type === 'seg' && it.opts.length <= 3 ? 'seg' : 'list'}">${opts}</div></div>`;
 }
 function findItem(key) { const [sid, i] = key.split(':'); const s = bc().sections().find((x) => x.id === sid); return s && s.items[+i]; }
-paneScreen.addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (!b) return; const it = findItem(b.dataset.key); if (!it) return; it.set(b.dataset.val); lastSections = ''; renderScreen(); if (b.dataset.demo) bc().demo(); });
+paneScreen.addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (!b) return; const it = findItem(b.dataset.key); if (!it) return; it.set(b.dataset.val); lastSections = ''; renderScreen(); if (b.dataset.demo === 'demo') bc().demo();
+  // ours <-> theirs after activation: the reward choice of one version is the reward choice of the other
+  if (b.dataset.demo === 'flow' && /^join-[3567]$/.test(where)) bc().go(b.dataset.val === 'theirs' ? (where === 'join-3' ? 'join-7' : where) : 'join-3'); });
 paneScreen.addEventListener('change', (e) => { const c = e.target.closest('input[data-key]'); if (!c) return; const it = findItem(c.dataset.key); if (it) it.set(c.checked); lastSections = ''; renderScreen(); });
 
 /* ---------- "Mapa": every screen; a click takes the phone there ---------- */

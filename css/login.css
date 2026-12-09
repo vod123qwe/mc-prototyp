@@ -1418,3 +1418,7 @@
 .bank-list__ic { width: 40px; height: 40px; }
 .bank-list small { margin-top: 4px; }
 .bank-list li:first-child { padding-top: 6px; }
+
+/* the bank's sign at about half the size, on a white tile like the bank icon before (Jarek, 09.12) */
+.handoff2__ic--bank.has-logo { background: #FFFFFF; box-shadow: 0 6px 16px rgba(20, 20, 19, 0.07); padding: 0; }
+.bank-logo { width: 34px; height: 34px; object-fit: contain; border-radius: 6px; }
