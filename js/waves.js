@@ -20,7 +20,7 @@ export function initWaves({ onb, app }) {
     g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.42, 'rgba(0,0,0,0.92)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     mx.globalCompositeOperation = 'destination-out'; mx.fillStyle = g; mx.fillRect(0, 0, W, H);
     // and they belong to the top: full at the top edge, gone by the text (Jarek, 09.12)
-    const v = mx.createLinearGradient(0, 0, 0, H); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(0.3, 'rgba(0,0,0,0.85)'); v.addColorStop(0.58, 'rgba(0,0,0,0)');
+    const v = mx.createLinearGradient(0, 0, 0, H); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(0.4, 'rgba(0,0,0,0.85)'); v.addColorStop(0.72, 'rgba(0,0,0,0)');   // reaching a little lower (Jarek, 09.12)
     mx.globalCompositeOperation = 'destination-in'; mx.fillStyle = v; mx.fillRect(0, 0, W, H); mx.globalCompositeOperation = 'source-over'; draw(); }
 
   function draw() { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
