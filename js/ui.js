@@ -122,7 +122,9 @@ export function stateArt(v = 'dots', icon = IC.mail, kind = 'mail') {
   // the house style (Jarek, 09.12): a flat grey pill, an orange circle on it with a white icon
   if (v === 'flat') return `<div class="art art--flat" aria-hidden="true"><span class="art__pill"></span><span class="art__dot">${icon}</span></div>`;
   // the same pill and circle, with the brand's dots (Jarek, 09.12: three takes to compare)
-  if (v === 'dots') return `<div class="art art--flat art--dots" aria-hidden="true"><span class="art__pill"></span><span class="art__dot">${icon}</span></div>`;
+  if (v === 'dots' || v === 'dots-o' || v === 'dots-k') return `<div class="art art--flat art--dots${v !== 'dots' ? ` art--${v}` : ''}" aria-hidden="true"><span class="art__pill"></span><span class="art__dot">${icon}</span></div>`;
+  // the pill as a window on a photo (needs assets/state/<kind>.jpg)
+  if (v === 'photo') return `<div class="art art--flat art--photo" aria-hidden="true"><span class="art__pill"><img src="assets/state/${kind}.jpg" alt=""></span><span class="art__dot">${icon}</span></div>`;
   if (v === 'halo') return `<div class="art art--flat art--halo" aria-hidden="true"><svg class="art__rings" viewBox="0 0 280 160">${[46, 70, 94, 118].map((r, i) => `<circle cx="140" cy="80" r="${r}" style="--i:${i}"/>`).join('')}</svg><span class="art__pill"></span><span class="art__dot">${icon}</span></div>`;
   if (v === 'hero') return `<div class="art art--hero" aria-hidden="true"><span class="art__field"></span><span class="art__pill"><span class="art__dot">${icon}</span></span></div>`;
   // a grey pill as the ground, the object standing on it (Jarek, 09.12)

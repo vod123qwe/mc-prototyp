@@ -111,6 +111,8 @@ setStage(localStorage.getItem('bc-stage') || 'light');
 const CMP = [
   { id: 'onb-look', title: 'Onboarding: wygląd', start: 'onb-0', A: ['Bez zdjęcia', { 'bc-preset-v2': 'poswiata' }], B: ['Ze zdjęciem', { 'bc-preset-v2': 'zdjecie' }] },
   { id: 'onb-tone', title: 'Onboarding: ciemny czy jasny', start: 'onb-0', A: ['Ciemny', { 'bc-preset-v2': 'poswiata' }], B: ['Jasny', { 'bc-preset-v2': 'jasny' }] },
+  { id: 'art-o', title: 'Ekrany stanu: szara czy pomarańczowa', start: 'login-sent', A: ['Szara', { 'bc-art': 'dots' }], B: ['Pomarańczowa', { 'bc-art': 'dots-o' }] },
+  { id: 'art-k', title: 'Ekrany stanu: szara czy czarna', start: 'login-sent', A: ['Szara', { 'bc-art': 'dots' }], B: ['Czarna', { 'bc-art': 'dots-k' }] },
   { id: 'art', title: 'Ekrany stanu: ilustracja', start: 'login-sent', A: ['Pigułka z kropkami', { 'bc-art': 'dots' }], B: ['Pole z kropkami', { 'bc-art': 'hero' }] },
   { id: 'join-flow', title: 'Rejestracja: nasza czy obecna', start: 'join-2', A: ['Nasza: od razu cele', { 'bc-join-flow': 'ours' }], B: ['Obecna: powitanie', { 'bc-join-flow': 'theirs' }] },
   { id: 'bank', title: 'Rejestracja: instrukcja w banku', start: 'join-2', A: ['VeloBank', { 'bc-join-bank': 'velo' }], B: ['Inny bank', { 'bc-join-bank': 'generic' }] },
