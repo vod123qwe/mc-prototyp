@@ -14,8 +14,8 @@ const MAP = [
   { area: 'home', title: 'Po zalogowaniu', items: [['home', 'Pulpit']] },
 ];
 // what can be switched on each screen: [panel section id, item label] (Jarek, 09.12: the "Ekran" tab follows the chosen screen)
-const ONB = [['onboarding', 'Wygląd']];
-const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB, 'login-main': [['login', 'Odpowiedź po „Zaloguj się”', 'demo']], 'join-1': [['join', 'Bank karty']], 'join-2': [['join', 'Po aktywacji'], ['join', 'Bank karty']], 'join-3': [['join', 'Po aktywacji']], 'join-data': [['join', 'Bank karty']] };
+const ONB = [['onboarding', 'Wygląd']], ART = [['login', 'Ilustracja na ekranach stanu']];
+const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB, 'login-main': [['login', 'Odpowiedź po „Zaloguj się”', 'demo']], 'login-sent': ART, 'login-locked': ART, 'join-1': [['join', 'Bank karty']], 'join-2': [['join', 'Po aktywacji'], ['join', 'Bank karty']], 'join-3': [['join', 'Po aktywacji']], 'join-data': [['join', 'Bank karty']] };
 // states that follow from what you type on the screen
 const HINTS = { 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1 nie rozpoznajemy, 2 bank spoza programu, 3 karta Mastercard spoza programu (propozycja zamówienia innej), 4 to nie jest karta Mastercard, 6 karta już w programie z banku (uzupełnij dane), 5 i 7–9 karta bierze udział.',
   'join-data': 'Pojawia się po karcie zaczynającej się od 6: bank dodał ją do programu, brakuje konta w aplikacji.',
@@ -115,7 +115,7 @@ setStage(localStorage.getItem('bc-stage') || 'light');
 const CMP = [
   { id: 'onb-look', title: 'Onboarding: wygląd', start: 'onb-0', A: ['Bez zdjęcia', { 'bc-preset-v2': 'poswiata' }], B: ['Ze zdjęciem', { 'bc-preset-v2': 'zdjecie' }] },
   { id: 'onb-tone', title: 'Onboarding: ciemny czy jasny', start: 'onb-0', A: ['Ciemny', { 'bc-preset-v2': 'poswiata' }], B: ['Jasny', { 'bc-preset-v2': 'jasny' }] },
-  { id: 'art-ripple', title: 'Ekrany stanu: pigułka czy kropki od ikony', start: 'login-sent', A: ['Pigułka z kropkami', { 'bc-art': 'dots-o' }], B: ['Kropki od ikony', { 'bc-art': 'ripple' }] },
+  { id: 'art-ripple', title: 'Ekrany stanu: kropki od ikony czy pigułka', start: 'login-sent', A: ['Kropki od ikony', { 'bc-art': 'ripple' }], B: ['Pigułka z kropkami', { 'bc-art': 'dots-o' }] },
   { id: 'art-orbit', title: 'Ekrany stanu: pigułka czy okręgi Mastercard', start: 'login-sent', A: ['Pigułka z kropkami', { 'bc-art': 'dots-o' }], B: ['Okręgi (jasne i ciemny panel)', { 'bc-art': 'orbit-mix' }] },
   { id: 'art-orbit2', title: 'Ekrany stanu: okręgi jasne czy ciemne', start: 'login-sent', A: ['Jasne', { 'bc-art': 'orbit' }], B: ['Ciemny panel', { 'bc-art': 'orbit-dark' }] },
   { id: 'art-glass', title: 'Ekrany stanu: pigułka czy szklane karty', start: 'login-sent', A: ['Pigułka z kropkami', { 'bc-art': 'dots-o' }], B: ['Szklane karty', { 'bc-art': 'glass' }] },

@@ -1266,3 +1266,22 @@
 .art--ripple.is-in .rp-dot { animation: art-pop 600ms cubic-bezier(0.3, 1.4, 0.5, 1) both, rp-breathe 4.8s 1.2s ease-in-out infinite; }
 @keyframes rp-in { from { opacity: 0; transform: scale(0.85); } }
 @media (prefers-reduced-motion: reduce) { .rp circle, .rp-dot { animation: none !important; } }
+
+/* ---------- dotted rings from the icon, refined (Jarek, 09.12): more air, calmer rhythm, the icon moves a touch ---------- */
+.art--ripple { width: 300px; height: 270px; }
+.rp circle { stroke-width: 2; stroke-dasharray: 0.1 9; opacity: calc(0.6 - var(--i) * 0.12); }
+.rp-dot { width: 72px; height: 72px; margin: -36px 0 0 -36px; box-shadow: 0 10px 24px rgba(255, 95, 0, 0.24); }
+.rp-ic { display: grid; place-items: center; animation: rp-ic 5.6s 1.6s ease-in-out infinite; }
+.rp-dot svg { width: 30px; height: 30px; }
+/* one slow breath for the whole piece: the circle swells a hair, a soft brightness travels outwards ring by ring,
+   and the icon lifts by a pixel and settles, all on the same 5.6 s beat */
+.rp circle { animation: rp-turn calc(120s + var(--i) * 40s) linear infinite, rp-wave 5.6s calc(var(--i) * 0.42s) ease-in-out infinite; }
+.rp-dot { animation: rp-breathe 5.6s ease-in-out infinite; }
+.art--ripple.is-in .rp circle { animation: rp-in 900ms calc(160ms + var(--i) * 110ms) cubic-bezier(0.2, 0.8, 0.2, 1) both, rp-turn calc(120s + var(--i) * 40s) linear infinite, rp-wave 5.6s calc(1.4s + var(--i) * 0.42s) ease-in-out infinite; }
+.art--ripple.is-in .rp-dot { animation: art-pop 640ms cubic-bezier(0.3, 1.35, 0.5, 1) both, rp-breathe 5.6s 1.4s ease-in-out infinite; }
+@keyframes rp-wave { 0%, 100% { stroke-opacity: 0.5; } 28% { stroke-opacity: 1; } 56% { stroke-opacity: 0.5; } }
+@keyframes rp-breathe { 0%, 100% { transform: scale(1); } 24% { transform: scale(1.03); } 48% { transform: scale(1); } }
+@keyframes rp-ic { 0%, 100% { transform: translateY(0); } 22% { transform: translateY(-1.5px); } 44% { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .rp-ic { animation: none !important; } }
+/* an exact number of dots per ring (pathLength = dots), so no seam where the dash pattern ends */
+.rp circle { stroke-dasharray: 0.001 1; }
