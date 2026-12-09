@@ -6,9 +6,9 @@ import { $, $$, field, fieldMsg, bindMasked, fmtCard, buzz, result, showResult }
 
 const SHIELD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l7 2.9v5.2c0 4.4-2.9 8.1-7 9.5-4.1-1.4-7-5.1-7-9.5V6.1z"/><path d="M9.2 12.1l2 2 3.8-4"/></svg>';
 const RULES = {
-  1: ['To nie jest karta Mastercard', 'W programie punkty zbierasz kartą Mastercard. Spróbuj innej karty.'],
-  2: ['Ten bank nie bierze jeszcze udziału', 'Sprawdź listę banków w programie albo spróbuj karty z innego banku.'],
-  3: ['Ten rodzaj karty nie zbiera punktów', 'Spróbuj innej swojej karty Mastercard.'],
+  1: ['To nie jest karta Mastercard', 'W programie punkty zbierasz kartą Mastercard. Spróbuj innej karty.', 'card-q'],
+  2: ['Ten bank nie bierze jeszcze udziału', 'Sprawdź listę banków w programie albo spróbuj karty z innego banku.', 'bank'],
+  3: ['Ten rodzaj karty nie zbiera punktów', 'Spróbuj innej swojej karty Mastercard.', 'card-off'],
 };
 
 export function initJoin({ sheet, next }) {
@@ -32,7 +32,7 @@ export function initJoin({ sheet, next }) {
     clearTimeout(S.t); fieldEl.classList.add('is-checking'); showResult(res);
     S.t = setTimeout(() => {
       fieldEl.classList.remove('is-checking'); const r = RULES[d[0]]; S.checked = d; S.ok = !r;
-      if (r) { fieldEl.classList.add('is-error'); showResult(res, 'error', r[0], r[1]); buzz(20); }
+      if (r) { fieldEl.classList.add('is-error'); showResult(res, 'error', r[0], r[1], r[2]); buzz(20); }
       else { fieldEl.classList.add('has-mark'); showResult(res, 'ok', 'Twoja karta bierze udział w programie', 'Bank Przykładowy · Mastercard Debit'); buzz(12); }
     }, 800);
   }
@@ -44,7 +44,7 @@ export function initJoin({ sheet, next }) {
     if (!d.length) { fieldMsg(fieldEl, 'Wpisz 8 pierwszych cyfr karty.'); buzz(20); return inp.focus(); }
     if (d.length < 8) { const n = 8 - d.length; fieldMsg(fieldEl, `Brakuje jeszcze ${n === 1 ? 'jednej cyfry' : `${n} cyfr`}.`); buzz(20); return inp.focus(); }
     if (S.checked !== d) return check(d);
-    const r = RULES[d[0]]; if (r) { showResult(res, 'error', r[0], r[1]); buzz(20); }   // the answer is there already: it nudges again
+    const r = RULES[d[0]]; if (r) { showResult(res, 'error', r[0], r[1], r[2]); buzz(20); }   // the answer is there already: it nudges again
   });
   function reset() { clearTimeout(S.t); S = { d: '', checked: '', ok: false, t: 0 }; inp.value = ''; clearState(); inp._ghost && inp._ghost(); }
   new MutationObserver(() => { if (!sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });

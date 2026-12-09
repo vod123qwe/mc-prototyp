@@ -145,9 +145,15 @@ export function bindIosKeypad(kb, onKey) { kb.addEventListener('pointerdown', (e
 
 /* ---------- Result of a check (e.g. the card): ok = an orange circle with a tick, error = the light red message ---------- */
 const RES_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>';
+// a picture for each kind of problem (Jarek and Kasper, 09.12: show what went wrong, not just that something did)
+const RES_IC = {
+  'card-q': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="15" height="11" rx="2.2"/><path d="M2.5 9h15"/><path d="M17.6 14.2a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3M20 20.4v.1"/></svg>',
+  bank: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2L12 4.5l8.5 4.7M5.5 10v7M9.8 10v7M14.2 10v7M18.5 10v7M3.5 19.8h17"/></svg>',
+  'card-off': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M4 3.5l16 17"/></svg>',
+};
 export const result = () => '<div class="lg-result" aria-live="polite"><div class="lg-result__clip"><div class="lg-result__in"><span class="lg-result__ic"></span><span class="lg-result__txt"><b></b><small></small></span></div></div></div>';
-export function showResult(el, kind, title, sub) { if (!kind) { el.classList.remove('is-on'); return; }
-  el.dataset.kind = kind; const ic = $('.lg-result__ic', el); ic.innerHTML = kind === 'ok' ? RES_OK : MSG_IC.error;
+export function showResult(el, kind, title, sub, icon) { if (!kind) { el.classList.remove('is-on'); return; }
+  el.dataset.kind = kind; const ic = $('.lg-result__ic', el); ic.innerHTML = kind === 'ok' ? RES_OK : RES_IC[icon] || MSG_IC.error;
   $('b', el).textContent = title; $('small', el).textContent = sub || ''; el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on');
   if (kind === 'error') { ic.classList.remove('is-nudge'); void ic.offsetWidth; ic.classList.add('is-nudge'); } }
 
