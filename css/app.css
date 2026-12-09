@@ -1009,3 +1009,12 @@ html.is-light .app { background: var(--l-bg); }
 
 /* splash: the symbol and the name fade and settle a little as the onboarding comes in (no flight to the header) */
 .intro.is-leave .intro__logo, .intro.is-leave .intro__word { opacity: 0; transform: scale(0.94); transition: opacity 420ms var(--ease-out), transform 560ms var(--ease-out); }
+
+/* the brand banner (e.g. the programme is on): black, a gradient tick, the brand's dots in the top right corner */
+.toast.toast--brand { width: calc(100% - 32px); max-width: 400px; padding: 16px 20px 16px 16px; gap: 14px; border-radius: 22px; background: #141413; overflow: hidden; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3); }
+.toast--brand .toast__ic { width: 40px; height: 40px; background: linear-gradient(135deg, var(--mc-yellow), var(--mc-red)); position: relative; z-index: 1; }
+.toast--brand .toast__ic svg { width: 22px; height: 22px; }
+.toast.is-on .toast__ic--brand svg path { stroke-dasharray: 20; stroke-dashoffset: 20; animation: toast-tick 420ms 220ms ease-out forwards; }
+.toast__t { position: relative; z-index: 1; }
+.toast__t b { display: block; font: 700 1rem/1.3 var(--font-sans); }
+.toast__t small { display: block; margin-top: 2px; font: 500 0.875rem/1.35 var(--font-sans); color: rgba(255, 255, 255, 0.68); }

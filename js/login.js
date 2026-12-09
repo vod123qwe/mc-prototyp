@@ -31,7 +31,7 @@ const scenario = () => SCENARIOS[scKey()];
 const luhn = () => scKey() !== 'badnum';
 const BAD_CARD = 'To nie wygląda na numer karty. Sprawdź cyfry albo zeskanuj kartę.';
 
-export function initLogin({ sheet, toJoin, toast, close, chrome }) {
+export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   const block = $('.lv--segment', sheet); if (!block) return;
   block.innerHTML = '';
   block.insertAdjacentHTML('beforeend', `<div class="lg-switch-slot"></div>
@@ -293,16 +293,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   document.addEventListener('keydown', (e) => { if (sheet.hidden || current() !== 'pin') return; if (/^\d$/.test(e.key)) { e.preventDefault(); pinKey(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); pinKey('del'); } });
 
   /* ---------- after logging in: the cover closes and the dashboard becomes the new root ---------- */
-  const root = sheet.parentElement;
-  root.insertAdjacentHTML('beforeend', `<section class="lg-home" hidden aria-label="Pulpit"><div class="lg-home__scroll">
-      <div class="lg-dash__top"><div><small>Bezcenne Chwile</small><h1 class="sheet__title">Cześć!</h1></div><button class="lg-dash__out" type="button" data-home="out">Wyloguj</button></div>
-      <div class="lg-sk lg-sk--goal"><span class="sk sk--s"></span><span class="sk sk--l"></span><span class="sk sk--bar"></span></div>
-      <div class="lg-sk lg-sk--row"><span class="sk sk--ic"></span><span class="sk-col"><span class="sk sk--m"></span><span class="sk sk--s"></span></span></div>
-      <div class="lg-sk lg-sk--row"><span class="sk sk--ic"></span><span class="sk-col"><span class="sk sk--m"></span><span class="sk sk--s"></span></span></div>
-      <div class="lg-sk-tiles"><span class="lg-sk"></span><span class="lg-sk"></span></div></div>
-    <nav class="lg-tabbar">${['Start', 'Nagrody', 'Partnerzy', 'Konto'].map((t, i) => `<span class="${i === 0 ? 'is-on' : ''}"><i></i>${t}</span>`).join('')}</nav></section>`);
-  const home = root.lastElementChild;
-  function finish(txt, kind) { closeBio(); home.hidden = false; home.classList.remove('is-out'); close(); setTimeout(() => { chrome && chrome(true); if (txt) toast(txt, kind); }, 40); }
+  function finish(txt, kind) { closeBio(); home && home.show(); close(); setTimeout(() => { chrome && chrome(true); if (txt) toast(txt, kind); }, 40); }
   /* a card not in the programme: a decision, not a mistake, so it gets a sheet with the card it is about */
   function openNotice() { $('.lg-notice__visual', notice).innerHTML = cardThumb(S.card.slice(-4)); notice.classList.add('is-open'); notice.setAttribute('aria-hidden', 'false'); }
   function closeNotice() { notice.classList.remove('is-open'); notice.setAttribute('aria-hidden', 'true'); }
@@ -310,7 +301,6 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   dragSheet(notice, $('.lg-sheet__in', notice), closeNotice);
   $('[data-notice-act="cta"]', notice).addEventListener('click', () => { closeNotice(); setTimeout(() => toJoin(), 200); });
   $('[data-notice-act="skip"]', notice).addEventListener('click', () => { closeNotice(); S.card = ''; S.reveal = false; S.fresh = false; cardView(); cardIn.focus(); });
-  $('[data-home="out"]', home).addEventListener('click', () => { home.classList.add('is-out'); chrome && chrome(false); setTimeout(() => { home.hidden = true; home.classList.remove('is-out'); }, 320); });
 
   /* ---------- card scan: the real back camera shows the card; the number read is the test scenario's ---------- */
   const video = $('.lg-scan__video', scan); let stream = null;

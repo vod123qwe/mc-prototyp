@@ -858,3 +858,95 @@
 .lg-result__txt small { margin-top: 3px; font-size: 0.875rem; }
 /* room for the toast shadow inside the clipping wrapper */
 .lg-result__clip { padding: 0 4px 16px; margin: 0 -4px -16px; }
+
+/* ---------- check results, as before (Jarek, 09.12): a muted ground, the icon in a circle; ok = the warm gradient ---------- */
+.lg-result__in, .lg-result[data-kind="error"] .lg-result__in { grid-template-columns: 36px 1fr; align-items: center; gap: 14px; margin-top: 8px; padding: 16px 18px 16px 16px;
+  border-radius: 18px; background: var(--l-surface); border: 0; box-shadow: none; }
+.lg-result[data-kind="ok"] .lg-result__in { background: linear-gradient(100deg, #FFF1E2, #FDE8EA); border: 0; box-shadow: none; }
+.lg-result__ic, .lg-result[data-kind="error"] .lg-result__ic { width: 36px; height: 36px; }
+.lg-result[data-kind="error"] .lg-result__ic { background: var(--l-text); color: #FFFFFF; }
+.lg-result[data-kind="error"] .lg-result__ic svg { width: 20px; height: 20px; stroke: #FFFFFF; stroke-width: 1.9; }
+.lg-result__clip { padding: 0; margin: 0; }
+/* the card's network on the right of the field */
+.lg-visa { display: none; font: italic 800 1rem/1 var(--font-sans); letter-spacing: 0.02em; color: #8C8985; }
+.lg-field.has-visa .lg-visa { display: block; animation: art-pop 300ms var(--ease-out) both; }
+.lg-field.is-checking .lg-visa { display: none; }
+
+/* ---------- step 2: the bank ---------- */
+.handoff2 { display: flex; align-items: flex-start; gap: 4px; padding: 22px 8px 18px; margin-top: 4px; border-radius: 22px; background: var(--l-surface); }
+.handoff2__app { flex: none; width: 104px; display: grid; justify-items: center; gap: 10px; text-align: center; }
+.handoff2__app small { font: 600 0.8125rem/1.25 var(--font-sans); color: var(--l-text-muted); }
+.handoff2__ic { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; }
+.handoff2__ic--bc { background: #141413; }
+.handoff2__ic--bc svg { width: 38px; }
+.handoff2__ic--bank { background: #FFFFFF; color: var(--l-text); box-shadow: 0 6px 16px rgba(20, 20, 19, 0.07); }
+.handoff2__ic--bank svg, .bank-list__ic svg, .cat-chip__ic svg, .goal-tile__img svg, .goal-card__ic svg { display: block; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.handoff2__ic--bank svg { width: 30px; height: 30px; stroke-width: 1.6; }
+.handoff2__path { flex: 1; height: 2px; margin-top: 31px; position: relative; background: radial-gradient(circle, rgba(26, 23, 20, 0.28) 1px, transparent 1.4px) 0 0 / 7px 2px repeat-x; }
+.handoff2__path i { position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--mc-orange); animation: hand-go 1.9s var(--ease-in-out) infinite; }
+@keyframes hand-go { 0% { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: calc(100% - 8px); opacity: 0; } }
+.bank-list { list-style: none; padding: 0; margin: 4px 0 0; display: grid; }
+.bank-list li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--l-line); }
+.bank-list li:last-child { border-bottom: 0; }
+.bank-list__ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #FFF1E6; color: var(--mc-orange); }
+.bank-list__ic svg { width: 20px; height: 20px; stroke-width: 1.7; }
+.bank-list b { display: block; font: 700 0.9375rem/1.3 var(--font-sans); color: var(--l-text); }
+.bank-list small { display: block; margin-top: 2px; font: 500 0.8125rem/1.35 var(--font-sans); color: var(--l-text-muted); }
+
+/* ---------- step 3: categories and several goals ---------- */
+.cat-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--space-6)); padding: 2px var(--space-6) 4px; overscroll-behavior-x: contain; }
+.cat-chips::-webkit-scrollbar { display: none; }
+.cat-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px; border-radius: 999px; background: var(--l-surface); color: var(--l-text);
+  font: 600 0.875rem/1 var(--font-sans); transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out); }
+.cat-chip:first-child { padding: 0 16px; }
+.cat-chip__ic svg { width: 18px; height: 18px; stroke-width: 1.7; }
+.cat-chip.is-on { background: var(--l-text); color: #FFFFFF; }
+.cat-chip__n { font-style: normal; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; background: var(--mc-orange); color: #FFFFFF; font: 700 0.75rem/1 var(--font-sans); }
+.cat-chip__n:empty { display: none; }
+.goal-grid .goal-tile__img { display: grid; place-items: center; height: 84px; background: #FFFFFF; color: var(--mc-orange); }
+.goal-grid .goal-tile__img svg { width: 32px; height: 32px; stroke-width: 1.5; }
+.goal-grid .goal-tile.is-selected .goal-tile__img { background: #FFF1E6; }
+.goal-grid .goal-tile__tick svg { width: 15px; height: 15px; fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.goal-grid.is-in .goal-tile { animation: tile-in 360ms var(--ease-out) both; }
+.goal-grid.is-in .goal-tile:nth-child(2) { animation-delay: 40ms; } .goal-grid.is-in .goal-tile:nth-child(3) { animation-delay: 80ms; }
+.goal-grid.is-in .goal-tile:nth-child(4) { animation-delay: 120ms; } .goal-grid.is-in .goal-tile:nth-child(n+5) { animation-delay: 160ms; }
+@keyframes tile-in { from { opacity: 0; transform: translateY(8px); } }
+.goal-msg { display: none; margin: 0 0 12px; text-align: center; font: 600 0.875rem/1.35 var(--font-sans); color: var(--l-error); }
+.goal-msg.is-on { display: block; animation: goal-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+@keyframes goal-shake { 20% { transform: translateX(-5px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-2px); } }
+
+/* ---------- the dashboard: your goals as cards you swipe between ---------- */
+.goals { display: grid; gap: 12px; margin-top: 8px; }
+.goals__head { display: flex; align-items: center; gap: 8px; font: 700 1rem/1 var(--font-sans); }
+.goals__count { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; display: grid; place-items: center; background: var(--l-surface); font: 700 0.75rem/1 var(--font-sans); }
+.goals__count:empty { display: none; }
+.goals__track { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; scroll-padding: 0 20px; overscroll-behavior-x: contain; }
+.goals.is-many .goals__track { grid-auto-columns: calc(100% - 28px); }
+.goals__track::-webkit-scrollbar { display: none; }
+.goal-card { scroll-snap-align: start; position: relative; overflow: hidden; display: grid; gap: 16px; padding: 20px; border-radius: 24px; background: #141413; color: #FFFFFF; }
+.goal-card::after, .toast__dots { content: ''; position: absolute; top: 0; right: 0; width: 160px; height: 110px; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 95, 0, 0.6) 1.1px, transparent 1.6px) 0 0 / 9px 9px;
+  -webkit-mask-image: radial-gradient(150px 100px at 100% 0%, #000 15%, transparent 72%); mask-image: radial-gradient(150px 100px at 100% 0%, #000 15%, transparent 72%); }
+.goal-card > * { position: relative; z-index: 1; }
+.goal-card__top { display: flex; gap: 12px; align-items: center; }
+.goal-card__ic { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); color: var(--mc-orange); }
+.goal-card__ic svg { width: 22px; height: 22px; stroke-width: 1.6; }
+.goal-card__top small { display: block; font: 600 0.75rem/1 var(--font-sans); color: rgba(255, 255, 255, 0.6); }
+.goal-card__top b { display: block; margin-top: 5px; font: 700 1.0625rem/1.25 var(--font-sans); }
+.goal-card__bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.goal-card__bar i { display: block; height: 100%; min-width: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--mc-yellow), var(--mc-orange)); }
+.goal-card__pts { display: flex; align-items: baseline; gap: 4px; margin: 0; font: 600 0.875rem/1 var(--font-sans); color: rgba(255, 255, 255, 0.7); }
+.goal-card__pts b { color: #FFFFFF; font: 800 1.375rem/1 var(--font-sans); }
+.goal-card__pts span { margin-left: auto; font-size: 0.8125rem; }
+.goals__dots { display: flex; justify-content: center; gap: 6px; }
+.goals__dots:empty { display: none; }
+.goals__dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--l-line-strong); transition: width 300ms var(--ease-out), background-color 300ms; }
+.goals__dots i.is-on { width: 18px; background: var(--mc-orange); }
+/* "your card takes part": the brand's dots in the top right corner, like the "Program aktywny" banner (Jarek, 09.12) */
+.lg-result__in { position: relative; overflow: hidden; }
+.lg-result__in > * { position: relative; z-index: 1; }
+.lg-result[data-kind="ok"] .lg-result__in::after { content: ''; position: absolute; top: 0; right: 0; width: 150px; height: 100%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 95, 0, 0.42) 1.1px, transparent 1.6px) 0 0 / 9px 9px;
+  -webkit-mask-image: radial-gradient(140px 90px at 100% 0%, #000 12%, transparent 72%); mask-image: radial-gradient(140px 90px at 100% 0%, #000 12%, transparent 72%);
+  opacity: 0; transition: opacity 600ms 200ms var(--ease-out); }
+.lg-result.is-on[data-kind="ok"] .lg-result__in::after { opacity: 1; }

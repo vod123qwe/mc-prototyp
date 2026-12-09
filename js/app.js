@@ -254,7 +254,7 @@ brandBtn.addEventListener('click', () => { if (!longPressed) playIntro(); });
 brandBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 $('#devzone').addEventListener('click', () => openPanel());
 // confirmations and small information: the dark toast from js/ui.js (kind 'ok' with a tick, 'info' with an i)
-function toast(msg, kind = 'ok') { import('./ui.js').then(({ showToast }) => showToast($('#toast'), msg, kind)); }
+function toast(msg, kind = 'ok', ms, sub) { import('./ui.js').then(({ showToast }) => showToast($('#toast'), msg, kind, ms, sub)); }
 
 /* Segmented control on the login screen */
 $$('.seg button').forEach((b) => b.addEventListener('click', () => {
@@ -470,29 +470,8 @@ join._nav = { depth: () => (step > 1 && step < 4 ? 1 : 0), cur: () => panes.find
 
 // Step 1 (the first 8 digits) is built by js/join.js from the shared components
 
-// Step 2: hand-off to the bank (simulated return)
-const bankGo = $('#bank-go');
-bankGo.addEventListener('click', () => {
-  bankGo.classList.add('is-busy'); bankGo.querySelector('.btn__label').textContent = 'Czekamy na potwierdzenie w banku';
-  setTimeout(() => { bankGo.classList.remove('is-busy'); bankGo.querySelector('.btn__label').textContent = 'Otwórz aplikację banku'; showStep(3); }, 1600);
-});
-
-// Step 3: choose a goal
-const goalGo = $('#goal-go');
-let goal = '';
-$$('.goal-tile', join).forEach((t) => t.addEventListener('click', () => {
-  $$('.goal-tile', join).forEach((x) => x.classList.toggle('is-selected', x === t));
-  goal = t.dataset.goal; goalGo.disabled = false;
-}));
-goalGo.addEventListener('click', () => {
-  $('#done-lead').textContent = `Zbierasz na: ${goal}. Płać kartą u Partnerów, a punkty pojawią się w aplikacji.`;
-  showStep(4);
-});
-
-function resetJoin() {
-  $$('.goal-tile', join).forEach((x) => x.classList.remove('is-selected')); goalGo.disabled = true; goal = '';
-  showStep(1);
-}
+// Steps 2 and 3 (the bank, the goals) live in js/join.js too
+function resetJoin() { showStep(1); }
 resetJoin();
 
 /* Backup: dark sub screens (?sub=dark) slide in from the right */
@@ -521,6 +500,9 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
 // double-tap zoom is already off via touch-action (a touchend hack would swallow fast taps)
 
 /* ---------------- Login with the Karta / E-mail switch (js/login.js): demo keypad, date wheel, scan, code, Face ID or PIN ---------------- */
-import('./join.js').then(({ initJoin }) => initJoin({ sheet: $('#join'), next: () => showStep(2) })).catch((e) => console.warn('join module unavailable', e));
+const chromeLight = (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); };
+const homeP = import('./home.js').then(({ initHome }) => initHome({ root: $('#login').parentElement, chrome: chromeLight }));
+import('./join.js').then(({ initJoin, initJoinRest }) => { initJoin({ sheet: $('#join'), next: () => showStep(2) });
+  initJoinRest({ sheet: $('#join'), go: showStep, toast, finish: (goals) => homeP.then((h) => { h.show(goals); dismissSheet(); setTimeout(() => { chromeLight(true); toast(goals.length === 1 ? 'Gotowe. Twój cel jest na pulpicie.' : 'Gotowe. Twoje cele są na pulpicie.'); }, 40); }) }); }).catch((e) => console.warn('join module unavailable', e));
 import('./waves.js').then(({ initWaves }) => initWaves({ onb, app })).catch((e) => console.warn('waves unavailable', e));
-import('./login.js').then(({ initLogin }) => initLogin({ sheet: $('#login'), toJoin: () => presentSheet('join'), toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); } })).catch((e) => console.warn('login module unavailable', e));
+Promise.all([import('./login.js'), homeP]).then(([{ initLogin }, home]) => initLogin({ home, sheet: $('#login'), toJoin: () => presentSheet('join'), toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); } })).catch((e) => console.warn('login module unavailable', e));

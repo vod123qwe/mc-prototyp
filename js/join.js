@@ -1,14 +1,16 @@
 // Joining, step 1: the first 8 digits of the card. Built from the components in ui.js, like the login.
 // Nothing is greyed out: Dalej always answers (how many digits are missing, or the result of the check).
 // The check runs by itself once 8 digits are in. For the prototype the first digit picks the answer, as in the login:
-// 4-9 take part, 1 is not a Mastercard, 2 is a bank not in the programme yet, 3 is a kind of card that does not collect points.
-import { $, $$, field, fieldMsg, bindMasked, fmtCard, buzz, result, showResult } from './ui.js';
+// 1 a card we do not recognise, 2 a bank not in the programme yet, 3 a kind of card that does not collect points, 4 a Visa (as in life), 5-9 take part.
+import { $, $$, field, fieldMsg, bindMasked, fmtCard, buzz, busy, result, showResult } from './ui.js';
+import { REWARDS, CATS, CAT_IC } from './home.js';
 
 const SHIELD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l7 2.9v5.2c0 4.4-2.9 8.1-7 9.5-4.1-1.4-7-5.1-7-9.5V6.1z"/><path d="M9.2 12.1l2 2 3.8-4"/></svg>';
 const RULES = {
-  1: ['To nie jest karta Mastercard', 'W programie punkty zbierasz kartą Mastercard. Spróbuj innej karty.', 'card-q'],
+  1: ['Nie rozpoznajemy tej karty', 'Sprawdź pierwsze cyfry albo listę banków w programie.', 'card-q'],
   2: ['Ten bank nie bierze jeszcze udziału', 'Sprawdź listę banków w programie albo spróbuj karty z innego banku.', 'bank'],
   3: ['Ten rodzaj karty nie zbiera punktów', 'Spróbuj innej swojej karty Mastercard.', 'card-off'],
+  4: ['To karta Visa', 'Program działa z kartami Mastercard. Spróbuj innej karty.', 'excl'],
 };
 
 export function initJoin({ sheet, next }) {
@@ -27,13 +29,15 @@ export function initJoin({ sheet, next }) {
   $$('.pane__scroll', sheet).forEach((el) => lockScroll(el, true));
 
   let S = { d: '', checked: '', ok: false, t: 0 };
-  const clearState = () => { fieldMsg(fieldEl, ''); fieldEl.classList.remove('is-error', 'has-mark', 'is-checking'); showResult(res); };
+  // the card's network shows as soon as the first digit is in: 4 is a Visa, 1 is unknown, the rest a Mastercard
+  const net = (d) => { fieldEl.classList.toggle('has-visa', d[0] === '4'); fieldEl.classList.toggle('has-mark', !!d[0] && !'14'.includes(d[0])); };
+  const clearState = () => { fieldMsg(fieldEl, ''); fieldEl.classList.remove('is-error', 'is-checking'); net(S.d); showResult(res); };
   function check(d) {
     clearTimeout(S.t); fieldEl.classList.add('is-checking'); showResult(res);
     S.t = setTimeout(() => {
       fieldEl.classList.remove('is-checking'); const r = RULES[d[0]]; S.checked = d; S.ok = !r;
       if (r) { fieldEl.classList.add('is-error'); showResult(res, 'error', r[0], r[1], r[2]); buzz(20); }
-      else { fieldEl.classList.add('has-mark'); showResult(res, 'ok', 'Twoja karta bierze udział w programie', 'Bank Przykładowy · Mastercard Debit'); buzz(12); }
+      else { showResult(res, 'ok', 'Twoja karta bierze udział w programie', 'Bank Przykładowy · Mastercard Debit'); buzz(12); }
     }, 800);
   }
   bindMasked(inp, 8, fmtCard, (d) => { S.d = d; S.ok = false; S.checked = ''; clearTimeout(S.t); clearState(); if (d.length === 8) { inp.blur(); check(d); } });
@@ -48,5 +52,40 @@ export function initJoin({ sheet, next }) {
   });
   function reset() { clearTimeout(S.t); S = { d: '', checked: '', ok: false, t: 0 }; inp.value = ''; clearState(); inp._ghost && inp._ghost(); }
   new MutationObserver(() => { if (!sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
+  reset();
+}
+
+/* ---------- Step 2 (the bank confirms) and step 3 (what you collect for: categories, several goals) ---------- */
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>';
+const plGoals = (n) => (n === 1 ? 'cel' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'cele' : 'celów');
+export function initJoinRest({ sheet, go, toast, finish }) {
+  const bankGo = $('#bank-go', sheet), chips = $('#cat-chips', sheet), grid = $('#goal-grid', sheet), goBtn = $('#goal-go', sheet), msg = $('#goal-msg', sheet);
+  if (!bankGo || !chips || !grid || !goBtn) return;
+  bankGo.addEventListener('click', () => {
+    const l = $('.btn__label', bankGo); busy(bankGo, true); l.textContent = 'Czekamy na potwierdzenie z banku';
+    setTimeout(() => { busy(bankGo, false); l.textContent = 'Otwórz aplikację banku'; go(3);
+      setTimeout(() => toast('Program aktywny', 'brand', 3800, 'Zostało już tylko wybrać, na co zbierasz.'), 420); }, 1600);
+  });
+  const ALL = 'Wszystkie'; let cat = ALL; const picked = new Set();
+  chips.innerHTML = [ALL, ...CATS].map((c) => `<button class="cat-chip" type="button" role="tab" data-cat="${c}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('');
+  const tile = (r) => `<button class="goal-tile${picked.has(r.id) ? ' is-selected' : ''}" type="button" aria-pressed="${picked.has(r.id)}" data-id="${r.id}"><span class="goal-tile__img">${CAT_IC[r.cat]}</span><b>${r.name}</b><small>${r.pts.toLocaleString('pl-PL')} pkt</small><span class="goal-tile__tick">${TICK}</span></button>`;
+  const renderGrid = () => { grid.classList.remove('is-in'); grid.innerHTML = REWARDS.filter((r) => cat === ALL || r.cat === cat).map(tile).join(''); void grid.offsetWidth; grid.classList.add('is-in'); };
+  const setCat = (c) => { cat = c; $$('.cat-chip', chips).forEach((x) => { const on = x.dataset.cat === c; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', String(on)); }); renderGrid(); };
+  function sync() {
+    const n = picked.size; goBtn.textContent = !n ? 'Wybierz cel' : n === 1 ? 'Zbieram na ten cel' : `Zbieram na ${n} ${plGoals(n)}`;
+    $$('.cat-chip', chips).forEach((c) => { $('.cat-chip__n', c).textContent = c.dataset.cat === ALL ? '' : REWARDS.filter((r) => r.cat === c.dataset.cat && picked.has(r.id)).length || ''; });
+    if (n) msg.classList.remove('is-on');
+  }
+  chips.addEventListener('click', (e) => { const c = e.target.closest('.cat-chip'); if (!c) return; setCat(c.dataset.cat); chips.scrollTo({ left: Math.max(0, c.offsetLeft - chips.clientWidth / 2 + c.offsetWidth / 2), behavior: 'smooth' }); });
+  grid.addEventListener('click', (e) => { const t = e.target.closest('.goal-tile'); if (!t) return; const id = t.dataset.id;
+    if (picked.has(id)) picked.delete(id); else picked.add(id);
+    t.classList.toggle('is-selected', picked.has(id)); t.setAttribute('aria-pressed', String(picked.has(id))); buzz(8); sync(); });
+  // nothing greyed out: with no goal the button says what is missing
+  goBtn.addEventListener('click', () => {
+    if (!picked.size) { msg.textContent = 'Wybierz co najmniej jeden cel. Możesz też kilka.'; msg.classList.remove('is-on'); void msg.offsetWidth; msg.classList.add('is-on'); buzz(20); return; }
+    finish(REWARDS.filter((r) => picked.has(r.id)).map((r) => ({ ...r, have: 0 })));
+  });
+  function reset() { picked.clear(); chips.scrollLeft = 0; setCat(ALL); sync(); msg.classList.remove('is-on'); }
+  new MutationObserver(() => { if (sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();
 }

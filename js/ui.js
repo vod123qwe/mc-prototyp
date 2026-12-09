@@ -34,7 +34,7 @@ const KINDS = {
   email: { attrs: 'type="text" inputmode="email" enterkeyhint="next"', cls: 'lg-in', ph: 'nazwa@poczta.pl', after: '' },
   password: { attrs: 'type="password" enterkeyhint="go"', cls: 'lg-in', ph: 'Hasło', after: '<button class="lg-chip" type="button" data-act="showpass" hidden>Pokaż</button>' },
   // the first 8 digits only; the other 8 stay as grey dots so it is plain the rest is not asked for
-  bin: { attrs: 'type="text" inputmode="numeric" maxlength="9" enterkeyhint="done"', cls: 'lg-in lg-in--num', ph: '0000 0000 •••• ••••', after: `<span class="lg-spin" aria-hidden="true"></span><span class="lg-mark">${MARK}</span>` },
+  bin: { attrs: 'type="text" inputmode="numeric" maxlength="9" enterkeyhint="done"', cls: 'lg-in lg-in--num', ph: '0000 0000 •••• ••••', after: `<span class="lg-spin" aria-hidden="true"></span><span class="lg-visa" aria-label="Visa">VISA</span><span class="lg-mark">${MARK}</span>` },
 };
 export function field({ f, label, kind = 'email', name, placeholder, enter }) { const k = KINDS[kind];
   const attrs = enter ? k.attrs.replace(/enterkeyhint="\w+"/, `enterkeyhint="${enter}"`) : k.attrs;
@@ -102,7 +102,9 @@ export const noticeSheet = ({ id, visual = '', title, sub, cta, skip }) => `<div
 
 /* ---------- Toast: confirmations ('ok', a tick) and small information ('info', an i); dark, from the bottom ---------- */
 const TOAST_IC = { ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>', info: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v5.5M12 7.6v.2"/></svg>' };
-export function showToast(el, msg, kind = 'ok', ms = 2600) { el.innerHTML = `<span class="toast__ic toast__ic--${kind}">${TOAST_IC[kind] || TOAST_IC.ok}</span><span class="toast__t">${msg}</span>`;
+// kind 'brand': the black banner with a gradient tick and the brand's dots in the corner (e.g. the programme is on)
+export function showToast(el, msg, kind = 'ok', ms = 2600, sub = '') { el.classList.toggle('toast--brand', kind === 'brand');
+  el.innerHTML = `<span class="toast__ic toast__ic--${kind}">${TOAST_IC[kind] || TOAST_IC.ok}</span><span class="toast__t">${sub ? `<b>${msg}</b><small>${sub}</small>` : msg}</span>${kind === 'brand' ? '<span class="toast__dots" aria-hidden="true"></span>' : ''}`;
   el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on'); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('is-on'), ms);
   if (!el._tap) { el._tap = true; el.addEventListener('click', () => el.classList.remove('is-on')); } }
 
@@ -150,6 +152,7 @@ const RES_IC = {
   'card-q': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="15" height="11" rx="2.2"/><path d="M2.5 9h15"/><path d="M17.6 14.2a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3M20 20.4v.1"/></svg>',
   bank: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2L12 4.5l8.5 4.7M5.5 10v7M9.8 10v7M14.2 10v7M18.5 10v7M3.5 19.8h17"/></svg>',
   'card-off': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M4 3.5l16 17"/></svg>',
+  excl: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5v7M12 17.3v.2"/></svg>',
 };
 export const result = () => '<div class="lg-result" aria-live="polite"><div class="lg-result__clip"><div class="lg-result__in"><span class="lg-result__ic"></span><span class="lg-result__txt"><b></b><small></small></span></div></div></div>';
 export function showResult(el, kind, title, sub, icon) { if (!kind) { el.classList.remove('is-on'); return; }
