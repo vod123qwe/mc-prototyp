@@ -66,8 +66,12 @@ export function initLogin({ sheet, toJoin, toast }) {
       <div class="lg-msg" data-code-msg><p>Ten kod nie pasuje albo wygasł.</p></div><button class="lg-resend" type="button" data-act="resend">Wyślij ponownie za 0:28</button>`) +
     stepHTML('pin', `<h1 class="sheet__title">Ustaw PIN aplikacji</h1><p class="sheet__lead">Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.</p>
       <div class="lg-pin">${'<span></span>'.repeat(4)}</div><button class="lg-pin__show" type="button" data-act="pinshow">Pokaż cyfry</button>`) +
-    stepHTML('done', `<span class="lg-big-ic lg-big-ic--ok">${IC.ok}</span><h1 class="sheet__title">Zalogowano</h1><p class="sheet__lead">Witaj w Bezcennych Chwilach. Twoje punkty i cel czekają na pulpicie.</p>`,
-      `<button class="btn btn--dark" type="button" data-act="finish">Wróć na start</button>`) +
+    stepHTML('dash', `<div class="lg-dash__top"><div><small>Bezcenne Chwile</small><h1 class="sheet__title">Cześć!</h1></div><button class="lg-dash__out" type="button" data-act="logout">Wyloguj</button></div>
+      <div class="lg-sk lg-sk--goal"><span class="sk sk--s"></span><span class="sk sk--l"></span><span class="sk sk--bar"></span></div>
+      <div class="lg-sk lg-sk--row"><span class="sk sk--ic"></span><span class="sk-col"><span class="sk sk--m"></span><span class="sk sk--s"></span></span></div>
+      <div class="lg-sk lg-sk--row"><span class="sk sk--ic"></span><span class="sk-col"><span class="sk sk--m"></span><span class="sk sk--s"></span></span></div>
+      <div class="lg-sk-tiles"><span class="lg-sk"></span><span class="lg-sk"></span></div>`,
+      `<nav class="lg-tabbar">${['Start', 'Nagrody', 'Partnerzy', 'Konto'].map((t, i) => `<span class="${i === 0 ? 'is-on' : ''}"><i></i>${t}</span>`).join('')}</nav>`) +
     stepHTML('locked', `<span class="lg-big-ic">${IC.lock}</span><h1 class="sheet__title">Wstrzymaliśmy logowanie kartą</h1><p class="sheet__lead">Po kilku nieudanych próbach logowanie kartą wróci za 15 minut. Tak chronimy Twoje konto.</p>`,
       `<button class="btn btn--dark" type="button" data-act="tomail">Zaloguj się e-mailem</button><button class="lg-ghost" type="button" data-act="helpline">Kontakt z infolinią</button>`) +
     stepHTML('reset', `<h1 class="sheet__title">Ustaw nowe hasło</h1><p class="sheet__lead">Wyślemy link do ustawienia hasła na adres przypisany do konta.</p>
@@ -84,7 +88,7 @@ export function initLogin({ sheet, toJoin, toast }) {
     <div class="lg-wheel" aria-hidden="true"><div class="lg-wheel__scrim"></div><div class="lg-wheel__sheet"><div class="lg-wheel__grab"></div>
       <div class="lg-wheel__head"><b>Data urodzenia</b><button class="lg-wheel__done" type="button">Gotowe</button></div>
       <div class="lg-wheel__cols"><span class="lg-wheel__band"></span><div class="lg-wheel__col" data-c="d"><ul></ul></div><div class="lg-wheel__col" data-c="m"><ul></ul></div><div class="lg-wheel__col" data-c="y"><ul></ul></div></div></div></div>
-    <div class="lg-scan" aria-hidden="true"><div class="lg-scan__top"><button type="button" data-act="scanclose" aria-label="Zamknij">×</button></div>
+    <div class="lg-scan" aria-hidden="true"><video class="lg-scan__video" playsinline muted autoplay></video><div class="lg-scan__top"><button type="button" data-act="scanclose" aria-label="Zamknij">×</button></div>
       <div class="lg-scan__frame"><i></i><i></i><i></i><i></i><span class="lg-scan__card"></span><span class="lg-scan__line"></span><span class="lg-scan__num"></span></div>
       <p class="lg-scan__t">Umieść kartę w ramce</p><p class="lg-scan__s">Odczytamy tylko numer. Zdjęcie nie jest zapisywane.</p>
       <div class="lg-scan__bottom"><button class="lg-scan__torch" type="button" data-act="torch" aria-label="Latarka">${IC.torch}</button><button class="lg-scan__manual" type="button" data-act="manual">Wpisz numer ręcznie</button></div></div>
@@ -169,11 +173,11 @@ export function initLogin({ sheet, toJoin, toast }) {
     else if (act === 'wheel') openWheel(); else if (act === 'showpass') { S.showPass = !S.showPass; renderMail(); }
     else if (act === 'forgot') { S.remail = S.email || 'nazwa@poczta.pl'; F.remail.val.textContent = S.remail; go('reset'); }
     else if (act === 'sendlink') go('sent'); else if (act === 'openmail') toast('Tu otworzy się aplikacja poczty');
-    else if (act === 'finish') { $('[data-close]', sheet).click(); }
+    else if (act === 'logout') { $('[data-close]', sheet).click(); }
     else if (act === 'tomail') { backTo(); setMode('mail'); } else if (act === 'helpline') toast('Infolinia programu: 22 000 00 00');
     else if (act === 'resend') resend(); else if (act === 'pinshow') { S.pinShow = !S.pinShow; a.textContent = S.pinShow ? 'Ukryj cyfry' : 'Pokaż cyfry'; renderPin(); }
-    else if (act === 'torch') scan.classList.toggle('torch'); else if (act === 'scanclose') closeScan(false); else if (act === 'manual') { closeScan(false); setTimeout(() => focusField('card'), 300); }
-    else if (act === 'biocta') bioGo(); else if (act === 'bioskip') { closeBio(); go('done'); } });
+    else if (act === 'torch') { const on = !scan.classList.contains('torch'); scan.classList.toggle('torch', on); torch(on); } else if (act === 'scanclose') closeScan(false); else if (act === 'manual') { closeScan(false); setTimeout(() => focusField('card'), 300); }
+    else if (act === 'biocta') bioGo(); else if (act === 'bioskip') { closeBio(); go('dash'); } });
 
   /* ---------- Karta / E-mail switch ---------- */
   function setMode(m) { S.mode = m; blurAll(); showBanner('');
@@ -200,11 +204,11 @@ export function initLogin({ sheet, toJoin, toast }) {
   /* ---------- inner steps ---------- */
   const current = () => S.stack[S.stack.length - 1] || 'main';
   function paneOf(id) { return id === 'main' ? first : $(`[data-lg-step="${id}"]`, panes); }
-  function go(id) { closeKb(); const from = paneOf(current()); S.stack.push(id); from.classList.remove('is-current'); from.classList.add('is-past'); const to = paneOf(id); to.classList.remove('is-past'); requestAnimationFrame(() => to.classList.add('is-current'));
+  function go(id) { closeKb(); sheet.classList.toggle('lg-on-dash', id === 'dash'); const from = paneOf(current()); S.stack.push(id); from.classList.remove('is-current'); from.classList.add('is-past'); const to = paneOf(id); to.classList.remove('is-past'); requestAnimationFrame(() => to.classList.add('is-current'));
     if (id === 'code') openKb(sugBar()); if (id === 'pin') openKb(); }
-  function back() { if (!S.stack.length) return false; const from = paneOf(S.stack.pop()); from.classList.remove('is-current'); const to = paneOf(current()); to.classList.remove('is-past'); to.classList.add('is-current'); closeKb(); clearInterval(S.timer); if (current() === 'code') openKb(sugBar()); return true; }
+  function back() { if (!S.stack.length) return false; sheet.classList.remove('lg-on-dash'); const from = paneOf(S.stack.pop()); from.classList.remove('is-current'); const to = paneOf(current()); to.classList.remove('is-past'); to.classList.add('is-current'); closeKb(); clearInterval(S.timer); if (current() === 'code') openKb(sugBar()); return true; }
   function backTo() { while (S.stack.length) back(); }
-  $('[data-step-back]', sheet).addEventListener('click', (e) => { if (S.stack.length && current() !== 'done') { e.stopImmediatePropagation(); back(); } }, true);
+  $('[data-step-back]', sheet).addEventListener('click', (e) => { if (S.stack.length && current() !== 'dash') { e.stopImmediatePropagation(); back(); } }, true);
 
   /* ---------- e-mail code ---------- */
   const codeEl = $('.lg-code', panes), slots = $$('.lg-code__slot', codeEl), codeMsg = $('[data-code-msg]', panes), resendBtn = $('[data-act="resend"]', panes);
@@ -227,15 +231,15 @@ export function initLogin({ sheet, toJoin, toast }) {
   /* ---------- Face ID or PIN ---------- */
   let bioChoice = 'face';
   $$('.lg-opt', bio).forEach((o) => o.addEventListener('click', () => { bioChoice = o.dataset.opt; $$('.lg-opt', bio).forEach((x) => x.setAttribute('aria-checked', String(x === o))); $('[data-act="biocta"]', bio).textContent = bioChoice === 'face' ? 'Włącz Face ID' : 'Ustaw PIN'; }));
-  $('.lg-sheet__scrim', bio).addEventListener('click', () => { closeBio(); go('done'); });
+  $('.lg-sheet__scrim', bio).addEventListener('click', () => { closeBio(); go('dash'); });
   function openBio() { $('.lg-faceid', bio).hidden = true; $$('.lg-opt', bio).forEach((o) => (o.hidden = false)); bio.classList.add('is-open'); bio.setAttribute('aria-hidden', 'false'); }
   function closeBio() { bio.classList.remove('is-open'); bio.setAttribute('aria-hidden', 'true'); }
   function bioGo() { if (bioChoice === 'pin') { closeBio(); S.pin = ''; renderPin(); go('pin'); return; }
     const fi = $('.lg-faceid', bio); $$('.lg-opt', bio).forEach((o) => (o.hidden = true)); fi.hidden = false; fi.classList.remove('is-run'); void fi.offsetWidth; fi.classList.add('is-run');
-    setTimeout(() => { closeBio(); go('done'); }, 1200); }
+    setTimeout(() => { closeBio(); go('dash'); }, 1200); }
   const pinSlots = $$('.lg-pin span', panes);
   function renderPin() { pinSlots.forEach((s, i) => { s.classList.toggle('is-set', i < S.pin.length); s.innerHTML = i < S.pin.length ? (S.pinShow ? S.pin[i] : '<i></i>') : ''; }); }
-  function typePin(k) { if (k === 'del') { S.pin = S.pin.slice(0, -1); renderPin(); return; } if (S.pin.length >= 4) return; S.pin += k; renderPin(); if (S.pin.length === 4) setTimeout(() => go('done'), 420); }
+  function typePin(k) { if (k === 'del') { S.pin = S.pin.slice(0, -1); renderPin(); return; } if (S.pin.length >= 4) return; S.pin += k; renderPin(); if (S.pin.length === 4) setTimeout(() => go('dash'), 420); }
 
   /* ---------- date wheel ---------- */
   const cols = { d: $('[data-c="d"]', wheel), m: $('[data-c="m"]', wheel), y: $('[data-c="y"]', wheel) };
@@ -268,10 +272,18 @@ export function initLogin({ sheet, toJoin, toast }) {
   [head, grab].forEach((h) => h.addEventListener('pointermove', (e) => { if (!wd) return; wheel.style.setProperty('--wd', `${Math.max(0, e.clientY - wd.y)}px`); }));
   [head, grab].forEach((h) => h.addEventListener('pointerup', (e) => { if (!wd) return; const dy = e.clientY - wd.y; wd = null; wheel.classList.remove('is-drag'); wheel.style.removeProperty('--wd'); if (dy > 80) closeWheel(); }));
 
-  /* ---------- card scan (simulated camera) ---------- */
+  /* ---------- card scan: the real back camera shows the card; the number read is the test scenario's (see the header note) ---------- */
+  const video = $('.lg-scan__video', scan); let stream = null;
+  async function startCam() { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      video.srcObject = stream; await video.play().catch(() => {}); scan.classList.add('has-cam'); return true; } catch (e) { return false; } }
+  function stopCam() { if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; } video.srcObject = null; scan.classList.remove('has-cam'); }
+  async function torch(on) { const t = stream && stream.getVideoTracks()[0]; if (!t || !t.getCapabilities || !t.getCapabilities().torch) return false; try { await t.applyConstraints({ advanced: [{ torch: on }] }); return true; } catch (e) { return false; } }
   function openScan() { blurAll(); scan.classList.remove('is-found', 'torch'); $('.lg-scan__num', scan).textContent = ''; scan.classList.add('is-open'); scan.setAttribute('aria-hidden', 'false');
-    clearTimeout(S.scanT); S.scanT = setTimeout(() => { const c = scenario().card; $('.lg-scan__num', scan).textContent = c.replace(/(\d{4})(?=\d)/g, '$1 '); scan.classList.add('is-found'); buzz(15); S.scanT = setTimeout(() => closeScan(true), 1000); }, 1700); }
-  function closeScan(found) { clearTimeout(S.scanT); scan.classList.remove('is-open'); scan.setAttribute('aria-hidden', 'true');
+    clearTimeout(S.scanT); const t0 = performance.now();
+    startCam().then((cam) => { const wait = cam ? 2600 : 1700; S.scanT = setTimeout(() => { if (!scan.classList.contains('is-open')) return;
+      $('.lg-scan__num', scan).textContent = cam ? 'Odczytano numer' : scenario().card.replace(/(\d{4})(?=\d)/g, '$1 '); scan.classList.add('is-found'); buzz(15); S.scanT = setTimeout(() => closeScan(true), 1000); }, Math.max(0, wait - (performance.now() - t0))); }); }
+  function closeScan(found) { clearTimeout(S.scanT); scan.classList.remove('is-open'); scan.setAttribute('aria-hidden', 'true'); stopCam(); torch(false);
     if (found) { S.card = scenario().card; S.fresh = true; S.reveal = false; msg('card', ''); renderCard();
       if (!luhn(S.card)) msg('card', 'To nie wygląda na numer karty. Sprawdź cyfry albo zeskanuj kartę.'); else { msg('card', 'Odczytany ze skanu. Dotknij, żeby poprawić.', true); setTimeout(() => focusField('date'), 400); } } }
 
@@ -281,7 +293,7 @@ export function initLogin({ sheet, toJoin, toast }) {
   function syncLead() { lead.textContent = sheet.dataset.lv === 'segment' ? 'Użyj karty, która zbiera punkty, albo e-maila i hasła do konta.' : leadOrig; }
   new MutationObserver(syncLead).observe(sheet, { attributes: true, attributeFilter: ['data-lv'] });
   function reset() { syncLead(); Object.assign(S, { card: '', date: '', email: '', pass: '', focus: null, reveal: false, fresh: false, showPass: false, code: '', pin: '', pinShow: false, tries: 0 });
-    S.stack = []; clearInterval(S.timer); $$('.pane', panes).forEach((p) => { p.classList.remove('is-past'); p.classList.toggle('is-current', p === first); });
+    S.stack = []; clearInterval(S.timer); sheet.classList.remove('lg-on-dash'); stopCam(); $$('.pane', panes).forEach((p) => { p.classList.remove('is-past'); p.classList.toggle('is-current', p === first); });
     closeKb(); closeWheel(); closeBio(); scan.classList.remove('is-open'); clearMsgs(); setMode('card'); renderAll(); }
   new MutationObserver(() => { if (!sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();

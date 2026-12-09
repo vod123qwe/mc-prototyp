@@ -178,3 +178,33 @@
 .lg-pin__show { justify-self: center; font: 700 0.875rem/1 var(--font-sans); color: var(--l-text-muted); padding: 10px; }
 
 @media (prefers-reduced-motion: reduce) { .lg-kb, .lg-wheel__sheet, .lg-scan, .lg-sheet__in, .lg-msg, .lg-banner-wrap { transition-duration: 1ms !important; } }
+
+/* real camera under the frame; when it runs, the drawn card and the warm haze step aside */
+.lg-scan__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 400ms var(--ease-out); }
+.lg-scan.has-cam .lg-scan__video { opacity: 1; }
+.lg-scan.has-cam::before { background: linear-gradient(rgba(0, 0, 0, 0.45), transparent 22%, transparent 70%, rgba(0, 0, 0, 0.55)); filter: none; animation: none; inset: 0; }
+.lg-scan.has-cam .lg-scan__card { display: none; }
+.lg-scan.has-cam .lg-scan__num { font-size: 1rem; letter-spacing: 0.02em; background: rgba(26, 23, 20, 0.6); width: max-content; margin: 0 auto; padding: 8px 14px; border-radius: 999px; }
+.lg-scan.has-cam.torch::before { background: linear-gradient(rgba(0, 0, 0, 0.45), transparent 22%, transparent 70%, rgba(0, 0, 0, 0.55)); }
+
+/* dashboard placeholder after logging in: skeletons, no shimmer */
+#login.lg-on-dash [data-step-back] { visibility: hidden; }
+.lg-dash__top { display: flex; justify-content: space-between; align-items: flex-end; }
+.lg-dash__top small { font: 600 0.8125rem/1 var(--font-sans); color: var(--l-text-muted); }
+.lg-dash__top .sheet__title { margin-top: 6px; }
+.lg-dash__out { font: 700 0.875rem/1 var(--font-sans); color: var(--l-text); padding: 10px 14px; border-radius: 999px; background: var(--l-surface); }
+.lg-sk { display: grid; gap: 12px; padding: 18px; border-radius: 20px; background: var(--l-surface); }
+.lg-sk--goal { padding: 22px 20px; }
+.lg-sk--row { grid-template-columns: auto 1fr; align-items: center; }
+.sk-col { display: grid; gap: 8px; }
+.sk { display: block; height: 12px; border-radius: 6px; background: var(--l-surface-2); }
+.sk--s { width: 40%; } .sk--m { width: 70%; } .sk--l { width: 60%; height: 26px; border-radius: 8px; }
+.sk--bar { width: 100%; height: 8px; border-radius: 4px; }
+.sk--ic { width: 44px; height: 44px; border-radius: 12px; }
+.lg-sk-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lg-sk-tiles .lg-sk { height: 120px; }
+.lg-tabbar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--l-line); padding-top: 10px; }
+.lg-tabbar span { display: grid; justify-items: center; gap: 6px; font: 600 0.6875rem/1 var(--font-sans); color: var(--l-text-muted); }
+.lg-tabbar i { width: 24px; height: 24px; border-radius: 8px; background: var(--l-surface-2); }
+.lg-tabbar .is-on { color: var(--l-text); }
+.lg-tabbar .is-on i { background: var(--l-text); }
