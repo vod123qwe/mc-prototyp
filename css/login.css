@@ -398,3 +398,38 @@
 
 /* on the dark camera screen the confirm button is white */
 .lg-scan .btn--dark { background: #FFFFFF; color: #141413; }
+
+/* ---------- v7 (Jarek, 09.12) ---------- */
+/* iOS rounds a text input's own corners and clips the cursor and the hint at the edge: square it and give 2 px of air */
+.lg-in { border-radius: 0; padding: 0 2px; }
+.lg-fl .lg-label { left: 18px; }
+.sheet, .lg-home, .ds-light { --l-fill: #F1F1F0; --l-placeholder: #6E6A65; }   /* hint 4.6:1 on the grey, 5.3:1 on white */
+
+/* field look 1 (default): grey fill, a 2 px line at the bottom at 3.1:1 against the fill and 3.5:1 against white */
+.fv-filled .lg-box, .fv-filled .lg-code__group { background: var(--l-fill); border-width: 0 0 2px; border-color: transparent transparent var(--l-field-line); border-radius: 14px 14px 4px 4px; }
+.fv-filled .lg-pin span { background: var(--l-fill); box-shadow: inset 0 -2px 0 var(--l-field-line); border-radius: 14px 14px 4px 4px; }
+.fv-filled .lg-field:focus-within .lg-box, .fv-filled .lg-field.is-focus .lg-box { border-color: transparent transparent var(--l-text); box-shadow: inset 0 -1px 0 var(--l-text); }
+.fv-filled .lg-field.is-error .lg-box { border-color: transparent transparent var(--l-error); box-shadow: inset 0 -1px 0 var(--l-error); }
+.fv-filled .lg-code.is-bad .lg-code__group { border-bottom-color: var(--l-error); }
+.fv-filled .lg-code.is-good .lg-code__group { border-bottom-color: #1D8A4F; }
+/* field look 2: grey only, no line (does not meet WCAG 1.4.11, for comparison) */
+.fv-grey .lg-box, .fv-grey .lg-code__group { background: var(--l-fill); border-color: transparent; }
+.fv-grey .lg-pin span { background: var(--l-fill); box-shadow: none; }
+.fv-grey .lg-field:focus-within .lg-box { border-color: var(--l-text); }
+.fv-grey .lg-field.is-error .lg-box { border-color: var(--l-error); }
+/* field look 3: white with an outline is the base rule above */
+
+/* ---------- Face ID or PIN: two tiles side by side, brand icons on orange (Jarek, 09.12) ---------- */
+.lg-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.lg-opts .lg-opt { position: relative; display: grid; grid-template-columns: none; justify-items: start; align-content: start; gap: 0; min-height: 156px; padding: 16px 16px 18px; border-radius: 20px;
+  background: var(--l-fill, #F1F1F0); border: 2px solid transparent; transition: border-color 220ms, background-color 220ms, box-shadow 260ms; }
+.lg-opts .lg-opt[aria-checked="true"] { background: #FFFFFF; border-color: var(--mc-orange); box-shadow: 0 10px 26px rgba(255, 95, 0, 0.14); }
+.lg-opts .lg-opt__ic { width: 52px; height: 52px; border-radius: 16px; margin-bottom: 18px; background: var(--mc-orange); color: #FFFFFF; box-shadow: 0 6px 16px rgba(255, 95, 0, 0.28); }
+.lg-opts .lg-opt__ic svg { width: 30px; height: 30px; stroke-width: 1.5; }
+.lg-opts .lg-opt__ic .ic-dots { stroke-width: 2.6; }
+.lg-opts .lg-opt__radio { position: absolute; top: 16px; right: 16px; }
+.lg-opts .lg-opt[aria-checked="true"] .lg-opt__radio { border-color: var(--mc-orange); }
+.lg-opts .lg-opt b { font: 700 1.0625rem/1.2 var(--font-sans); }
+.lg-opts .lg-opt small { margin-top: 4px; line-height: 1.35; }
+/* the filled field stays grey while typed in and when wrong */
+.fv-filled .lg-field:focus-within .lg-box, .fv-filled .lg-field.is-focus .lg-box, .fv-filled .lg-field.is-error .lg-box { background: var(--l-fill); }

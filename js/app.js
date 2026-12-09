@@ -292,7 +292,8 @@ const SECTIONS = () => [
     { type: 'toggle', label: 'Fale z kropek w tle', get: () => scn('bc-waves', 'on') === 'on', set: (on) => fire('bc-waves', on ? 'on' : 'off', 'bc-waves') }] },
   { id: 'login', title: 'Logowanie', items: [
     { type: 'list', label: 'Karta czy e-mail', get: () => scn('bc-login-sw', 'segment'), set: (v) => fire('bc-login-sw', v, 'bc-login-sw'), opts: [['segment', 'Przełącznik'], ['tabs', 'Zakładki'], ['link', 'Link pod przyciskiem'], ['tiles', 'Kafelki z ikoną']] },
-    { type: 'seg', label: 'Etykieta pól', get: () => scn('bc-login-fl', 'above'), set: (v) => fire('bc-login-fl', v, 'bc-login-fl'), opts: [['above', 'Nad polem'], ['inside', 'W polu']] },
+    { type: 'seg', label: 'Etykieta pól', get: () => scn('bc-login-fl', 'inside'), set: (v) => fire('bc-login-fl', v, 'bc-login-fl'), opts: [['inside', 'W polu'], ['above', 'Nad polem']] },
+    { type: 'seg', label: 'Wygląd pól', get: () => scn('bc-login-fv', 'filled'), set: (v) => fire('bc-login-fv', v, 'bc-login-fv'), opts: [['filled', 'Szare z linią'], ['grey', 'Szare'], ['outline', 'Z obrysem']] },
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'ok'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['ok', 'Poprawne dane'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób']] }] },
   { id: 'card', title: 'Rejestracja', items: [
     { type: 'seg', label: 'Pole karty', get: () => cardV, set: (v) => { cardV = v; localStorage.setItem('bc-card', v); applyScreens(); }, opts: [['pole', 'Minimalne'], ['podglad', 'Z podglądem']] }] },
@@ -339,7 +340,7 @@ function closePanel() { panel.classList.remove('is-open'); paused = false; setTi
 import('./ui.js').then(({ dragSheet }) => dragSheet(panel, $('.panel__card', panel), closePanel, { handle: '.panel__head' }));
 $$('[data-panel-close]', panel).forEach((b) => b.addEventListener('click', closePanel));
 panel.querySelector('[data-replay]').addEventListener('click', () => { closePanel(); setTimeout(playIntro, 320); });
-panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-preset', 'bc-preset-v2', 'bc-variant-v3', 'bc-variant-v2', 'bc-variant', 'bc-login', 'bc-login-v2', 'bc-card', 'bc-subs', 'bc-bg', 'bc-s1', 'bc-txt', 'bc-wave', 'bc-dust', 'bc-waves', 'bc-login-sw', 'bc-login-fl', 'bc-login-sc'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
+panel.querySelector('[data-reset]').addEventListener('click', () => { ['bc-preset', 'bc-preset-v2', 'bc-variant-v3', 'bc-variant-v2', 'bc-variant', 'bc-login', 'bc-login-v2', 'bc-card', 'bc-subs', 'bc-bg', 'bc-s1', 'bc-txt', 'bc-wave', 'bc-dust', 'bc-waves', 'bc-login-sw', 'bc-login-fl', 'bc-login-sc', 'bc-login-fv'].forEach((k) => localStorage.removeItem(k)); location.reload(); });
 // Fallback for the status-bar tap: long press on the header of the light screens
 $$('.sheet__top').forEach((h) => {
   let t = 0;

@@ -62,7 +62,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
       <div class="lg-scan__bottom"><button class="lg-scan__torch" type="button" data-act="torch" aria-label="Latarka">${IC.torch}</button><button class="lg-scan__manual" type="button" data-act="manual">Wpisz numer ręcznie</button></div>
       <div class="lg-scan__found"><button class="lg-scan__manual" type="button" data-act="rescan">Skanuj ponownie</button><button class="btn btn--dark" type="button" data-act="usecard">Użyj numeru</button></div></div>` +
     choiceSheet({ title: 'Jak chcesz logować się następnym razem?', sub: 'Bez karty, daty i kodu z e-maila.', cta: 'Włącz Face ID', skip: 'Nie teraz',
-      options: [{ id: 'face', icon: IC.face, title: 'Face ID', sub: 'Najszybciej' }, { id: 'pin', icon: IC.pin, title: 'PIN aplikacji', sub: '4 cyfry, gdy wolisz bez twarzy' }] }) +
+      options: [{ id: 'face', icon: IC.face, title: 'Face ID', sub: 'Jedno spojrzenie i jesteś w środku' }, { id: 'pin', icon: IC.pin, title: 'PIN aplikacji', sub: '4 cyfry, gdy wolisz bez skanu twarzy' }] }) +
     alertBox({ title: 'Czy zezwolić aplikacji „Bezcenne Chwile” na używanie Face ID?', body: 'Logujesz się jednym spojrzeniem, bez karty i daty.', no: 'Nie pozwalaj', ok: 'OK' }) +
     hud() + note());
 
@@ -150,8 +150,12 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   function renderSwitch() { const v = localStorage.getItem('bc-login-sw') || 'segment'; block.dataset.sw = v; slot.innerHTML = modeSwitch(v); swap.hidden = v !== 'link';
     $$('[data-mode]', slot).forEach((b) => b.addEventListener('click', () => { if (S.mode !== b.dataset.mode) setMode(b.dataset.mode); })); setMode(S.mode); }
   window.addEventListener('bc-login-sw', () => { renderSwitch(); setMode('card'); });
-  const syncFl = () => sheet.classList.toggle('lg-fl', localStorage.getItem('bc-login-fl') === 'inside');
+  // labels inside the fields are the default now (Jarek, 09.12); the panel can put them back above
+  const syncFl = () => sheet.classList.toggle('lg-fl', localStorage.getItem('bc-login-fl') !== 'above');
   window.addEventListener('bc-login-fl', syncFl); syncFl();
+  // field look: grey with a line at the bottom (default, passes WCAG 1.4.11), plain grey, or white with an outline
+  const syncFv = () => { const v = localStorage.getItem('bc-login-fv') || 'filled'; ['filled', 'grey', 'outline'].forEach((k) => sheet.classList.toggle('fv-' + k, k === v)); };
+  window.addEventListener('bc-login-fv', syncFv); syncFv();
   renderSwitch();
 
   /* ---------- submit: nothing is ever greyed out ---------- */

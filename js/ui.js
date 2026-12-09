@@ -7,7 +7,7 @@ export const FACE = '<g class="fx-corners"><path d="M3 8.2V6.4A3.4 3.4 0 0 1 6.4
 export const IC = {
   torch: '<svg viewBox="0 0 24 24"><path d="M8 3h8l-1.5 5h-5zM9.5 8h5v4l-1 9h-3l-1-9z"/></svg>',
   face: `<svg viewBox="0 0 24 24">${FACE}</svg>`,
-  pin: '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V8a4 4 0 018 0v2M8.5 15h.01M12 15h.01M15.5 15h.01"/></svg>',
+  pin: '<svg viewBox="0 0 24 24"><rect x="2.8" y="6.5" width="18.4" height="11" rx="3.6"/><path class="ic-dots" d="M7.4 12h.01M10.5 12h.01M13.6 12h.01M16.7 12h.01"/></svg>',
   lock: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>',
   card: '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg>',
@@ -81,7 +81,7 @@ export const wheelSheet = (title = 'Data urodzenia', sub = 'Sprawdzimy ją razem
   <button class="btn btn--secondary lg-wheel__ok" type="button" data-wheel="done">Gotowe</button></div></div>`;
 export const choiceSheet = ({ title, sub, options, cta, skip }) => `<div class="lg-sheet" aria-hidden="true"><div class="lg-sheet__scrim"></div><div class="lg-sheet__in lg-dragpanel lg-handle"><div class="lg-wheel__grab"></div>
   <h2>${title}</h2><p>${sub}</p>
-  ${options.map((o, i) => `<button class="lg-opt" type="button" role="radio" aria-checked="${i === 0}" data-opt="${o.id}"><span class="lg-opt__ic">${o.icon}</span><span><b>${o.title}</b><small>${o.sub}</small></span><span class="lg-opt__radio"></span></button>`).join('')}
+  <div class="lg-opts" role="radiogroup">${options.map((o, i) => `<button class="lg-opt" type="button" role="radio" aria-checked="${i === 0}" data-opt="${o.id}"><span class="lg-opt__ic">${o.icon}</span><span class="lg-opt__radio"></span><b>${o.title}</b><small>${o.sub}</small></button>`).join('')}</div>
   <button class="btn btn--dark" type="button" data-act="biocta">${cta}</button><button class="lg-ghost" type="button" data-act="bioskip">${skip}</button></div></div>`;
 // sheets follow the finger: down moves them, up stretches them (rubber band), a flick or 90 px down closes
 export function dragSheet(rootEl, panel, onClose, { handle } = {}) { let g = null;
