@@ -1422,3 +1422,13 @@
 /* the bank's sign at about half the size, on a white tile like the bank icon before (Jarek, 09.12) */
 .handoff2__ic--bank.has-logo { background: #FFFFFF; box-shadow: 0 6px 16px rgba(20, 20, 19, 0.07); padding: 0; }
 .bank-logo { width: 34px; height: 34px; object-fit: contain; border-radius: 6px; }
+
+/* ---------- lock screen, take 3 (Jarek, 09.12): the time in a grey info note a little lower, the e-mail login as secondary ---------- */
+.lock-note { margin-top: 26px; padding: 14px 18px 14px 14px; border-top: 0; border-radius: 16px; background: var(--l-surface); width: auto; max-width: none; justify-self: center; gap: 10px; }
+.lock-note__ic { width: 22px; height: 22px; color: var(--l-text); }
+.lock-note__ic svg { width: 22px; height: 22px; }
+.lock-note__t { display: block; font: 500 0.9375rem/1.3 var(--font-sans); color: var(--l-text); }
+.lock-note__t b { font-weight: 700; }
+/* the secondary button: the same size as the primary, an outline instead of the fill */
+.btn--line-dark { background: transparent; color: var(--l-text); box-shadow: inset 0 0 0 1.5px var(--l-text); }
+.btn--line-dark:active { background: var(--l-surface); }
