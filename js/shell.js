@@ -15,7 +15,7 @@ const MAP = [
 ];
 // what can be switched on each screen: [panel section id, item label] (Jarek, 09.12: the "Ekran" tab follows the chosen screen)
 const ONB = [['onboarding', 'Wygląd']], ART = [['login', 'Ilustracja na ekranach stanu']];
-const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB, 'login-main': [['login', 'Odpowiedź po „Zaloguj się”', 'demo']], 'login-sent': ART, 'login-locked': ART, 'join-1': [['join', 'Bank karty']], 'join-2': [['join', 'Po aktywacji'], ['join', 'Bank karty']], 'join-3': [['join', 'Po aktywacji', 'flow']], 'join-5': [['join', 'Po aktywacji', 'flow']], 'join-6': [['join', 'Po aktywacji', 'flow']], 'join-7': [['join', 'Po aktywacji', 'flow']], 'join-data': [['join', 'Bank karty']] };
+const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB,  'join-1': [['join', 'Bank karty']], 'join-2': [['join', 'Po aktywacji'], ['join', 'Bank karty']], 'join-3': [['join', 'Po aktywacji', 'flow']], 'join-5': [['join', 'Po aktywacji', 'flow']], 'join-6': [['join', 'Po aktywacji', 'flow']], 'join-7': [['join', 'Po aktywacji', 'flow']], 'join-data': [['join', 'Bank karty']] };
 // states that follow from what you type on the screen
 const HINTS = { 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1 nie rozpoznajemy, 2 bank spoza programu, 3 karta Mastercard spoza programu (propozycja zamówienia innej), 4 to nie jest karta Mastercard, 6 karta już w programie z banku (uzupełnij dane), 5 i 7–9 karta bierze udział.',
   'join-data': 'Pojawia się po karcie zaczynającej się od 6: bank dodał ją do programu, brakuje konta w aplikacji.',
@@ -23,6 +23,8 @@ const HINTS = { 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1
   'join-3': 'Bez wybranego celu przycisk podpowiada, czego brakuje. Wybrane cele trafiają na pulpit.' };
 // states to play on a screen (Jarek, 09.12): a click puts sample data in and shows the answer on the phone
 const STATES = {
+  'login-main': [['card-ok', 'Poprawne dane'], ['card-badnum', 'Zły numer karty'], ['card-mismatch', 'Dane się nie zgadzają'], ['card-notin', 'Karta spoza programu'],
+    ['card-factory', 'Karta z banku, bez konta'], ['card-locked', 'Za dużo prób'], ['card-empty', 'Puste pola']],
   'login-mail': [['mail-ok', 'Poprawne dane'], ['mail-bad', 'Zły adres e-mail'], ['mail-empty', 'Puste pola']],
   'login-complete': [['complete-ok', 'Poprawne dane'], ['complete-empty', 'Puste pola']],
   'login-code': [['code-ok', 'Kod z poczty'], ['code-bad', 'Zły kod']],
@@ -81,7 +83,7 @@ function item(sid, i, it, demo) {
   return `<div class="row"><span class="row__label">${it.label}</span><div class="${it.type === 'seg' && it.opts.length <= 3 ? 'seg' : 'list'}">${opts}</div></div>`;
 }
 function findItem(key) { const [sid, i] = key.split(':'); const s = bc().sections().find((x) => x.id === sid); return s && s.items[+i]; }
-paneScreen.addEventListener('click', (e) => { const sb = e.target.closest('[data-state]'); if (sb && bc()) { bc().state(where, sb.dataset.state); return; } });
+paneScreen.addEventListener('click', (e) => { const sb = e.target.closest('[data-state]'); if (sb && bc()) { stOrigin = where; bc().state(where, sb.dataset.state); return; } });
 paneScreen.addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (!b) return; const it = findItem(b.dataset.key); if (!it) return; it.set(b.dataset.val); lastSections = ''; renderScreen(); if (b.dataset.demo === 'demo') bc().demo();
   // ours <-> theirs after activation: the reward choice of one version is the reward choice of the other
   if (b.dataset.demo === 'flow' && /^join-[3567]$/.test(where)) bc().go(b.dataset.val === 'theirs' ? (where === 'join-3' ? 'join-7' : where) : 'join-3'); });
@@ -170,3 +172,15 @@ paneCmp.addEventListener('click', (e) => {
 $$('.ab-switch [data-show]').forEach((b) => b.addEventListener('click', () => { if (!cmp) return; cmp.show = b.dataset.show; applyCmpLayout(); }));
 // a comparison survives a reload of the view
 try { const saved = JSON.parse(sessionStorage.getItem('bc-shell-cmp') || 'null'); if (saved && CMP.some((c) => c.id === saved.id)) startCmp(saved.id, saved.layout); else renderCmp(); } catch (e) { renderCmp(); }
+
+/* ---------- coming back after a state (Jarek, 09.12): a state may move the phone on (a PIN set opens the dashboard);
+   a bar at the top of the panel takes you back to the screen you tested ---------- */
+let stOrigin = '';
+const ret = document.createElement('button'); ret.type = 'button'; ret.className = 'st-return'; ret.hidden = true;
+$('.side__body').before(ret);
+ret.addEventListener('click', () => { const o = stOrigin; stOrigin = ''; ret.hidden = true; const a = bc(); if (a && o) a.go(o); });
+setInterval(() => { if (!stOrigin) { ret.hidden = true; return; }
+  if (where && where !== stOrigin) { ret.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-2"/></svg><span>Wróć do: <b>${screenName(stOrigin)[1]}</b></span>`; ret.hidden = false; }
+  else ret.hidden = true; }, 400);
+// choosing a screen on the map is a new starting point
+paneMap.addEventListener('click', (e) => { if (e.target.closest('[data-go]')) { stOrigin = ''; ret.hidden = true; } });

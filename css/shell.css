@@ -177,3 +177,9 @@ body.stage-dark .ab-switch button.is-on { color: var(--ink); }
 .st-btn i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #FFF1E6; color: var(--orange); transition: background-color 200ms, color 200ms; }
 .st-btn i svg { width: 12px; height: 12px; fill: currentColor; margin-left: 1px; }
 .st-btn:active i { background: var(--orange); color: #FFFFFF; }
+
+/* the way back to the screen a state was played on */
+.st-return { display: flex; align-items: center; gap: 10px; margin: 0 20px 8px; padding: 11px 14px; border-radius: 14px; background: var(--ink); color: #FFFFFF; font-size: 13px; text-align: left; animation: pane-in 300ms var(--ease); }
+.st-return[hidden] { display: none; }
+.st-return svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.st-return b { font-weight: 800; }

@@ -194,7 +194,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   const syncFv = () => { const v = localStorage.getItem('bc-login-fv') || 'outline'; ['grey', 'soft', 'pill', 'shadow', 'filled', 'outline'].forEach((k) => sheet.classList.toggle('fv-' + k, k === v)); };
   window.addEventListener('bc-login-fv', syncFv); syncFv();
   // state screens (link sent, login paused): an illustration from the brand's pills, three looks to compare in the panel
-  const syncArt = () => { const v = ['ripple', 'dots-o'].includes(localStorage.getItem('bc-art')) ? localStorage.getItem('bc-art') : 'ripple';   // decided 09.12: the orange pill with white dots
+  const syncArt = () => { const v = 'ripple';   // decided 09.12: the dotted rings from the icon, the only look
     $$('[data-art]', panes).forEach((el) => { const lock = el.dataset.art === 'lock';
       // 'orbit-mix': the light circles for the mail, the dark panel for the lock (a stop reads heavier)
       const ve = v === 'orbit-mix' ? (lock ? 'orbit-dark' : 'orbit') : v; el.innerHTML = stateArt(ve, lock ? IC.lock : IC.mail, lock ? 'lock' : 'mail');
@@ -394,6 +394,9 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   const setVal = (inp, v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
   const W = (ms) => new Promise((r) => setTimeout(r, ms));
   sheet._state = async (k) => {
+    // the card login: the panel's answer is set for this one go and put back afterwards, so typing by hand still follows the first digit
+    if (k.startsWith('card-')) { const sc = k.slice(5); if (sc === 'empty') { reset(); await W(200); submit.click(); return; }
+      localStorage.setItem('bc-login-sc', sc); sheet._demo(); setTimeout(() => localStorage.setItem('bc-login-sc', 'auto'), sc === 'locked' ? 4200 : 1600); return; }
     if (k.startsWith('mail-')) { reset(); S.autofilled = true; setMode('mail'); await W(350);
       if (k === 'mail-bad') { setVal(mailIn, 'anna.poczta.pl'); setVal(passIn, 'haslo-demo-2026'); } else if (k === 'mail-ok') { setVal(mailIn, 'anna@poczta.pl'); setVal(passIn, 'haslo-demo-2026'); }
       await W(250); submit.click(); return; }
