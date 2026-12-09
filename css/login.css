@@ -1214,3 +1214,37 @@
 .art--glass .g--front { background: linear-gradient(135deg, rgba(255, 250, 245, 0.95) 0%, rgba(255, 205, 168, 0.82) 40%, rgba(255, 140, 90, 0.7) 75%, rgba(240, 70, 60, 0.6) 100%); }
 .art--glass.is-in .g { animation: g-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes g-in { from { opacity: 0; translate: 0 18px; } }
+
+/* ---------- state art in Mastercard's language: geometry and colour only (Jarek, 09.12) ---------- */
+.art--orbit { position: relative; width: 300px; height: 220px; }
+.o-glow { position: absolute; inset: -20px; background: radial-gradient(closest-side, rgba(255, 95, 0, 0.12), transparent 70%); }
+.o-ring { position: absolute; border-radius: 50%; border: 1.3px solid rgba(255, 95, 0, 0.38); }
+.o-ring--a { width: 210px; height: 210px; left: 70px; top: -4px; }
+.o-ring--b { width: 128px; height: 128px; left: 24px; top: 92px; border-color: rgba(247, 158, 27, 0.6); }
+/* a small dot travels along the big circle, like the dots on mastercard.com */
+.o-sat { position: absolute; left: 50%; top: -5px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--mc-orange); }
+.o-ring--a, .o-ring--d { animation: o-turn 24s linear infinite; }
+@keyframes o-turn { to { transform: rotate(360deg); } }
+.o-dot { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; display: grid; place-items: center; background: var(--mc-orange); color: #FFFFFF; box-shadow: 0 14px 28px rgba(255, 95, 0, 0.28); }
+.o-dot svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.art--orbit.is-in .o-ring { animation: o-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both, o-turn 24s 900ms linear infinite; }
+.art--orbit.is-in .o-ring--b { animation: o-in 900ms 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.art--orbit.is-in .o-dot { animation: art-pop 600ms 200ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes o-in { from { opacity: 0; scale: 0.85; } }
+/* dark: their 404, deep brown to orange, golden outlined circles; the words sit to the left under it */
+.art--orbitd { position: relative; height: 230px; border-radius: 0 0 32px 32px; overflow: hidden;
+  background: linear-gradient(115deg, #1C0A04 0%, #3B1405 30%, #8A2E05 65%, #E65300 90%, #FF5F00 100%); }
+.o-ring--c { width: 300px; height: 300px; right: -120px; top: -150px; border-color: rgba(247, 158, 27, 0.45); }
+.o-ring--d { width: 360px; height: 360px; right: -60px; top: 60px; border-color: rgba(247, 158, 27, 0.4); }
+.o-ring--d .o-sat { background: #F79E1B; }
+.o-dot--w { left: 24px; top: auto; bottom: 28px; margin: 0; width: 72px; height: 72px; background: #FFFFFF; color: var(--mc-orange); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3); }
+.art--orbitd.is-in .o-ring--c { animation: o-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.art--orbitd.is-in .o-dot--w { animation: art-pop 600ms 220ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+[data-artv="orbit-dark"] .pane__scroll { justify-content: flex-start !important; }
+[data-artv="orbit-dark"] .sheet__body { text-align: left !important; justify-items: stretch !important; padding-top: 0; }
+[data-artv="orbit-dark"] .lg-art { display: block; margin: 0 calc(var(--space-6) * -1) 22px; }
+[data-artv="orbit-dark"] .sheet__lead { max-width: none !important; }
+[data-artv="orbit-dark"] .sheet__title { font-size: 1.875rem; }
+@media (prefers-reduced-motion: reduce) { .o-ring, .o-sat { animation: none !important; } }
+[data-artv="orbit-dark"] .art--orbitd { display: block; width: auto; }
+[data-artv="orbit-dark"] .art.art--orbitd { width: 100%; min-width: 100%; }

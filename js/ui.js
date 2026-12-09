@@ -130,6 +130,11 @@ export function stateArt(v = 'dots-o', icon = IC.mail, kind = 'mail') {
   // (Jarek, 09.12: an empty state in the spirit of Pitch's illustrations)
   if (v === 'glass') return `<div class="art art--glass" aria-hidden="true"><span class="g g--back"></span><span class="g g--dots"></span><span class="g g--front"></span>
     <span class="g-sphere"></span><span class="g-half"></span><span class="g-pill"></span>${kind === 'mail' ? '<img class="g-obj" src="assets/state/mail.png" alt="">' : `<span class="g-icon">${icon}</span>`}</div>`;
+  // in Mastercard's own language (Jarek, 09.12): no illustration, only geometry and colour, like their 404 page.
+  // light: thin outlined circles of two sizes, a dot travelling along the big one, the orange circle with the icon;
+  // dark: a full-width panel from deep brown to orange with outlined circles, the words to the left under it
+  if (v === 'orbit') return `<div class="art art--orbit" aria-hidden="true"><span class="o-glow"></span><span class="o-ring o-ring--a"><i class="o-sat"></i></span><span class="o-ring o-ring--b"></span><span class="art__dot o-dot">${icon}</span></div>`;
+  if (v === 'orbit-dark') return `<div class="art art--orbitd" aria-hidden="true"><span class="o-ring o-ring--c"></span><span class="o-ring o-ring--d"><i class="o-sat"></i></span><span class="o-dot o-dot--w">${icon}</span></div>`;
   if (v === 'halo') return `<div class="art art--flat art--halo" aria-hidden="true"><svg class="art__rings" viewBox="0 0 280 160">${[46, 70, 94, 118].map((r, i) => `<circle cx="140" cy="80" r="${r}" style="--i:${i}"/>`).join('')}</svg><span class="art__pill"></span><span class="art__dot">${icon}</span></div>`;
   if (v === 'hero') return `<div class="art art--hero" aria-hidden="true"><span class="art__field"></span><span class="art__pill"><span class="art__dot">${icon}</span></span></div>`;
   // a grey pill as the ground, the object standing on it (Jarek, 09.12)
