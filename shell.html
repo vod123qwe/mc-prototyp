@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bezcenne Chwile · prototyp</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shell.css">
+</head>
+<body>
+<main class="stage">
+  <div class="phone" id="phone">
+    <div class="phone__frame">
+      <div class="phone__screen">
+        <iframe id="app" src="index.html?app=1" title="Prototyp aplikacji Bezcenne Chwile"></iframe>
+        <div class="phone__status" aria-hidden="true">
+          <span class="phone__time">9:41</span>
+          <span class="phone__island"></span>
+          <span class="phone__icons">
+            <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg viewBox="0 0 16 12"><path d="M8 11.5l2.4-2.9a3.6 3.6 0 0 0-4.8 0zM3.4 6.1a7 7 0 0 1 9.2 0l1.6-1.9a9.6 9.6 0 0 0-12.4 0zM.2 2.6a12 12 0 0 1 15.6 0" fill="currentColor"/></svg>
+            <svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.6" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.2"/><path d="M25 4.5v4c.9-.3 1.5-1.1 1.5-2s-.6-1.7-1.5-2z" opacity=".45"/></svg>
+          </span>
+        </div>
+        <div class="phone__home" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<aside class="side" aria-label="Panel prototypu">
+  <header class="side__head">
+    <span class="side__mark" aria-hidden="true"><svg viewBox="0 0 160 100"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg></span>
+    <div><b>Bezcenne Chwile</b><small>Prototyp aplikacji</small></div>
+    <button class="side__icon" type="button" id="restart" title="Od początku" aria-label="Uruchom prototyp od początku"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.8h3.8"/></svg></button>
+  </header>
+  <div class="side__tabs" role="tablist">
+    <button type="button" role="tab" class="is-on" data-tab="screen" aria-selected="true">Ekran</button>
+    <button type="button" role="tab" data-tab="map" aria-selected="false">Mapa</button>
+    <i class="side__tabs-ind" aria-hidden="true"></i>
+  </div>
+  <div class="side__body">
+    <section class="side__pane is-on" data-pane="screen" id="pane-screen"></section>
+    <section class="side__pane" data-pane="map" id="pane-map"></section>
+  </div>
+  <footer class="side__foot">
+    <a class="side__ds" href="ds.html"><span><b>Design system</b><small>Komponenty, kolory, typografia</small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+  </footer>
+</aside>
+<script type="module" src="js/shell.js"></script>
+</body>
+</html>

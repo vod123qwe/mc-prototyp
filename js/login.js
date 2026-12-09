@@ -354,5 +354,8 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
     clearMsgs(); setMode('card'); cardView(); syncNav(); }
   new MutationObserver(() => { if (!sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();
+  // for the desktop view's map
+  sheet._jump = (id) => { reset(); if (id === 'mail') return setMode('mail'); if (id === 'bio') return openBio(); if (id && id !== 'main') go(id); };
+  sheet._where = () => (bio.classList.contains('is-open') ? 'bio' : current() !== 'main' ? current() : S.mode === 'mail' ? 'mail' : 'main');
   return { reset };
 }

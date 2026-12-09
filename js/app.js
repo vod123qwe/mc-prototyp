@@ -3,6 +3,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// decided (Jarek, 09.12), so no longer switchable: tabs for card/e-mail, labels above, outline fields, dots on in brand colours, light sub screens
+['bc-login-sw', 'bc-login-fl', 'bc-login-fv', 'bc-waves', 'bc-waves-c', 'bc-subs'].forEach((k) => localStorage.removeItem(k));
 let darkSubs = new URLSearchParams(location.search).get('sub') === 'dark' || localStorage.getItem('bc-subs') === 'dark';
 
 const app = $('#app');
@@ -283,17 +285,10 @@ const scn = (k, d) => localStorage.getItem(k) || d;
 const fire = (k, v, ev) => { localStorage.setItem(k, v); window.dispatchEvent(new Event(ev)); };
 const SECTIONS = () => [
   { id: 'onboarding', title: 'Onboarding', items: [
-    { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['tlo', 'Lekkie tło'], ['jasny', 'Jasny']] },
-    { type: 'toggle', label: 'Fale z kropek w tle', get: () => scn('bc-waves', 'on') === 'on', set: (on) => fire('bc-waves', on ? 'on' : 'off', 'bc-waves') },
-    { type: 'seg', label: 'Kolor kropek', get: () => scn('bc-waves-c', 'brand'), set: (v) => fire('bc-waves-c', v, 'bc-waves-c'), opts: [['white', 'Białe'], ['brand', 'Kolory marki']] }] },
+    { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['tlo', 'Lekkie tło'], ['jasny', 'Jasny']] }] },
   { id: 'login', title: 'Logowanie', items: [
-    { type: 'list', label: 'Karta czy e-mail', get: () => scn('bc-login-sw', 'tabs'), set: (v) => fire('bc-login-sw', v, 'bc-login-sw'), opts: [['tabs', 'Zakładki z ikonami'], ['segment', 'Przełącznik'], ['link', 'Link pod przyciskiem'], ['tiles', 'Kafelki z ikoną']] },
-    { type: 'seg', label: 'Etykieta pól', get: () => scn('bc-login-fl', 'above'), set: (v) => fire('bc-login-fl', v, 'bc-login-fl'), opts: [['above', 'Nad polem'], ['inside', 'W polu']] },
     { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'plate'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [['plate', 'Szara pigułka i element'], ['pills', 'Pigułki 3D'], ['envelope', 'Koperta 3D'], ['window', 'Okno-pigułka']] },
-    { type: 'seg', label: 'Wygląd pól', get: () => scn('bc-login-fv', 'outline'), set: (v) => fire('bc-login-fv', v, 'bc-login-fv'), opts: [['outline', 'Białe z obrysem'], ['grey', 'Szare'], ['soft', 'Szare z jasnym obrysem'], ['pill', 'Szare pigułki'], ['shadow', 'Białe z cieniem'], ['filled', 'Szare z linią']] },
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'auto'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['auto', 'Według pierwszej cyfry (4–9 ok, 1 spoza, 2 zgodność, 3 próby)'], ['ok', 'Zawsze poprawne'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób']] }] },
-  { id: 'global', title: 'Ogólne', items: [
-    { type: 'seg', label: 'Logowanie i rejestracja', get: () => (darkSubs ? 'dark' : 'light'), set: setSubs, opts: [['light', 'Jasne'], ['dark', 'Ciemne']] }] },
 ];
 function currentPage() {
   if (!openSheet) return 'onboarding';
@@ -507,3 +502,24 @@ import('./join.js').then(({ initJoin, initJoinRest }) => { initJoin({ sheet: $('
   initJoinRest({ sheet: $('#join'), go: showStep, toast, finish: (goals) => homeP.then((h) => { h.show(goals); dismissSheet(); setTimeout(() => { chromeLight(true); toast(goals.length === 1 ? 'Gotowe. Twój cel jest na pulpicie.' : 'Gotowe. Twoje cele są na pulpicie.'); }, 40); }) }); }).catch((e) => console.warn('join module unavailable', e));
 import('./waves.js').then(({ initWaves }) => initWaves({ onb, app })).catch((e) => console.warn('waves unavailable', e));
 Promise.all([import('./login.js'), homeP]).then(([{ initLogin }, home]) => initLogin({ home, sheet: $('#login'), toJoin: () => presentSheet('join'), toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); } })).catch((e) => console.warn('login module unavailable', e));
+
+/* ---------- for the desktop view (shell.html): where the app is, and a way to jump to any screen ---------- */
+window.__bc = {
+  sections: SECTIONS,
+  where() {
+    const h = document.querySelector('.lg-home'); if (h && !h.hidden && !h.classList.contains('is-out')) return 'home';
+    if (openSheet === join) return 'join-' + Math.min(step, 3);
+    const lg = $('#login'); if (openSheet === lg) return 'login-' + (lg._where ? lg._where() : 'main');
+    return 'onb-' + idx;
+  },
+  go(id) {
+    const [area, sub] = id.split(/-(.+)/);
+    homeP.then((h) => { const el = document.querySelector('.lg-home'); if (area !== 'home' && el && !el.hidden) h.hide(); });
+    if (area === 'onb') { if (openSheet) dismissSheet(); goTo(+sub); return; }
+    if (area === 'home') { if (openSheet) dismissSheet(); homeP.then((h) => { h.show(); chromeLight(true); }); return; }
+    const sheetId = area === 'join' ? 'join' : 'login', el = $('#' + sheetId);
+    if (openSheet !== el) presentSheet(sheetId);
+    // the screen resets itself when it opens (a MutationObserver), so the jump waits a moment
+    setTimeout(() => { if (area === 'join') showStep(+sub); else if (el._jump) el._jump(sub); }, 60);
+  },
+};
