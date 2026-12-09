@@ -295,7 +295,7 @@ const PAGES = {
     ['glowny', 'Jeden główny sposób', 'Karta jako przycisk, e-mail jako link'],
     ['segment', 'Przełącznik i pola', 'Wyjściowy: karta lub e-mail, od razu formularz'] ],
     extras: [{ title: 'Scenariusz testowy (przełącznik i pola)', get: () => localStorage.getItem('bc-login-sc') || 'ok', set: (v) => { localStorage.setItem('bc-login-sc', v); }, opts: [
-      ['ok', 'Poprawne dane', 'Dowolne 16 cyfr, potem kod z e-maila'], ['badnum', 'Zły numer karty', 'Błąd w polu po 16 cyfrach'], ['notin', 'Karta spoza programu', 'Baner nad polami'],
+      ['ok', 'Poprawne dane', 'Dowolne 16 cyfr, potem kod z powiadomienia'], ['badnum', 'Zły numer karty', 'Błąd w polu po 16 cyfrach'], ['notin', 'Karta spoza programu', 'Baner nad polami'],
       ['mismatch', 'Dane się nie zgadzają', 'Komunikat bez wskazania pola'], ['locked', 'Za dużo prób', 'Blokada po drugiej próbie'] ] }] },
   card: { title: 'Rejestracja: pole karty', get: () => cardV, set: (v) => { cardV = v; localStorage.setItem('bc-card', v); applyScreens(); }, opts: [
     ['pole', 'Minimalne pole', 'Obecne, sygnet pojawia się w polu'],
@@ -403,31 +403,38 @@ $$('[data-go]').forEach((b) => b.addEventListener('click', () => presentSheet(b.
 $$('.sheet [data-close]').forEach((b) => b.addEventListener('click', dismissSheet));
 $$('[data-switch]').forEach((b) => b.addEventListener('click', () => presentSheet(b.dataset.switch)));
 
-/* Back: inner step first, then the whole screen. Edge swipe from the left works like iOS. */
+/* Navigation as on iOS: login and join are full-screen covers (X closes the whole cover, the first step
+   has no back); inner steps are pushed, so the chevron and a swipe from the left edge go back ONE step
+   and the pane follows the finger. Each cover tells us its stack through sheet._nav. */
 function navBack() {
   const sh = openSheet; if (!sh) return;
-  sh.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1);
-  if (sh.id === 'join' && step > 1 && step < 4) showStep(step - 1); else dismissSheet();
+  if (sh._nav && sh._nav.depth() > 0) sh._nav.back();
 }
-$$('.sheet [data-step-back]').forEach((b) => { b.hidden = false; b.addEventListener('click', navBack); });
+$$('.sheet [data-step-back]').forEach((b) => b.addEventListener('click', navBack));
 $$('.sheet').forEach((sheet) => {
   let d = null;
   sheet.addEventListener('pointerdown', (e) => {
-    if (e.clientX - sheet.getBoundingClientRect().left > 26) return;
-    d = { x: e.clientX, t: performance.now(), dx: 0 }; app.classList.add('is-dragging'); onb.style.visibility = ''; sheet.setPointerCapture(e.pointerId);
+    const nav = sheet._nav; if (!nav || !nav.depth() || e.clientX - sheet.getBoundingClientRect().left > 26) return;
+    d = { x: e.clientX, y: e.clientY, t: 0, dx: 0, on: false, id: e.pointerId };
   });
   sheet.addEventListener('pointermove', (e) => {
     if (!d) return;
-    const dx = Math.max(0, e.clientX - d.x); d.dx = dx;
-    sheet.style.setProperty('--sheet-dx', `${dx}px`);
-    app.style.setProperty('--sheet-p', Math.max(0, 1 - dx / sheet.clientWidth));
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.on) { // a tap on the back chevron stays a tap; only a sideways move becomes the swipe
+      if (dx > 8 && dx > Math.abs(dy)) { d.on = true; d.t = performance.now(); d.cur = sheet._nav.cur(); d.prev = sheet._nav.prev(); sheet.classList.add('is-panedrag'); sheet.setPointerCapture(d.id); }
+      else if (Math.abs(dy) > 10 || dx < -10) d = null;
+      return;
+    }
+    const w = sheet.clientWidth, x = Math.max(0, dx), p = Math.min(1, x / w); d.dx = x;
+    d.cur.style.transform = `translateX(${x}px)`;
+    if (d.prev) { d.prev.style.transform = `translateX(${-28 * (1 - p)}%)`; d.prev.style.opacity = String(p); }
   });
   const end = () => {
-    if (!d) return;
-    const { dx, t } = d; d = null; app.classList.remove('is-dragging');
-    const v = dx / Math.max(performance.now() - t, 1);
-    if (dx > sheet.clientWidth * 0.35 || (dx > 30 && v > 0.5)) dismissSheet();
-    else { sheet.style.removeProperty('--sheet-dx'); app.style.setProperty('--sheet-p', 1); onbHideT = setTimeout(() => { if (openSheet) onb.style.visibility = 'hidden'; }, 520); }
+    if (!d) return; const g = d; d = null; if (!g.on) return;
+    const v = g.dx / Math.max(performance.now() - g.t, 1), pop = g.dx > sheet.clientWidth * 0.35 || (g.dx > 30 && v > 0.5);
+    sheet.classList.remove('is-panedrag'); void sheet.offsetWidth;
+    g.cur.style.transform = ''; if (g.prev) { g.prev.style.transform = ''; g.prev.style.opacity = ''; }
+    if (pop) sheet._nav.back();
   };
   sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
 });
@@ -458,9 +465,11 @@ function showStep(n) {
     p.classList.toggle('is-past', s < n);
   });
   stepBars.forEach((b, i) => b.classList.toggle('is-on', i < Math.min(n, 3)));
-  backBtn.hidden = n === 4;
+  backBtn.hidden = n === 1 || n === 4;
   $('#stepper').style.visibility = n === 4 ? 'hidden' : '';
 }
+
+join._nav = { depth: () => (step > 1 && step < 4 ? 1 : 0), cur: () => panes.find((p) => +p.dataset.step === step), prev: () => panes.find((p) => +p.dataset.step === step - 1), back: () => showStep(step - 1) };
 
 // Step 1: first 8 digits, formatted "1234 5678", checked locally
 const bin = $('#bin'), res = $('#bin-result'), next1 = $('#bin-next');
@@ -571,4 +580,4 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
 // double-tap zoom is already off via touch-action (a touchend hack would swallow fast taps)
 
 /* ---------------- Login with the Karta / E-mail switch (js/login.js): demo keypad, date wheel, scan, code, Face ID or PIN ---------------- */
-import('./login.js').then(({ initLogin }) => initLogin({ sheet: $('#login'), toJoin: () => presentSheet('join'), toast })).catch((e) => console.warn('login module unavailable', e));
+import('./login.js').then(({ initLogin }) => initLogin({ sheet: $('#login'), toJoin: () => presentSheet('join'), toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FBF9F6' : '#0E0D0C'); } })).catch((e) => console.warn('login module unavailable', e));

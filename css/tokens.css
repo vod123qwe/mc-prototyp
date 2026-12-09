@@ -38,6 +38,9 @@
 
   /* Semantic: actions */
   --color-action-primary-bg: var(--n-50);
+  --color-action-brand-bg: var(--mc-orange);   /* brand orange: the main call to join */
+  --color-action-brand-bg-pressed: #E05400;
+  --color-action-brand-text: #FFFFFF;
   --color-action-primary-text: var(--n-950);
   --color-action-secondary-line: var(--color-line-strong);
   --color-action-secondary-text: var(--n-50);
