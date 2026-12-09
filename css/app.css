@@ -1148,3 +1148,9 @@ html.in-frame { --safe-top: 50px; --safe-bottom: 28px; }
 
 /* the light look with video shows no 'Bezcenne Chwile' sign at the top (Jarek, 09.12); the panel still opens from the status bar or two fingers */
 .onb.v-video .brand { display: none; }
+
+/* "Ze zdjęciem", the photo shows more (Jarek, 09.12): a smaller, softer dark disc, a longer fade, a little brighter,
+   and each photo can set its own focus (--fy) so the subject sits in the visible top band */
+.onb .bgph { -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.85) 42%, transparent 86%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.85) 42%, transparent 86%); }
+.bgph::after { width: 400px; height: 400px; margin: -200px 0 0 -200px; background: radial-gradient(closest-side, rgba(20, 20, 19, 0.82) 0%, rgba(20, 20, 19, 0.6) 45%, rgba(20, 20, 19, 0.2) 75%, transparent 100%); }
+.bgph__img { background-position: center var(--fy, 40%); filter: brightness(0.78) saturate(0.95) sepia(0.1); }
