@@ -62,10 +62,17 @@ const plGoals = (n) => (n === 1 ? 'cel' : n % 10 >= 2 && n % 10 <= 4 && (n % 100
 export function initJoinRest({ sheet, go, toast, finish }) {
   const bankGo = $('#bank-go', sheet), chips = $('#cat-chips', sheet), grid = $('#goal-grid', sheet), goBtn = $('#goal-go', sheet), msg = $('#goal-msg', sheet);
   if (!bankGo || !chips || !grid || !goBtn) return;
+  const body3 = grid.parentElement;
+  body3.insertAdjacentHTML('afterbegin', result().replace('class="lg-result"', 'class="lg-result lg-result--x"'));
+  const act = body3.firstElementChild;
+  $('.lg-result__in', act).insertAdjacentHTML('beforeend', '<button class="lg-result__x" type="button" aria-label="Zamknij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>');
+  $('.lg-result__x', act).addEventListener('click', () => showResult(act));
+  // the filters stick to the top while the rewards scroll under them
+  const bar = document.createElement('div'); bar.className = 'cat-bar'; chips.before(bar); bar.append(chips);
   bankGo.addEventListener('click', () => {
     const l = $('.btn__label', bankGo); busy(bankGo, true); l.textContent = 'Czekamy na potwierdzenie z banku';
     setTimeout(() => { busy(bankGo, false); l.textContent = 'Otwórz aplikację banku'; go(3);
-      setTimeout(() => toast('Program aktywny', 'brand', 3800, 'Zostało już tylko wybrać, na co zbierasz.'), 420); }, 1600);
+      setTimeout(() => showResult(act, 'ok', 'Program aktywny', 'Zostało już tylko wybrać, na co zbierasz.'), 380); }, 1600);
   });
   const ALL = 'Wszystkie'; let cat = ALL; const picked = new Set();
   chips.innerHTML = [ALL, ...CATS].map((c) => `<button class="cat-chip" type="button" role="tab" data-cat="${c}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('');
@@ -76,7 +83,10 @@ export function initJoinRest({ sheet, go, toast, finish }) {
   const setCat = (c) => { cat = c; $$('.cat-chip', chips).forEach((x) => { const on = x.dataset.cat === c; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', String(on)); }); renderGrid(); };
   function sync() {
     const n = picked.size; goBtn.textContent = !n ? 'Wybierz cel' : n === 1 ? 'Zbieram na ten cel' : `Zbieram na ${n} ${plGoals(n)}`;
-    $$('.cat-chip', chips).forEach((c) => { $('.cat-chip__n', c).textContent = c.dataset.cat === ALL ? '' : REWARDS.filter((r) => r.cat === c.dataset.cat && picked.has(r.id)).length || ''; });
+    // the count grows the chip smoothly (never jumps), and pops when it changes
+    $$('.cat-chip', chips).forEach((c) => { const el = $('.cat-chip__n', c), k = c.dataset.cat === ALL ? 0 : REWARDS.filter((r) => r.cat === c.dataset.cat && picked.has(r.id)).length;
+      if (k && el.textContent !== String(k)) { el.textContent = k; el.classList.remove('is-bump'); void el.offsetWidth; el.classList.add('is-bump'); }
+      c.classList.toggle('has-n', !!k); });
     if (n) msg.classList.remove('is-on');
   }
   chips.addEventListener('click', (e) => { const c = e.target.closest('.cat-chip'); if (!c) return; setCat(c.dataset.cat); chips.scrollTo({ left: Math.max(0, c.offsetLeft - chips.clientWidth / 2 + c.offsetWidth / 2), behavior: 'smooth' }); });
@@ -88,7 +98,7 @@ export function initJoinRest({ sheet, go, toast, finish }) {
     if (!picked.size) { msg.textContent = 'Wybierz co najmniej jeden cel. Możesz też kilka.'; msg.classList.remove('is-on'); void msg.offsetWidth; msg.classList.add('is-on'); buzz(20); return; }
     finish(REWARDS.filter((r) => picked.has(r.id)).map((r) => ({ ...r, have: 0 })));
   });
-  function reset() { picked.clear(); chips.scrollLeft = 0; setCat(ALL); sync(); msg.classList.remove('is-on'); }
+  function reset() { picked.clear(); chips.scrollLeft = 0; setCat(ALL); sync(); msg.classList.remove('is-on'); showResult(act); const sc = grid.closest('.pane__scroll'); if (sc) sc.scrollTop = 0; }
   new MutationObserver(() => { if (sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();
 }
