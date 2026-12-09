@@ -183,3 +183,28 @@ body.stage-dark .ab-switch button.is-on { color: var(--ink); }
 .st-return[hidden] { display: none; }
 .st-return svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .st-return b { font-weight: 800; }
+
+/* the test card in Porównaj: the bet, the definition of success and the live run */
+.tc { display: grid; gap: 10px; margin-top: 6px; }
+.tc-sec { display: grid; gap: 8px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: #FFFFFF; }
+.tc-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+.tc-lbl small { font-weight: 500; margin-left: 4px; }
+.tc-bet { margin: 0; font-size: 13.5px; line-height: 1.45; font-weight: 600; text-wrap: pretty; }
+.tc-how { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.tc-goals { display: grid; gap: 8px; }
+.tc-goal { display: grid; grid-template-columns: 98px 1fr; gap: 10px; align-items: center; }
+.tc-goal b { justify-self: start; padding: 5px 9px; border-radius: 999px; background: #FFF1E6; color: #CF4500; font: 800 12.5px/1 Manrope, sans-serif; white-space: nowrap; }
+.tc-goal span { font-size: 12.5px; line-height: 1.35; }
+.tc-goal.is-guard b { background: var(--surface); color: var(--ink); }
+.tc-goal em { font-style: normal; font-weight: 700; }
+.tc-run { display: grid; grid-template-columns: 1fr repeat(3, 58px); align-items: center; gap: 4px; padding: 10px 0; border-top: 1px solid var(--line); }
+.tc-run:first-of-type { border-top: 0; padding-top: 2px; }
+.tc-run__k { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tc-run__k i { flex: none; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font: 800 11px/1 Manrope, sans-serif; font-style: normal; background: var(--surface); }
+.tc-run__k em { font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc-run.is-live .tc-run__k em { color: #CF4500; }
+.tc-run.is-done .tc-run__k em { color: #1F7A3D; font-weight: 700; }
+.tc-num { display: grid; justify-items: end; gap: 2px; }
+.tc-num b { font: 800 15px/1 Manrope, sans-serif; font-variant-numeric: tabular-nums; }
+.tc-num small { font-size: 10.5px; color: var(--muted); }
+.tc-sec--run { border-color: rgba(255, 95, 0, 0.3); }

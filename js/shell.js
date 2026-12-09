@@ -132,7 +132,10 @@ setStage(localStorage.getItem('bc-stage') || 'light');
 /* ---------- "Porównaj": two variants of one path, side by side or one phone with an A/B switch (Jarek, 09.12) ----------
    Each phone gets its own settings through ?ov= (index.html keeps those keys in memory), so the variants never mix. */
 const CMP = [
-  { id: 'join-flow', title: 'Rejestracja: nasza czy obecna', start: 'join-2', A: ['Nasza: od razu cele', { 'bc-join-flow': 'ours' }], B: ['Obecna: powitanie', { 'bc-join-flow': 'theirs' }] },
+  { id: 'join-flow', title: 'Rejestracja: nasza czy obecna', start: 'join-2', A: ['Nasza: od razu cele', { 'bc-join-flow': 'ours' }], B: ['Obecna: powitanie', { 'bc-join-flow': 'theirs' }],
+    bet: 'Jeśli zaraz po aktywacji pokażemy cele z filtrami, więcej osób wybierze cel i zrobi to szybciej niż po powitaniu i wyborze pasji.',
+    goals: [['80%', 'nowych osób kończy rejestrację z wybranym celem'], ['< 1 min', 'od aktywacji do wybranego celu (mediana)'], ['bez wzrostu', 'zmian celu w pierwszym tygodniu', 'guard']],
+    how: 'Test A/B na nowych kontach, ruch po równo. Liczymy zdarzenia: aktywacja, ekran celów, cel wybrany.' },
 ];
 const srcOf = (ov) => `index.html?app=1&ov=${encodeURIComponent(JSON.stringify(ov))}&r=${Date.now()}`;
 function whenReady(f, fn, tries = 80) { const a = bcOf(f); if (a) return setTimeout(() => fn(a), 500); if (tries) setTimeout(() => whenReady(f, fn, tries - 1), 150); }
@@ -150,7 +153,7 @@ function applyCmpLayout() {
 function startCmp(id, layout) {
   const c = CMP.find((x) => x.id === id); if (!c) return;
   cmp = { id, layout: layout || (cmp && cmp.layout) || sessionStorage.getItem('bc-shell-layout') || 'side', show: 'A' };
-  frame.src = srcOf(c.A[1]); frameB.src = srcOf(c.B[1]);
+  frame.src = srcOf(c.A[1]); frameB.src = srcOf(c.B[1]); runs = { A: newRun(), B: newRun() };
   [frame, frameB].forEach((f) => f.addEventListener('load', () => whenReady(f, (a) => a.go(c.start)), { once: true }));
   applyCmpLayout();
 }
@@ -162,6 +165,7 @@ function renderCmp() {
       <button type="button" class="opt${ly === 'ab' ? ' is-on' : ''}" data-layout="ab">Jeden telefon A/B</button></div></div></div>
     <div class="cmp"><b class="map__head">Ścieżki do porównania</b>${CMP.map((c) => `<button type="button" class="cmp__card${cmp && cmp.id === c.id ? ' is-on' : ''}" data-cmp="${c.id}">
       <b>${c.title}</b><span class="cmp__ab"><span><i>A</i>${c.A[0]}</span><span><i>B</i>${c.B[0]}</span></span></button>`).join('')}</div>
+    ${testCard()}
     ${cmp ? '<button type="button" class="cmp__stop" data-cmp-stop>Zakończ porównanie</button>' : empty('split', 'Wybierz ścieżkę do porównania', 'Obok pojawi się wariant B. Mapa prowadzi oba telefony na ten sam ekran.')}`;
 }
 paneCmp.addEventListener('click', (e) => {
@@ -184,3 +188,35 @@ setInterval(() => { if (!stOrigin) { ret.hidden = true; return; }
   else ret.hidden = true; }, 400);
 // choosing a screen on the map is a new starting point
 paneMap.addEventListener('click', (e) => { if (e.target.closest('[data-go]')) { stOrigin = ''; ret.hidden = true; } });
+
+/* ---------- the test card (Kasper and Jarek, 09.12): every comparison is a bet with a definition of success.
+   The bet and the targets are the plan for the real A/B test; "Ten przebieg" measures what you click here, live,
+   from activation to a chosen goal, so the two paths can be set side by side on the spot ---------- */
+var runs = { A: null, B: null };   // var: a saved comparison starts before this line runs
+function newRun() { return { t0: 0, t1: 0, taps: 0, screens: new Set(), last: '' }; }
+const fmt = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function testCard() {
+  const c = cmp && CMP.find((x) => x.id === cmp.id); if (!c || !c.bet) return '';
+  const col = (k) => `<div class="tc-run" data-run="${k}"><span class="tc-run__k"><i>${k}</i><em data-r="st">Czeka na aktywację</em></span>
+      <span class="tc-num"><b data-r="t">0:00</b><small>czas</small></span><span class="tc-num"><b data-r="n">0</b><small>dotknięcia</small></span><span class="tc-num"><b data-r="s">0</b><small>ekrany</small></span></div>`;
+  return `<div class="tc"><b class="map__head">Karta testu</b>
+    <div class="tc-sec tc-sec--run"><span class="tc-lbl">Ten przebieg <small>od aktywacji do wybranego celu</small></span>${col('A')}${col('B')}</div>
+    <div class="tc-sec"><span class="tc-lbl">Zakład</span><p class="tc-bet">${c.bet}</p></div>
+    <div class="tc-sec"><span class="tc-lbl">Miara sukcesu</span><div class="tc-goals">${c.goals.map((g) => `<div class="tc-goal${g[2] ? ' is-guard' : ''}"><b>${g[0]}</b><span>${g[2] ? '<em>Bezpiecznik</em> ' : ''}${g[1]}</span></div>`).join('')}</div></div>
+    <div class="tc-sec"><span class="tc-lbl">Jak mierzymy</span><p class="tc-how">${c.how}</p></div></div>`;
+}
+// counting taps inside each phone; the run starts once the card is activated (the phone leaves the start screen)
+function hookTaps(f, k) { f.addEventListener('load', () => { try { f.contentDocument.addEventListener('pointerdown', () => { const r = runs[k]; if (r && r.t0 && !r.t1) r.taps++; }, true); } catch (e) {} }); }
+hookTaps(frame, 'A'); hookTaps(frameB, 'B');
+setInterval(() => { if (!cmp) return; const c = CMP.find((x) => x.id === cmp.id); if (!c || !c.bet) return;
+  [['A', frame], ['B', frameB]].forEach(([k, f]) => { const r = runs[k]; if (!r) return; const a = bcOf(f); let w = ''; try { w = a ? a.where() : ''; } catch (e) {}
+    if (w === c.start) r.atStart = true;   // the phone first settles on the start screen, so screens passed while it loads never count
+    if (r.atStart && w && w !== c.start && !r.t0) r.t0 = Date.now();
+    if (r.t0 && !r.t1 && w && w !== r.last) { r.screens.add(w); r.last = w; }
+    if (r.t0 && !r.t1 && w === 'home') { r.t1 = Date.now(); r.screens.delete('home'); }
+    const el = paneCmp.querySelector(`[data-run="${k}"]`); if (!el) return;
+    el.querySelector('[data-r="t"]').textContent = r.t0 ? fmt((r.t1 || Date.now()) - r.t0) : '0:00';
+    el.querySelector('[data-r="n"]').textContent = r.taps; el.querySelector('[data-r="s"]').textContent = r.screens.size;
+    el.querySelector('[data-r="st"]').textContent = r.t1 ? 'Cel wybrany' : r.t0 ? 'W trakcie' : 'Czeka na aktywację';
+    el.classList.toggle('is-done', !!r.t1); el.classList.toggle('is-live', !!r.t0 && !r.t1); });
+}, 250);
