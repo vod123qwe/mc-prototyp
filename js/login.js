@@ -156,12 +156,17 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   function renderSwitch() { const v = localStorage.getItem('bc-login-sw') || 'tabs'; block.dataset.sw = v; slot.innerHTML = modeSwitch(v); swap.hidden = v !== 'link';
     $$('[data-mode]', slot).forEach((b) => b.addEventListener('click', () => { if (S.mode !== b.dataset.mode) setMode(b.dataset.mode); })); setMode(S.mode); }
   window.addEventListener('bc-login-sw', () => { renderSwitch(); setMode('card'); });
-  // swipe sideways over the form: left goes to E-mail, right back to Karta (the left edge stays the back gesture)
-  { let g = null;
-    panesEl.addEventListener('pointerdown', (e) => { g = e.clientX - sheet.getBoundingClientRect().left < 30 ? null : { x: e.clientX, y: e.clientY }; });
-    panesEl.addEventListener('pointerup', (e) => { if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g = null;
-      if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) { const m = dx < 0 ? 'mail' : 'card'; if (m !== S.mode) setMode(m); } });
-    panesEl.addEventListener('pointercancel', () => { g = null; }); }
+  // swipe sideways anywhere on the Witaj ponownie screen: left goes to E-mail, right back to Karta.
+  // The form follows the finger a little (more resistance where there is no tab to go to); the left edge stays the back gesture.
+  { const area = $('.pane__scroll', first); let g = null;
+    const follow = (x) => { panesEl.style.transform = x ? `translateX(${x}px)` : ''; panesEl.style.opacity = x ? String(1 - Math.min(0.35, Math.abs(x) / 400)) : ''; };
+    area.addEventListener('pointerdown', (e) => { g = e.clientX - sheet.getBoundingClientRect().left < 30 || S.stack.length ? null : { x: e.clientX, y: e.clientY, on: false }; });
+    area.addEventListener('pointermove', (e) => { if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.on) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.5) { g.on = true; panesEl.classList.add('is-swipe'); } else if (Math.abs(dy) > 12) { g = null; return; } else return; }
+      const toward = dx < 0 ? 'mail' : 'card', k = toward === S.mode ? 0.12 : 0.4; follow(dx * k); });
+    const end = (e) => { if (!g) return; const on = g.on, dx = e.clientX - g.x, dy = e.clientY - g.y; g = null; panesEl.classList.remove('is-swipe'); follow(0);
+      if (on && Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) { const m = dx < 0 ? 'mail' : 'card'; if (m !== S.mode) setMode(m); } };
+    area.addEventListener('pointerup', end); area.addEventListener('pointercancel', () => { g = null; panesEl.classList.remove('is-swipe'); follow(0); }); }
   // labels above the fields are the default (Jarek, 09.12); the panel can put them inside
   const syncFl = () => sheet.classList.toggle('lg-fl', localStorage.getItem('bc-login-fl') === 'inside');
   window.addEventListener('bc-login-fl', syncFl); syncFl();

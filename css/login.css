@@ -586,3 +586,10 @@
 .lg-mask b { font-weight: inherit; }
 .lg-in--num + .lg-mask { font-size: 1.0625rem; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
 .lg-fl .lg-mask { font-size: 1.0625rem; line-height: 20px; }
+
+/* date sheet: the title and Anuluj 20 px lower (Jarek, 09.12) */
+.lg-wheel__top { padding-top: 30px; }
+/* swiping the Witaj ponownie screen: the whole screen is ours sideways, the form follows the finger */
+#login .pane:first-child .pane__scroll { touch-action: pan-y; }
+.lg-panes { transition: transform 320ms var(--ease-sheet), opacity 320ms var(--ease-sheet); }
+.lg-panes.is-swipe { transition: none; }
