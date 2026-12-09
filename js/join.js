@@ -56,7 +56,8 @@ export function initJoin({ sheet, next }) {
 }
 
 /* ---------- Step 2 (the bank confirms) and step 3 (what you collect for: categories, several goals) ---------- */
-const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>';
+const TICK = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>', PLUS = '<svg class="p" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
+const ROT = [-16, 12, -8, 18, -22, 6, -12, 20, -4];
 const plGoals = (n) => (n === 1 ? 'cel' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'cele' : 'celów');
 export function initJoinRest({ sheet, go, toast, finish }) {
   const bankGo = $('#bank-go', sheet), chips = $('#cat-chips', sheet), grid = $('#goal-grid', sheet), goBtn = $('#goal-go', sheet), msg = $('#goal-msg', sheet);
@@ -68,7 +69,9 @@ export function initJoinRest({ sheet, go, toast, finish }) {
   });
   const ALL = 'Wszystkie'; let cat = ALL; const picked = new Set();
   chips.innerHTML = [ALL, ...CATS].map((c) => `<button class="cat-chip" type="button" role="tab" data-cat="${c}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('');
-  const tile = (r) => `<button class="goal-tile${picked.has(r.id) ? ' is-selected' : ''}" type="button" aria-pressed="${picked.has(r.id)}" data-id="${r.id}"><span class="goal-tile__img">${CAT_IC[r.cat]}</span><b>${r.name}</b><small>${r.pts.toLocaleString('pl-PL')} pkt</small><span class="goal-tile__tick">${TICK}</span></button>`;
+  const tile = (r) => `<button class="gt${picked.has(r.id) ? ' is-selected' : ''}" type="button" aria-pressed="${picked.has(r.id)}" data-id="${r.id}" data-cat="${r.cat}" style="--rot:${ROT[REWARDS.indexOf(r) % ROT.length]}deg">`
+    + `<span class="gt__img"><span class="gt__pill"></span><span class="gt__ic">${CAT_IC[r.cat]}</span><span class="gt__pts">${r.pts.toLocaleString('pl-PL')} pkt</span><span class="gt__add">${PLUS}${TICK}</span></span>`
+    + `<b>${r.name}</b><small>${r.cat}</small></button>`;
   const renderGrid = () => { grid.classList.remove('is-in'); grid.innerHTML = REWARDS.filter((r) => cat === ALL || r.cat === cat).map(tile).join(''); void grid.offsetWidth; grid.classList.add('is-in'); };
   const setCat = (c) => { cat = c; $$('.cat-chip', chips).forEach((x) => { const on = x.dataset.cat === c; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', String(on)); }); renderGrid(); };
   function sync() {
@@ -77,7 +80,7 @@ export function initJoinRest({ sheet, go, toast, finish }) {
     if (n) msg.classList.remove('is-on');
   }
   chips.addEventListener('click', (e) => { const c = e.target.closest('.cat-chip'); if (!c) return; setCat(c.dataset.cat); chips.scrollTo({ left: Math.max(0, c.offsetLeft - chips.clientWidth / 2 + c.offsetWidth / 2), behavior: 'smooth' }); });
-  grid.addEventListener('click', (e) => { const t = e.target.closest('.goal-tile'); if (!t) return; const id = t.dataset.id;
+  grid.addEventListener('click', (e) => { const t = e.target.closest('.gt'); if (!t) return; const id = t.dataset.id;
     if (picked.has(id)) picked.delete(id); else picked.add(id);
     t.classList.toggle('is-selected', picked.has(id)); t.setAttribute('aria-pressed', String(picked.has(id))); buzz(8); sync(); });
   // nothing greyed out: with no goal the button says what is missing

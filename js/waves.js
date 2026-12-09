@@ -25,7 +25,11 @@ export function initWaves({ onb, app }) {
 
   function draw() { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
     const light = onb.classList.contains('v-light');
-    ctx.strokeStyle = light ? 'rgba(20,20,19,0.46)' : 'rgba(246,242,236,0.38)'; ctx.lineWidth = 2.1;   /* a touch clearer (Jarek, 09.12) */ ctx.lineCap = 'round'; ctx.setLineDash([0.01, 5]);
+    // colour: white (default) or the brand's red -> orange -> yellow across the top (Jarek, 09.12)
+    let ink = light ? 'rgba(20,20,19,0.46)' : 'rgba(246,242,236,0.38)';
+    if (localStorage.getItem('bc-waves-c') === 'brand') { const g = ctx.createLinearGradient(0, 0, W, H * 0.45), a = light ? 0.85 : 0.75;
+      g.addColorStop(0, `rgba(235,0,27,${a})`); g.addColorStop(0.5, `rgba(255,95,0,${a})`); g.addColorStop(1, `rgba(247,158,27,${a})`); ink = g; }
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.1;   /* a touch clearer (Jarek, 09.12) */ ctx.lineCap = 'round'; ctx.setLineDash([0.01, 5]);
     // lines over the whole screen, centred on it in the rotated frame; the mask decides where they show
     const R = Math.hypot(W, H) / 2 + 40, gap = 8, step = 18, ox = W / 2, oy = H / 2;
     for (let v = -R; v <= R; v += gap) {
@@ -44,7 +48,7 @@ export function initWaves({ onb, app }) {
   function loop(now) { raf = requestAnimationFrame(loop); if (!visible()) return; if (now - last < 50) return; t += Math.min(0.1, (now - last) / 1000) * 0.18; last = now; draw(); }
   function apply() { cv.hidden = !on(); if (on()) { size(); if (!reduce && !raf) raf = requestAnimationFrame(loop); } }
   addEventListener('resize', () => { if (on()) size(); });
-  addEventListener('bc-waves', apply);
+  addEventListener('bc-waves', apply); addEventListener('bc-waves-c', () => { if (on()) draw(); });
   new MutationObserver(() => { if (on()) draw(); }).observe(onb, { attributes: true, attributeFilter: ['class'] });
   apply();
 }
