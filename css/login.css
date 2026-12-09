@@ -531,3 +531,16 @@
 /* setting the PIN: centred like the slots under it */
 [data-lg-step="pin"] .sheet__title, [data-lg-step="pin"] .sheet__lead { text-align: center; }
 [data-lg-step="pin"] .lg-pin__show { justify-self: center; }
+
+/* ---------- v9 (Jarek, 09.12) ---------- */
+/* plain auto layout: the hidden tab leaves the flow, so the active one pushes Zaloguj się down; sideways swipes are ours */
+.lg-panes { position: relative; touch-action: pan-y; }
+.lg-pane[aria-hidden="true"] { position: absolute; top: 0; left: 0; right: 0; }
+/* tabs with icons, a little more room */
+.lg-switch-slot { margin-bottom: 8px; }
+.lg-switch--tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 0 17px; font-size: 1rem; }
+.lg-switch--tabs .lg-switch__ic { width: auto; height: auto; border-radius: 0; background: none; color: var(--l-text-muted); transition: color 250ms; }
+.lg-switch--tabs [aria-selected="true"] .lg-switch__ic { color: var(--mc-orange); }
+.lg-switch--tabs .lg-switch__ic svg { width: 20px; height: 20px; }
+/* the PIN / CVC note in the middle */
+#login .hint { justify-content: center; text-align: center; }

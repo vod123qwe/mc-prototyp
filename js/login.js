@@ -144,14 +144,24 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
 
   /* ---------- Karta / E-mail switch ---------- */
   const slot = $('.lg-switch-slot', block), swap = $('.lg-swap', block);
-  function setMode(m) { S.mode = m; blurAll(); stopKc(); showBanner('');
+  const panesEl = $('.lg-panes', block);
+  function setMode(m) { const changed = S.mode !== m && !sheet.hidden; S.mode = m; blurAll(); stopKc(); showBanner('');
+    const h0 = panesEl.offsetHeight;
     $$('.lg-pane', block).forEach((p) => p.setAttribute('aria-hidden', String(p.dataset.lgPane !== m)));
+    // only the active tab is in the flow (plain auto layout): its height decides where Zaloguj się sits; the change glides
+    const h1 = panesEl.offsetHeight; if (changed && h0 !== h1) panesEl.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: 360, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
     syncSwitch($('.lg-switch', slot), m); swap.textContent = m === 'card' ? 'Zaloguj się e-mailem' : 'Zaloguj się kartą'; }
-  function renderSwitch() { const v = localStorage.getItem('bc-login-sw') || 'segment'; block.dataset.sw = v; slot.innerHTML = modeSwitch(v); swap.hidden = v !== 'link';
+  function renderSwitch() { const v = localStorage.getItem('bc-login-sw') || 'tabs'; block.dataset.sw = v; slot.innerHTML = modeSwitch(v); swap.hidden = v !== 'link';
     $$('[data-mode]', slot).forEach((b) => b.addEventListener('click', () => { if (S.mode !== b.dataset.mode) setMode(b.dataset.mode); })); setMode(S.mode); }
   window.addEventListener('bc-login-sw', () => { renderSwitch(); setMode('card'); });
-  // labels inside the fields are the default now (Jarek, 09.12); the panel can put them back above
-  const syncFl = () => sheet.classList.toggle('lg-fl', localStorage.getItem('bc-login-fl') !== 'above');
+  // swipe sideways over the form: left goes to E-mail, right back to Karta (the left edge stays the back gesture)
+  { let g = null;
+    panesEl.addEventListener('pointerdown', (e) => { g = e.clientX - sheet.getBoundingClientRect().left < 30 ? null : { x: e.clientX, y: e.clientY }; });
+    panesEl.addEventListener('pointerup', (e) => { if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g = null;
+      if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) { const m = dx < 0 ? 'mail' : 'card'; if (m !== S.mode) setMode(m); } });
+    panesEl.addEventListener('pointercancel', () => { g = null; }); }
+  // labels above the fields are the default (Jarek, 09.12); the panel can put them inside
+  const syncFl = () => sheet.classList.toggle('lg-fl', localStorage.getItem('bc-login-fl') === 'inside');
   window.addEventListener('bc-login-fl', syncFl); syncFl();
   // field look: white with an outline (default again, Jarek 09.12); the others stay in the panel to compare
   const syncFv = () => { const v = localStorage.getItem('bc-login-fv') || 'outline'; ['grey', 'soft', 'pill', 'shadow', 'filled', 'outline'].forEach((k) => sheet.classList.toggle('fv-' + k, k === v)); };

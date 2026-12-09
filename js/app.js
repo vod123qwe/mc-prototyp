@@ -291,8 +291,8 @@ const SECTIONS = () => [
     { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['tlo', 'Lekkie tło'], ['jasny', 'Jasny']] },
     { type: 'toggle', label: 'Fale z kropek w tle', get: () => scn('bc-waves', 'on') === 'on', set: (on) => fire('bc-waves', on ? 'on' : 'off', 'bc-waves') }] },
   { id: 'login', title: 'Logowanie', items: [
-    { type: 'list', label: 'Karta czy e-mail', get: () => scn('bc-login-sw', 'segment'), set: (v) => fire('bc-login-sw', v, 'bc-login-sw'), opts: [['segment', 'Przełącznik'], ['tabs', 'Zakładki'], ['link', 'Link pod przyciskiem'], ['tiles', 'Kafelki z ikoną']] },
-    { type: 'seg', label: 'Etykieta pól', get: () => scn('bc-login-fl', 'inside'), set: (v) => fire('bc-login-fl', v, 'bc-login-fl'), opts: [['inside', 'W polu'], ['above', 'Nad polem']] },
+    { type: 'list', label: 'Karta czy e-mail', get: () => scn('bc-login-sw', 'tabs'), set: (v) => fire('bc-login-sw', v, 'bc-login-sw'), opts: [['tabs', 'Zakładki z ikonami'], ['segment', 'Przełącznik'], ['link', 'Link pod przyciskiem'], ['tiles', 'Kafelki z ikoną']] },
+    { type: 'seg', label: 'Etykieta pól', get: () => scn('bc-login-fl', 'above'), set: (v) => fire('bc-login-fl', v, 'bc-login-fl'), opts: [['above', 'Nad polem'], ['inside', 'W polu']] },
     { type: 'list', label: 'Wygląd pól', get: () => scn('bc-login-fv', 'outline'), set: (v) => fire('bc-login-fv', v, 'bc-login-fv'), opts: [['outline', 'Białe z obrysem'], ['grey', 'Szare'], ['soft', 'Szare z jasnym obrysem'], ['pill', 'Szare pigułki'], ['shadow', 'Białe z cieniem'], ['filled', 'Szare z linią']] },
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'ok'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['ok', 'Poprawne dane'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób']] }] },
   { id: 'card', title: 'Rejestracja', items: [
