@@ -21,7 +21,7 @@ const BI = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const B_IC = { card: BI('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>'), star: BI('<path d="M12 4l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.9l-4.6 2.4.9-5.2-3.8-3.6 5.2-.7z"/>'),
   doc: BI('<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.8 13l1.8 1.8 3.4-3.6"/>'), lock: BI('<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5M12 14.5v2"/>') };
 export const BANKS = {
-  velo: { name: 'VeloBank', loc: 'w VeloBanku', open: 'Otwieramy aplikację VeloBanku', cta: 'Otwórz aplikację VeloBanku', lead: 'W VeloBanku program nazywa się VeloChwile. Potwierdzisz go w trzech krokach.', mono: 'VB', steps: [
+  velo: { name: 'VeloBank', loc: 'w VeloBanku', open: 'Otwieramy aplikację VeloBanku', cta: 'Otwórz aplikację VeloBanku', lead: 'W VeloBanku program nazywa się VeloChwile. Potwierdzisz go w trzech krokach.', logo: 'assets/banks/velobank.svg', steps: [
     ['card', 'Otwórz szczegóły karty Mastercard', 'W aplikacji VeloBanku'], ['star', 'Wybierz Program VeloChwile', 'Przy karcie, opcja Aktywuj'],
     ['lock', 'Zaakceptuj zgody i potwierdź PIN-em', 'Wybierz kartę, a PIN wpisz jak przy przelewie']] },
   generic: { name: 'Bank Przykładowy', loc: 'w swoim banku', open: 'Otwieramy aplikację banku', cta: 'Otwórz aplikację banku', lead: 'Dołączenie do programu potwierdzasz w swoim banku. To trzy krótkie kroki.', steps: [
@@ -119,10 +119,10 @@ export function initJoinRest({ sheet, go, toast, finish }) {
 
   // step 2 follows the bank: its name in the hand-off and its own short steps
   const list2 = $('.bank-list', pane2), lead2 = $('.sheet__lead', pane2), name2 = $$('.handoff2__app small', pane2)[1];
-  // the bank's own sign in the hand-off: VeloBank gets its monogram tile (a stand-in until we have the official logo file)
+  // the bank's own sign in the hand-off (VeloBank: its logo's square sign, file from Jarek 09.12)
   const bankIc = $('.handoff2__ic--bank', pane2), bankIcOrig = bankIc ? bankIc.innerHTML : '';
   function renderBank() { const b = bank(); if (name2) name2.textContent = b.name;
-    if (bankIc) { bankIc.classList.toggle('has-mono', !!b.mono); bankIc.innerHTML = b.mono ? `<span class="bank-mono">${b.mono}</span>` : bankIcOrig; } const jl = $('[data-j2-lead]', body2); if (jl) jl.textContent = `${b.name} dodał Twoją kartę do programu. Załóż konto w aplikacji, żeby widzieć punkty i wybierać nagrody.`; if (!bankGo.classList.contains('is-busy')) $('.btn__label', bankGo).textContent = b.cta; if (lead2) lead2.textContent = b.lead;
+    if (bankIc) { bankIc.classList.toggle('has-logo', !!b.logo); bankIc.innerHTML = b.logo ? `<img class="bank-logo" src="${b.logo}" alt="">` : bankIcOrig; } const jl = $('[data-j2-lead]', body2); if (jl) jl.textContent = `${b.name} dodał Twoją kartę do programu. Załóż konto w aplikacji, żeby widzieć punkty i wybierać nagrody.`; if (!bankGo.classList.contains('is-busy')) $('.btn__label', bankGo).textContent = b.cta; if (lead2) lead2.textContent = b.lead;
     if (list2) { list2.setAttribute('aria-label', `W aplikacji ${b.name}`); list2.innerHTML = b.steps.map(([ic, t, s]) => `<li><span class="bank-list__ic">${B_IC[ic]}</span><span><b>${t}</b><small>${s}</small></span></li>`).join(''); } }
   addEventListener('bc-join-bank', renderBank); renderBank();
   const body3 = grid.parentElement;
