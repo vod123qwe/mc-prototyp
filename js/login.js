@@ -8,7 +8,7 @@
 // Navigation follows iOS: the login is a full-screen cover (X closes all of it), inner steps are pushed
 // (back chevron and the left-edge swipe go one step back).
 import { $, $$, IC, wait, buzz, digits, fmtCard, fmtDate, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, shake,
-  modeSwitch, syncSwitch, bindChoice, banner, showBanner as setBanner, busy, wheelSheet, choiceSheet, createWheel, dragSheet, alertBox, hud, runHud, note, bindNote } from './ui.js';
+  modeSwitch, syncSwitch, bindChoice, banner, showBanner as setBanner, busy, noticeSheet, cardThumb, wheelSheet, choiceSheet, createWheel, dragSheet, alertBox, hud, runHud, note, bindNote } from './ui.js';
 
 // Test scenarios (prototype panel): the answer after Zaloguj się. Age, impossible dates, a bad e-mail
 // and a wrong code come from what is typed. The scan reads the scenario's card (it cannot read a real one).
@@ -65,11 +65,12 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     choiceSheet({ title: 'Jak chcesz logować się następnym razem?', sub: 'Bez karty, daty i kodu z e-maila.', cta: 'Włącz Face ID', skip: 'Nie teraz',
       options: [{ id: 'face', icon: IC.face, title: 'Face ID', sub: 'Jedno spojrzenie i jesteś w środku' }, { id: 'pin', icon: IC.pin, title: 'PIN aplikacji', sub: '4 cyfry, gdy wolisz bez skanu twarzy' }] }) +
     alertBox({ title: 'Czy zezwolić aplikacji „Bezcenne Chwile” na używanie Face ID?', body: 'Logujesz się jednym spojrzeniem, bez karty i daty.', no: 'Nie pozwalaj', ok: 'OK' }) +
-    hud() + note());
+    hud() + note() +
+    noticeSheet({ id: 'notin', title: 'Ta karta nie jest jeszcze w programie', sub: 'Dołącz nią do Bezcennych Chwil albo wpisz kartę, która już zbiera punkty.', cta: 'Dołącz tą kartą', skip: 'Wpisz inną kartę' }));
 
-  const wheel = $('.lg-wheel', sheet), scan = $('.lg-scan', sheet), bio = $('.lg-sheet', sheet), alertEl = $('.ios-alert', sheet), hudEl = $('.ios-hud', sheet), noteEl = $('.ios-note', sheet);
+  const wheel = $('.lg-wheel', sheet), scan = $('.lg-scan', sheet), bio = $('.lg-sheet:not(.lg-notice)', sheet), notice = $('[data-notice="notin"]', sheet), alertEl = $('.ios-alert', sheet), hudEl = $('.ios-hud', sheet), noteEl = $('.ios-note', sheet);
   // overlays must not start the cover's edge swipe
-  [wheel, scan, bio, alertEl, hudEl, noteEl].forEach((o) => o.addEventListener('pointerdown', (e) => e.stopPropagation()));
+  [wheel, scan, bio, alertEl, hudEl, noteEl, notice].forEach((o) => o.addEventListener('pointerdown', (e) => e.stopPropagation()));
   // focusing a field makes the browser scroll layers that must stay put; only the pane inside may scroll
   const lockScroll = (el, keepY) => el.addEventListener('scroll', () => { if (el.scrollLeft) el.scrollLeft = 0; if (!keepY && el.scrollTop) el.scrollTop = 0; });
   [sheet, panes, block, ...$$('.pane, .lg-panes, .lg-pane, .sheet__body, .lg-code, .lg-pin', sheet)].forEach((el) => lockScroll(el, false));
@@ -138,8 +139,8 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     else if (act === 'forgot') { blurAll(); stopKc(); S.remail = S.email; F.remail.inp.value = S.email; msg('remail', ''); go('reset'); }
     else if (act === 'sendlink') { if (current() === 'sent') return toast('Wysłaliśmy link jeszcze raz'); blurAll(); const er = mailError(S.remail); if (er) { msg('remail', er); buzz(20); return; }
       busy(a, true); setTimeout(() => { busy(a, false); go('sent'); }, 700); }
-    else if (act === 'openmail') toast('Tu otworzy się aplikacja poczty');
-    else if (act === 'tomail') { backTo(); setMode('mail'); } else if (act === 'helpline') toast('Infolinia programu: 22 000 00 00');
+    else if (act === 'openmail') toast('Tu otworzy się aplikacja poczty', 'info');
+    else if (act === 'tomail') { backTo(); setMode('mail'); } else if (act === 'helpline') toast('Infolinia programu: 22 000 00 00', 'info');
     else if (act === 'resend') resend(); else if (act === 'pinshow') { S.pinShow = !S.pinShow; a.textContent = S.pinShow ? 'Ukryj cyfry' : 'Pokaż cyfry'; renderPin(); }
     else if (act === 'torch') { const on = !scan.classList.contains('torch'); scan.classList.toggle('torch', on); torch(on); } else if (act === 'scanclose') closeScan(false); else if (act === 'usecard') closeScan(true); else if (act === 'rescan') rescan(); else if (act === 'manual') { closeScan(false); cardIn.focus(); }
     else if (act === 'biocta') bioGo(); else if (act === 'bioskip') finish(); });
@@ -189,7 +190,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     busy(submit, true);
     setTimeout(() => { busy(submit, false);
       if (out === 'bio') return openBio();
-      if (out === 'notin') return showBanner('Ta karta nie jest jeszcze w Bezcennych Chwilach. Możesz nią dołączyć do programu.', 'Dołącz tą kartą', () => toJoin(), 'info');
+      if (out === 'notin') return openNotice();
       if (out === 'locked') return go('locked');
       if (out === 'mismatch') return showBanner('Numer karty albo data urodzenia się nie zgadzają. Sprawdź oba pola.', 'Zaloguj się e-mailem', () => setMode('mail'));
       go('code'); }, 750); });
@@ -240,7 +241,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
     // the system asks first (as iOS does on the first use of Face ID), then the scan runs in its own HUD
     closeBio(); setTimeout(() => { alertEl.classList.add('is-on'); alertEl.setAttribute('aria-hidden', 'false'); }, 300); }
   $$('[data-alert]', alertEl).forEach((b) => b.addEventListener('click', () => { alertEl.classList.remove('is-on'); alertEl.setAttribute('aria-hidden', 'true');
-    if (b.dataset.alert === 'no') return setTimeout(() => finish('Face ID włączysz później w ustawieniach konta'), 250);
+    if (b.dataset.alert === 'no') return setTimeout(() => finish('Face ID włączysz później w ustawieniach konta', 'info'), 250);
     setTimeout(() => runHud(hudEl, () => finish()), 260); }));
   // PIN: type it, type it again
   const pinBox = $('.lg-pin', panes), pinIn = $('.lg-otp', pinBox), pinSlots = $$('.lg-pin span', panes), pinMsg = $('[data-pin-msg]', panes);
@@ -264,7 +265,14 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
       <div class="lg-sk-tiles"><span class="lg-sk"></span><span class="lg-sk"></span></div></div>
     <nav class="lg-tabbar">${['Start', 'Nagrody', 'Partnerzy', 'Konto'].map((t, i) => `<span class="${i === 0 ? 'is-on' : ''}"><i></i>${t}</span>`).join('')}</nav></section>`);
   const home = root.lastElementChild;
-  function finish(txt) { closeBio(); home.hidden = false; home.classList.remove('is-out'); close(); setTimeout(() => { chrome && chrome(true); if (txt) toast(txt); }, 40); }
+  function finish(txt, kind) { closeBio(); home.hidden = false; home.classList.remove('is-out'); close(); setTimeout(() => { chrome && chrome(true); if (txt) toast(txt, kind); }, 40); }
+  /* a card not in the programme: a decision, not a mistake, so it gets a sheet with the card it is about */
+  function openNotice() { $('.lg-notice__visual', notice).innerHTML = cardThumb(S.card.slice(-4)); notice.classList.add('is-open'); notice.setAttribute('aria-hidden', 'false'); }
+  function closeNotice() { notice.classList.remove('is-open'); notice.setAttribute('aria-hidden', 'true'); }
+  $('.lg-sheet__scrim', notice).addEventListener('click', closeNotice);
+  dragSheet(notice, $('.lg-sheet__in', notice), closeNotice);
+  $('[data-notice-act="cta"]', notice).addEventListener('click', () => { closeNotice(); setTimeout(() => toJoin(), 200); });
+  $('[data-notice-act="skip"]', notice).addEventListener('click', () => { closeNotice(); S.card = ''; S.reveal = false; S.fresh = false; cardView(); cardIn.focus(); });
   $('[data-home="out"]', home).addEventListener('click', () => { home.classList.add('is-out'); chrome && chrome(false); setTimeout(() => { home.hidden = true; home.classList.remove('is-out'); }, 320); });
 
   /* ---------- card scan: the real back camera shows the card; the number read is the test scenario's ---------- */
@@ -315,7 +323,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   function reset() { syncLead(); stopKc(); Object.assign(S, { card: '', date: '', email: '', pass: '', remail: '', reveal: false, fresh: false, code: '', pin: '', pin1: '', pinShow: false, tries: 0, autofilled: false });
     S.stack = []; clearInterval(S.timer); clearTimeout(S.noteT); noteCtl.hide(); stopCam(); $$('.pane', panes).forEach((p) => { p.classList.remove('is-past'); p.classList.toggle('is-current', p === first); });
     $$('.lg-in, .lg-otp', sheet).forEach((i) => (i.value = '')); pass.reset();
-    wheel.classList.remove('is-open'); closeBio(); scan.classList.remove('is-open'); alertEl.classList.remove('is-on'); hudEl.classList.remove('is-on');
+    wheel.classList.remove('is-open'); closeBio(); closeNotice(); scan.classList.remove('is-open'); alertEl.classList.remove('is-on'); hudEl.classList.remove('is-on');
     clearMsgs(); setMode('card'); cardView(); syncNav(); }
   new MutationObserver(() => { if (!sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();

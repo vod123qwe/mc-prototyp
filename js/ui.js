@@ -87,7 +87,22 @@ const MSG_IC = {
 export const banner = () => '<div class="lg-banner-wrap" role="status" aria-live="polite"><div class="lg-banner"><div class="lg-banner__in"><span class="lg-banner__ic"></span><div class="lg-banner__txt"><p></p><button type="button" hidden></button></div></div></div></div>';
 export function showBanner(wrap, text, action, fn, kind = 'error') { if (!text) { wrap.classList.remove('is-on'); return; } const b = $('button', wrap);
   wrap.classList.toggle('is-info', kind === 'info'); $('.lg-banner__ic', wrap).innerHTML = MSG_IC[kind] || MSG_IC.error;
-  $('p', wrap).textContent = text; b.hidden = !action; b.textContent = action || ''; b.onclick = fn || null; wrap.classList.add('is-on'); }
+  $('p', wrap).textContent = text; b.hidden = !action; b.textContent = action || ''; b.onclick = fn || null; wrap.classList.add('is-on'); nudge(wrap); }
+// errors under the fields are light (icon + text, no block); the icon nudges once each time a message shows
+export function nudge(wrap) { const ic = $('.lg-banner__ic', wrap); if (!ic) return; ic.classList.remove('is-nudge'); void ic.offsetWidth; ic.classList.add('is-nudge'); }
+
+/* ---------- Notice sheet: a decision that is not the user's mistake (e.g. a card not in the programme) ---------- */
+export const cardThumb = (last4 = '0000') => `<span class="lg-cardthumb" aria-hidden="true"><span class="lg-cardthumb__chip"></span><span class="lg-cardthumb__num">•••• ${last4}</span><span class="lg-cardthumb__mark">${MARK}</span></span>`;
+export const noticeSheet = ({ id, visual = '', title, sub, cta, skip }) => `<div class="lg-sheet lg-notice" data-notice="${id}" aria-hidden="true" role="dialog" aria-label="${title}"><div class="lg-sheet__scrim"></div><div class="lg-sheet__in lg-dragpanel lg-handle"><div class="lg-wheel__grab"></div>
+  <div class="lg-notice__visual">${visual}</div><h2>${title}</h2><p>${sub}</p>
+  <button class="btn btn--dark" type="button" data-notice-act="cta">${cta}</button><button class="lg-ghost" type="button" data-notice-act="skip">${skip}</button></div></div>`;
+
+/* ---------- Toast: confirmations ('ok', a tick) and small information ('info', an i); dark, from the bottom ---------- */
+const TOAST_IC = { ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>', info: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v5.5M12 7.6v.2"/></svg>' };
+export function showToast(el, msg, kind = 'ok', ms = 2600) { el.innerHTML = `<span class="toast__ic toast__ic--${kind}">${TOAST_IC[kind] || TOAST_IC.ok}</span><span class="toast__t">${msg}</span>`;
+  el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on'); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('is-on'), ms);
+  if (!el._tap) { el._tap = true; el.addEventListener('click', () => el.classList.remove('is-on')); } }
+
 // a button that is waiting for the server shows a small loader instead of its label
 export function busy(btn, on) { btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', String(on)); }
 

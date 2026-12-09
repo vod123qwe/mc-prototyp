@@ -259,7 +259,8 @@ brandBtn.addEventListener('pointerdown', () => { longPressed = false; lp = setTi
 brandBtn.addEventListener('click', () => { if (!longPressed) playIntro(); });
 brandBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 $('#devzone').addEventListener('click', () => openPanel());
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('is-on'), 1600); }
+// confirmations and small information: the dark toast from js/ui.js (kind 'ok' with a tick, 'info' with an i)
+function toast(msg, kind = 'ok') { import('./ui.js').then(({ showToast }) => showToast($('#toast'), msg, kind)); }
 
 /* Segmented control on the login screen */
 $$('.seg button').forEach((b) => b.addEventListener('click', () => {
