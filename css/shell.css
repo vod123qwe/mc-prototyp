@@ -99,3 +99,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tab-n { display: inline-grid; place-items: center; vertical-align: 1px; width: 0; height: 18px; margin-left: 0; border-radius: 9px; overflow: hidden; opacity: 0; transform: scale(0.4);
   background: var(--orange); color: #FFFFFF; font: 800 11px/1 Manrope, sans-serif; font-style: normal; transition: width 320ms var(--ease), margin-left 320ms var(--ease), opacity 200ms, transform 320ms var(--ease); }
 .tab-n.is-on { width: 18px; margin-left: 6px; opacity: 1; transform: none; }
+
+/* one hover background that glides between items instead of each item lighting up on its own */
+.side__body { position: relative; }
+.hover-hl { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 12px; background: var(--surface); opacity: 0; pointer-events: none;
+  transition: transform 280ms var(--ease), width 280ms var(--ease), height 280ms var(--ease), opacity 200ms var(--ease); }
+.hover-hl.is-on { opacity: 1; }
+.hover-hl.no-anim { transition: opacity 200ms var(--ease); }
+.side__pane { position: relative; z-index: 1; }
+.map__it:hover, .list .opt:hover { background: transparent; }
+.map__it.is-on:hover { background: #FFF1E6; }

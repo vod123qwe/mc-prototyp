@@ -72,3 +72,19 @@ frame.addEventListener('load', () => { where = ''; lastSections = ''; renderMap(
 setInterval(tick, 400); renderMap(); renderScreen();
 
 $('#restart').addEventListener('click', () => { frame.src = 'index.html?app=1&r=' + Date.now(); });
+
+/* ---------- one hover background that glides between the items (Jarek, 09.12) ---------- */
+const sideBody = $('.side__body'), hl = document.createElement('i');
+hl.className = 'hover-hl'; hl.setAttribute('aria-hidden', 'true'); sideBody.prepend(hl);
+sideBody.addEventListener('pointerover', (e) => {
+  const t = e.target.closest('.map__it, .list .opt'); if (!t) return;
+  const br = sideBody.getBoundingClientRect(), r = t.getBoundingClientRect();
+  const first = !hl.classList.contains('is-on');
+  if (first) hl.classList.add('no-anim');   // the first time it appears in place, then it glides
+  hl.style.transform = `translate(${r.left - br.left}px, ${r.top - br.top + sideBody.scrollTop}px)`;
+  hl.style.width = r.width + 'px'; hl.style.height = r.height + 'px'; hl.style.borderRadius = getComputedStyle(t).borderRadius;
+  if (first) { void hl.offsetWidth; hl.classList.remove('no-anim'); }
+  hl.classList.add('is-on');
+});
+sideBody.addEventListener('pointerleave', () => hl.classList.remove('is-on'));
+$$('.side__tabs [data-tab]').forEach((b) => b.addEventListener('click', () => hl.classList.remove('is-on')));
