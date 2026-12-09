@@ -287,7 +287,9 @@ const PAGES = {
     ['poswiata', 'Bez zdjęcia', 'Ciepła poświata za grafiką'],
     ['zdjecie', 'Ze zdjęciem', 'Zdjęcie u góry, zanika ku środkowi'],
     ['tlo', 'Lekkie tło', 'Dwa rozmyte koła pod slajdami'],
-    ['jasny', 'Jasny', 'Kremowy, terminal i pigułki w jasnej wersji'] ] },
+    ['jasny', 'Jasny', 'Kremowy, terminal i pigułki w jasnej wersji'] ],
+    extras: [{ title: 'Tło: fale z kropek (jak na stronach Mastercard)', get: () => localStorage.getItem('bc-waves') || 'on', set: (v) => { localStorage.setItem('bc-waves', v); window.dispatchEvent(new Event('bc-waves')); }, opts: [
+      ['on', 'Włączone', 'W górnych rogach, płyną bardzo powoli'], ['off', 'Wyłączone', 'Samo tło, jak dotąd'] ] }] },
   login: { title: 'Logowanie: wybór sposobu', get: () => loginV, set: (v) => { loginV = v; localStorage.setItem('bc-login-v2', v); applyScreens(); }, opts: [
     ['kafle', 'Duże kafle z ikonami', 'Wcześniejsza wersja'],
     ['lista', 'Lista z obrysem', 'Zwarta, pierwsza wersja'],
@@ -584,4 +586,5 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
 // double-tap zoom is already off via touch-action (a touchend hack would swallow fast taps)
 
 /* ---------------- Login with the Karta / E-mail switch (js/login.js): demo keypad, date wheel, scan, code, Face ID or PIN ---------------- */
+import('./waves.js').then(({ initWaves }) => initWaves({ onb, app })).catch((e) => console.warn('waves unavailable', e));
 import('./login.js').then(({ initLogin }) => initLogin({ sheet: $('#login'), toJoin: () => presentSheet('join'), toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#0E0D0C'); } })).catch((e) => console.warn('login module unavailable', e));
