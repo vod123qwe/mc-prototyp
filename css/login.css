@@ -433,3 +433,49 @@
 .lg-opts .lg-opt small { margin-top: 4px; line-height: 1.35; }
 /* the filled field stays grey while typed in and when wrong */
 .fv-filled .lg-field:focus-within .lg-box, .fv-filled .lg-field.is-focus .lg-box, .fv-filled .lg-field.is-error .lg-box { background: var(--l-fill); }
+
+/* plain grey is the default look (Jarek, 09.12): it stays grey when typed in; focus and errors draw the frame */
+.fv-grey .lg-field:focus-within .lg-box, .fv-grey .lg-field.is-focus .lg-box, .fv-grey .lg-field.is-error .lg-box { background: var(--l-fill); }
+.fv-grey .lg-field:focus-within .lg-box { box-shadow: none; }
+.fv-grey .lg-pin span.is-set { box-shadow: inset 0 0 0 1.5px var(--l-text); }
+
+/* ---------- more field looks to compare (Jarek, 09.12) ---------- */
+.lg-fl .lg-field.is-focus .lg-label { top: 15px; font-size: 0.75rem; }
+/* soft: grey with a light 1 px line all round */
+.fv-soft .lg-box, .fv-soft .lg-code__group { background: var(--l-fill); border: 1px solid #D9D7D3; }
+.fv-soft .lg-pin span { background: var(--l-fill); box-shadow: inset 0 0 0 1px #D9D7D3; }
+.fv-soft .lg-field:focus-within .lg-box, .fv-soft .lg-field.is-focus .lg-box { background: var(--l-fill); border-color: var(--l-text); box-shadow: inset 0 0 0 0.5px var(--l-text); }
+.fv-soft .lg-field.is-error .lg-box { background: var(--l-fill); border-color: var(--l-error); }
+/* pill: grey and fully rounded, like Mastercard's buttons */
+.fv-pill .lg-box { background: var(--l-fill); border-color: transparent; border-radius: 999px; padding: 0 8px 0 22px; }
+.fv-pill .lg-code__group, .fv-pill .lg-pin span { background: var(--l-fill); border-color: transparent; box-shadow: none; }
+.fv-pill .lg-chip { border-radius: 999px; }
+.fv-pill.lg-fl .lg-label, .fv-pill .lg-fl .lg-label, .lg-fl .fv-pill .lg-label, .fv-pill .lg-label { left: 24px; }
+.fv-pill .lg-field:focus-within .lg-box, .fv-pill .lg-field.is-focus .lg-box { background: var(--l-fill); box-shadow: none; }
+.fv-pill .lg-field.is-error .lg-box { background: var(--l-fill); }
+.fv-pill .lg-msg p { padding-left: 22px; }
+/* shadow: white, lifted by a soft shadow */
+.fv-shadow .lg-box, .fv-shadow .lg-code__group { background: #FFFFFF; border-color: transparent; box-shadow: 0 1px 2px rgba(20, 20, 19, 0.08), 0 6px 18px rgba(20, 20, 19, 0.07); }
+.fv-shadow .lg-pin span { background: #FFFFFF; box-shadow: 0 1px 2px rgba(20, 20, 19, 0.08), 0 6px 18px rgba(20, 20, 19, 0.07); }
+.fv-shadow .lg-field:focus-within .lg-box, .fv-shadow .lg-field.is-focus .lg-box { border-color: var(--l-text); box-shadow: 0 6px 18px rgba(20, 20, 19, 0.08); }
+.fv-shadow .lg-field.is-error .lg-box { border-color: var(--l-error); }
+
+/* ---------- Face ID / PIN sheet: more air, no orange glow under the icons ---------- */
+.lg-sheet__in { gap: 20px; padding-top: 12px; padding-bottom: calc(var(--safe-bottom) + 24px); }
+.lg-sheet__in > p { margin-top: -10px; }
+.lg-opts { gap: 14px; margin: 8px 0 6px; }
+.lg-opts .lg-opt { padding: 20px 18px 20px; min-height: 170px; }
+.lg-opts .lg-opt__ic { box-shadow: none; margin-bottom: 22px; }
+.lg-opts .lg-opt[aria-checked="true"] { box-shadow: none; }
+
+/* Face ID / PIN: more room above and below the tiles; the picked icon plays once */
+.lg-opts { margin: 20px 0 20px; }
+.lg-opt.is-pop .lg-opt__ic { animation: opt-pop 560ms cubic-bezier(0.3, 1.45, 0.5, 1); }
+.lg-opt__ic .fx-face { transform-origin: 12px 12px; }
+.lg-opt[data-opt="face"].is-pop .fx-face { animation: fx-look 700ms ease-in-out; }
+.lg-opt[data-opt="pin"].is-pop .ic-dots { animation: opt-dots 620ms ease-in-out; }
+@keyframes opt-pop { 0% { transform: scale(1); } 35% { transform: scale(0.86); } 72% { transform: scale(1.07); } 100% { transform: scale(1); } }
+@keyframes opt-dots { 0%, 100% { opacity: 1; } 30% { opacity: 0.15; } 60% { opacity: 1; } 80% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .lg-opt.is-pop .lg-opt__ic, .lg-opt.is-pop .fx-face, .lg-opt.is-pop .ic-dots { animation: none; } }
+/* chips stand out on grey fields */
+.fv-grey .lg-chip, .fv-soft .lg-chip, .fv-pill .lg-chip, .fv-filled .lg-chip { background: #FFFFFF; }

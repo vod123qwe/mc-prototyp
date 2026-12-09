@@ -293,7 +293,7 @@ const SECTIONS = () => [
   { id: 'login', title: 'Logowanie', items: [
     { type: 'list', label: 'Karta czy e-mail', get: () => scn('bc-login-sw', 'segment'), set: (v) => fire('bc-login-sw', v, 'bc-login-sw'), opts: [['segment', 'Przełącznik'], ['tabs', 'Zakładki'], ['link', 'Link pod przyciskiem'], ['tiles', 'Kafelki z ikoną']] },
     { type: 'seg', label: 'Etykieta pól', get: () => scn('bc-login-fl', 'inside'), set: (v) => fire('bc-login-fl', v, 'bc-login-fl'), opts: [['inside', 'W polu'], ['above', 'Nad polem']] },
-    { type: 'seg', label: 'Wygląd pól', get: () => scn('bc-login-fv', 'filled'), set: (v) => fire('bc-login-fv', v, 'bc-login-fv'), opts: [['filled', 'Szare z linią'], ['grey', 'Szare'], ['outline', 'Z obrysem']] },
+    { type: 'list', label: 'Wygląd pól', get: () => scn('bc-login-fv', 'grey'), set: (v) => fire('bc-login-fv', v, 'bc-login-fv'), opts: [['grey', 'Szare'], ['soft', 'Szare z jasnym obrysem'], ['pill', 'Szare pigułki'], ['shadow', 'Białe z cieniem'], ['filled', 'Szare z linią'], ['outline', 'Białe z obrysem']] },
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'ok'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['ok', 'Poprawne dane'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób']] }] },
   { id: 'card', title: 'Rejestracja', items: [
     { type: 'seg', label: 'Pole karty', get: () => cardV, set: (v) => { cardV = v; localStorage.setItem('bc-card', v); applyScreens(); }, opts: [['pole', 'Minimalne'], ['podglad', 'Z podglądem']] }] },

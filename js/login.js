@@ -8,7 +8,7 @@
 // Navigation follows iOS: the login is a full-screen cover (X closes all of it), inner steps are pushed
 // (back chevron and the left-edge swipe go one step back).
 import { $, $$, IC, wait, buzz, digits, fmtCard, fmtDate, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, shake,
-  modeSwitch, syncSwitch, banner, showBanner as setBanner, wheelSheet, choiceSheet, createWheel, dragSheet, alertBox, hud, runHud, note, bindNote } from './ui.js';
+  modeSwitch, syncSwitch, bindChoice, banner, showBanner as setBanner, wheelSheet, choiceSheet, createWheel, dragSheet, alertBox, hud, runHud, note, bindNote } from './ui.js';
 
 // Test scenarios (prototype panel): the answer after Zaloguj się. Age, impossible dates, a bad e-mail
 // and a wrong code come from what is typed. The scan reads the scenario's card (it cannot read a real one).
@@ -153,8 +153,8 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
   // labels inside the fields are the default now (Jarek, 09.12); the panel can put them back above
   const syncFl = () => sheet.classList.toggle('lg-fl', localStorage.getItem('bc-login-fl') !== 'above');
   window.addEventListener('bc-login-fl', syncFl); syncFl();
-  // field look: grey with a line at the bottom (default, passes WCAG 1.4.11), plain grey, or white with an outline
-  const syncFv = () => { const v = localStorage.getItem('bc-login-fv') || 'filled'; ['filled', 'grey', 'outline'].forEach((k) => sheet.classList.toggle('fv-' + k, k === v)); };
+  // field look: plain grey (default, Jarek 09.12; the label inside identifies the field), grey with a bottom line, or white with an outline
+  const syncFv = () => { const v = localStorage.getItem('bc-login-fv') || 'grey'; ['grey', 'soft', 'pill', 'shadow', 'filled', 'outline'].forEach((k) => sheet.classList.toggle('fv-' + k, k === v)); };
   window.addEventListener('bc-login-fv', syncFv); syncFv();
   renderSwitch();
 
@@ -213,7 +213,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome }) {
 
   /* ---------- Face ID or PIN ---------- */
   let bioChoice = 'face';
-  $$('.lg-opt', bio).forEach((o) => o.addEventListener('click', () => { bioChoice = o.dataset.opt; $$('.lg-opt', bio).forEach((x) => x.setAttribute('aria-checked', String(x === o))); $('[data-act="biocta"]', bio).textContent = bioChoice === 'face' ? 'Włącz Face ID' : 'Ustaw PIN'; }));
+  bindChoice(bio, (id) => { bioChoice = id; $('[data-act="biocta"]', bio).textContent = id === 'face' ? 'Włącz Face ID' : 'Ustaw PIN'; });
   $('.lg-sheet__scrim', bio).addEventListener('click', () => finish());
   function openBio() { bio.classList.add('is-open'); bio.setAttribute('aria-hidden', 'false'); }
   function closeBio() { bio.classList.remove('is-open'); bio.setAttribute('aria-hidden', 'true'); }

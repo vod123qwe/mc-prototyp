@@ -29,6 +29,8 @@
   .ds-cols > div { display: grid; gap: var(--space-3); }
   .ds-phone { position: relative; height: 560px; border-radius: 28px; overflow: hidden; background: #fff; border: 1px solid var(--l-line); }
   .ds-phone--dim { background: #F4F1ED; }
+  .ds-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 28px 20px; }
+  .ds-look { display: grid; gap: 12px; align-content: start; }
   .ds { margin: 0 auto; padding: calc(var(--safe-top) + var(--space-8)) var(--space-6) var(--space-12); display: grid; gap: var(--space-12); }
   .ds h1 { font: var(--text-display); letter-spacing: var(--tracking-tight); }
   .ds h2 { font: var(--text-title); margin-bottom: var(--space-5); }
@@ -91,8 +93,12 @@
     </div></article></div>
   </section>
 
+  <section><h2>Pola: warianty</h2>
+    <div class="ds-light" id="field-looks"></div>
+  </section>
+
   <section><h2>Formularze</h2>
-    <div class="ds-light fv-filled" id="forms"></div>
+    <div class="ds-light fv-grey" id="forms"></div>
   </section>
 
   <section><h2>Ruch</h2>
@@ -104,7 +110,7 @@
 <script type="module">
   // every piece below comes from js/ui.js, the same code the screens use
   import { $, $$, IC, fmtCard, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, modeSwitch, syncSwitch, SWITCHES, banner, showBanner,
-    wheelSheet, createWheel, choiceSheet, dragSheet, alertBox, hud, runHud, note, bindNote, fmtDate } from './js/ui.js';
+    wheelSheet, createWheel, choiceSheet, bindChoice, dragSheet, alertBox, hud, runHud, note, bindNote, fmtDate } from './js/ui.js';
   const box = $('#forms');
   const group = (title, html) => `<div><h3>${title}</h3>${html}</div>`;
   box.innerHTML = `
@@ -128,6 +134,14 @@
       ${group('Face ID HUD (dotknij, żeby odtworzyć)', `<div class="ds-phone ds-phone--dim" data-s="hud">${hud()}</div>`)}
       ${group('Notification', `<div class="ds-phone ds-phone--dim" data-s="note" style="height:200px">${note()}</div>`)}
     </div>`;
+  // field looks side by side, each in four states
+  const LOOKS = [['grey', 'Szare'], ['soft', 'Szare z jasnym obrysem'], ['pill', 'Szare pigułki'], ['shadow', 'Białe z cieniem'], ['filled', 'Szare z linią'], ['outline', 'Białe z obrysem']];
+  $('#field-looks').innerHTML = `<div class="ds-looks">${LOOKS.map(([v, t]) => `<div class="fv-${v} lg-fl ds-look"><h3>${t}</h3>
+    <div data-st="empty">${field({ f: 'x', label: 'Numer karty', kind: 'card' })}</div><div data-st="focus">${field({ f: 'x', label: 'Data urodzenia', kind: 'date' })}</div>
+    <div data-st="filled">${field({ f: 'x', label: 'E-mail', kind: 'email' })}</div><div data-st="error">${field({ f: 'x', label: 'Data urodzenia', kind: 'date' })}</div></div>`).join('')}</div>`;
+  $$('#field-looks [data-st="focus"] .lg-field').forEach((el) => el.classList.add('is-focus'));
+  $$('#field-looks [data-st="filled"] .lg-in').forEach((i) => (i.value = 'nazwa@poczta.pl'));
+  $$('#field-looks [data-st="error"] .lg-field').forEach((el) => { $('.lg-in', el).value = '03 / 11 / 2012'; fieldMsg(el, 'Program jest dla osób od 18 lat.'); });
   const S = (k) => $(`[data-s="${k}"]`, box), inp = (k) => $('.lg-in', S(k));
   // fields in their states
   bindMasked(inp('card-live'), 16, fmtCard, (d) => S('card-live').firstElementChild.classList.toggle('has-mark', /^[25]/.test(d)));
@@ -149,7 +163,7 @@
   // overlays, open inside their phones (the wheel scrolls and drags, the sheet follows the finger)
   const wheel = $('.lg-wheel', S('wheel')); const wc = createWheel(wheel, { onClose: () => setTimeout(() => wc.open(), 700) }); wc.open();
   const ch = $('.lg-sheet', S('choice')); ch.classList.add('is-open'); dragSheet(ch, $('.lg-sheet__in', ch), () => { ch.classList.remove('is-open'); setTimeout(() => ch.classList.add('is-open'), 700); });
-  $$('.lg-opt', ch).forEach((o) => o.addEventListener('click', () => $$('.lg-opt', ch).forEach((x) => x.setAttribute('aria-checked', String(x === o)))));
+  bindChoice(ch);
   $('.ios-alert', S('alert')).classList.add('is-on');
   const h = $('.ios-hud', S('hud')); h.classList.add('is-on'); S('hud').addEventListener('click', () => runHud(h, () => h.classList.add('is-on')));
   const n = bindNote($('.ios-note', S('note')), { onTap: () => setTimeout(() => n.show('Twój kod logowania: 482 913. Nie podawaj go nikomu.', 0), 600) }); n.show('Twój kod logowania: 482 913. Nie podawaj go nikomu.', 0);

@@ -83,6 +83,11 @@ export const choiceSheet = ({ title, sub, options, cta, skip }) => `<div class="
   <h2>${title}</h2><p>${sub}</p>
   <div class="lg-opts" role="radiogroup">${options.map((o, i) => `<button class="lg-opt" type="button" role="radio" aria-checked="${i === 0}" data-opt="${o.id}"><span class="lg-opt__ic">${o.icon}</span><span class="lg-opt__radio"></span><b>${o.title}</b><small>${o.sub}</small></button>`).join('')}</div>
   <button class="btn btn--dark" type="button" data-act="biocta">${cta}</button><button class="lg-ghost" type="button" data-act="bioskip">${skip}</button></div></div>`;
+// choice tiles: one is picked, and its icon plays once (a soft press; the face looks around, the PIN dots blink)
+export function bindChoice(root, onPick) { $$('.lg-opt', root).forEach((o) => o.addEventListener('click', () => {
+  $$('.lg-opt', root).forEach((x) => x.setAttribute('aria-checked', String(x === o)));
+  o.classList.remove('is-pop'); void o.offsetWidth; o.classList.add('is-pop'); buzz(6); onPick && onPick(o.dataset.opt); }));
+  root.addEventListener('animationend', (e) => { const o = e.target.closest('.lg-opt'); if (o && e.target.classList.contains('lg-opt__ic')) o.classList.remove('is-pop'); }); }
 // sheets follow the finger: down moves them, up stretches them (rubber band), a flick or 90 px down closes
 export function dragSheet(rootEl, panel, onClose, { handle } = {}) { let g = null;
   panel.addEventListener('pointerdown', (e) => { if (e.target.closest('button, input, .lg-wheel__cols') || (handle && !e.target.closest(handle))) return;
