@@ -7,7 +7,7 @@
 // and only 16 digits that pass the card checksum count. You confirm the number before it goes into the field.
 // Navigation follows iOS: the login is a full-screen cover (X closes all of it), inner steps are pushed
 // (back chevron and the left-edge swipe go one step back).
-import { $, $$, IC, wait, buzz, digits, fmtCard, fmtDate, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, shake,
+import { check as checkBox, $, $$, IC, wait, buzz, digits, fmtCard, fmtDate, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, shake,
   modeSwitch, syncSwitch, bindChoice, iosKeypad, bindIosKeypad, banner, showBanner as setBanner, busy, noticeSheet, cardThumb, stateArt, wheelSheet, choiceSheet, createWheel, dragSheet, alertBox, hud, runHud, note, bindNote } from './ui.js';
 
 // Test scenarios (prototype panel): the answer after Zaloguj się. Age, impossible dates, a bad e-mail
@@ -19,12 +19,14 @@ export const SCENARIOS = {
   notin:    { label: 'Karta spoza programu',  card: '5123456789014417' },
   mismatch: { label: 'Dane się nie zgadzają', card: '5123456789010837' },
   locked:   { label: 'Za dużo prób',          card: '5123456789010837' },
+  factory:  { label: 'Karta z banku, bez konta', card: '6123456789010837' },
 };
 const scKey = () => (SCENARIOS[localStorage.getItem('bc-login-sc')] ? localStorage.getItem('bc-login-sc') : 'auto');
 // easy to try on the phone (Jarek, 09.12): the card's first digit picks the answer. 4-9 log in (e.g. sixteen 4s),
 // 1 = not in the programme, 2 = number and date do not match, 3 = too many tries (paused after the second go).
 // A scenario chosen in the panel overrides this; a wrong checksum stays a panel scenario.
-const byDigit = { 1: 'notin', 2: 'mismatch', 3: 'locked' };
+// 6 = a card the bank already put in the programme, but no account in the app yet: we ask for what is missing
+const byDigit = { 1: 'notin', 2: 'mismatch', 3: 'locked', 6: 'factory' };
 const outcomeKey = (card) => { const k = scKey(); return k !== 'auto' ? k : byDigit[card[0]] || 'ok'; };
 const scenario = () => SCENARIOS[scKey()];
 // a random test number would fail a real checksum, so the checksum error belongs to its own scenario
@@ -64,6 +66,10 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
     stepHTML('reset', `<h1 class="sheet__title">Ustaw nowe hasło</h1><p class="sheet__lead">Wyślemy link do ustawienia hasła na adres przypisany do konta.</p>
       ${field({ f: 'remail', label: 'E-mail', kind: 'email', name: 'bc-demo-remail', enter: 'send' })}`,
       `<button class="btn btn--dark" type="button" data-act="sendlink">Wyślij link</button>`) +
+    // a card the bank put in the programme, no account in the app yet (Jarek, 09.12): ask only for what is missing, then confirm the address with a code
+    stepHTML('complete', `<h1 class="sheet__title">Uzupełnij dane konta</h1><p class="sheet__lead">Twoją kartę do programu dodał bank, więc nie masz jeszcze konta w aplikacji. Podaj e-mail, a wyślemy na niego kod.</p>
+      ${field({ f: 'cmail', label: 'E-mail', kind: 'email', name: 'bc-demo-cmail', enter: 'send' })}${checkBox({ name: 'crules', html: 'Akceptuję <u>regulamin aplikacji</u> Bezcenne Chwile' })}`,
+      `<button class="btn btn--dark" type="button" data-complete>Wyślij kod</button>`) +
     stepHTML('sent', `<div class="lg-art" data-art="mail"></div><h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Link do ustawienia hasła jest w wiadomości od Bezcennych Chwil. Jest ważny przez 30 minut.</p>`,
       `<button class="btn btn--dark" type="button" data-act="openmail">Otwórz pocztę</button><p class="lg-fine">Nie przyszło? <button class="lg-inline" type="button" data-act="sendlink">Wyślij jeszcze raz</button></p>`));
 
@@ -200,7 +206,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
     } else { const er = mailError(S.email); if (er) { msg('email', er); bad = true; } if (!S.pass) { msg('pass', 'Wpisz hasło.'); bad = true; } }
     if (bad) { blurAll(); buzz(20); return; }
     const k = outcomeKey(S.card); let out = 'code';
-    if (S.mode === 'mail') out = 'bio'; else if (k === 'notin') out = 'notin'; else if (k === 'locked') { S.tries++; out = S.tries >= 2 ? 'locked' : 'mismatch'; } else if (k === 'mismatch') out = 'mismatch';
+    if (S.mode === 'mail') out = 'bio'; else if (k === 'notin') out = 'notin'; else if (k === 'factory') out = 'complete'; else if (k === 'locked') { S.tries++; out = S.tries >= 2 ? 'locked' : 'mismatch'; } else if (k === 'mismatch') out = 'mismatch';
     // the code field takes the focus inside this tap, so the keyboard stays up for the next step
     if (out === 'code') prepCode(); blurAll();
     busy(submit, true);
@@ -208,6 +214,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
       if (out === 'bio') return openBio();
       if (out === 'notin') return openNotice();
       if (out === 'locked') return go('locked');
+      if (out === 'complete') return go('complete');
       if (out === 'mismatch') return showBanner('Numer karty albo data urodzenia się nie zgadzają. Sprawdź oba pola.', 'Zaloguj się e-mailem', () => setMode('mail'));
       go('code'); }, 750); });
 
@@ -235,6 +242,15 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   const codeKb = bindIosKeypad($('.ios-kb', codeStep), (k) => codeKey(k));
   const newCode = () => String(100000 + Math.floor(Math.random() * 900000));
   const renderCode = (newIdx = -1) => renderSlots(slots, S.code, !S.codeBusy, { newIdx });
+  /* ---------- the missing details of a card the bank put in the programme ---------- */
+  const cStep = $('[data-lg-step="complete"]', panes), cMail = $('[data-f="cmail"]', cStep), cRules = $('[data-f="crules"]', cStep), cIn = $('.lg-in', cMail), cBox = $('input', cRules);
+  const codeLead = $('[data-lg-step="code"] .sheet__lead', panes), codeLeadOrig = codeLead.textContent;
+  cIn.addEventListener('input', () => { S.cmail = cIn.value.trim(); fieldMsg(cMail, ''); });
+  cBox.addEventListener('change', () => fieldMsg(cRules, ''));
+  $('[data-complete]', cStep).addEventListener('click', () => { let bad = false; const er = mailError(S.cmail || ''); if (er) { fieldMsg(cMail, er); bad = true; }
+    if (!cBox.checked) { fieldMsg(cRules, 'Zaznacz zgodę na regulamin, żeby założyć konto.'); bad = true; }
+    if (bad) { buzz(20); return; }
+    codeLead.textContent = `Wysłaliśmy 6-cyfrowy kod na ${S.cmail}. Wpisz go, żeby potwierdzić adres.`; prepCode(); go('code'); });
   function prepCode() { S.codeTarget = newCode(); S.code = ''; S.codeBusy = false; codeEl.classList.remove('is-bad', 'is-good'); codeWrap.classList.remove('is-ok'); codeMsg.classList.remove('is-on'); codeKb.suggest(); renderCode(); }
   function codeKey(k) { if (S.codeBusy || current() !== 'code') return; codeEl.classList.remove('is-bad'); codeMsg.classList.remove('is-on');
     if (k === 'del') { S.code = S.code.slice(0, -1); renderCode(); return; }
@@ -351,6 +367,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
     S.stack = []; clearInterval(S.timer); clearTimeout(S.noteT); noteCtl.hide(); stopCam(); $$('.pane', panes).forEach((p) => { p.classList.remove('is-past'); p.classList.toggle('is-current', p === first); });
     $$('.lg-in, .lg-otp', sheet).forEach((i) => (i.value = '')); pass.reset();
     wheel.classList.remove('is-open'); closeBio(); closeNotice(); scan.classList.remove('is-open'); alertEl.classList.remove('is-on'); hudEl.classList.remove('is-on');
+    S.cmail = ''; cIn.value = ''; cBox.checked = false; fieldMsg(cMail, ''); fieldMsg(cRules, ''); codeLead.textContent = codeLeadOrig;
     clearMsgs(); setMode('card'); cardView(); syncNav(); }
   new MutationObserver(() => { if (!sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
   reset();

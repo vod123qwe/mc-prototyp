@@ -157,7 +157,11 @@ const RES_IC = {
   excl: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5v7M12 17.3v.2"/></svg>',
 };
 export const result = () => '<div class="lg-result" aria-live="polite"><div class="lg-result__clip"><div class="lg-result__in"><span class="lg-result__ic"></span><span class="lg-result__txt"><b></b><small></small></span></div></div></div>';
-export function showResult(el, kind, title, sub, icon) { if (!kind) { el.classList.remove('is-on'); return; }
+// a consent checkbox, with room for its message like a field
+export const check = ({ name, html }) => `<div class="lg-field lg-check-wrap" data-f="${name}"><label class="lg-check"><input type="checkbox" name="${name}"><span class="lg-check__box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8.5"/></svg></span><span class="lg-check__t">${html}</span></label><div class="lg-msg"><p></p></div></div>`;
+export function showResult(el, kind, title, sub, icon, act) { if (!kind) { el.classList.remove('is-on'); return; }
+  const old = $('.lg-result__act', el); if (old) old.remove();
+  if (act) { const b = document.createElement('button'); b.type = 'button'; b.className = 'lg-result__act'; b.textContent = act.label; b.addEventListener('click', act.fn); $('.lg-result__txt', el).append(b); }
   el.dataset.kind = kind; const ic = $('.lg-result__ic', el); ic.innerHTML = kind === 'ok' ? RES_OK : RES_IC[icon] || MSG_IC.error;
   $('b', el).textContent = title; $('small', el).textContent = sub || ''; el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on');
   if (kind === 'error') { ic.classList.remove('is-nudge'); void ic.offsetWidth; ic.classList.add('is-nudge'); } }
