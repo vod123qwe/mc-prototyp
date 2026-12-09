@@ -13,9 +13,23 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/login.css">
 <style>
   body { overflow: auto; }
-  .ds { max-width: 960px; margin: 0 auto; padding: calc(var(--safe-top) + var(--space-8)) var(--space-6) var(--space-12); display: grid; gap: var(--space-12); }
+  /* the design system on the left, the live prototype pinned on the right: one implementation, seen twice */
+  .ds-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--space-8); max-width: 1320px; margin: 0 auto; padding: 0 var(--space-6); }
+  .ds-proto { position: sticky; top: var(--space-6); align-self: start; margin-top: var(--space-8); }
+  .ds-proto__phone { width: 330px; height: 714px; border-radius: 44px; overflow: hidden; border: 6px solid #2A2724; background: #000; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+  .ds-proto iframe { width: 390px; height: 844px; border: 0; transform: scale(0.8154); transform-origin: 0 0; }
+  .ds-proto p { margin-top: var(--space-3); font: var(--text-caption); color: var(--color-text-muted); text-align: center; }
+  @media (max-width: 1000px) { .ds-wrap { grid-template-columns: 1fr; } .ds-proto { position: static; justify-self: center; } }
+  .ds-light { background: #fff; color: var(--l-text); border-radius: var(--radius-l); padding: var(--space-6); display: grid; gap: var(--space-8); }
+  .ds-light h3 { font: 700 0.8125rem/1 var(--font-sans); letter-spacing: 0.04em; color: var(--l-text-muted); margin-bottom: var(--space-3); }
+  .ds-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-5); align-items: start; }
+  .ds-cols > div { display: grid; gap: var(--space-3); }
+  .ds-phone { position: relative; height: 560px; border-radius: 28px; overflow: hidden; background: #fff; border: 1px solid var(--l-line); }
+  .ds-phone--dim { background: #F4F1ED; }
+  .ds { margin: 0 auto; padding: calc(var(--safe-top) + var(--space-8)) var(--space-6) var(--space-12); display: grid; gap: var(--space-12); }
   .ds h1 { font: var(--text-display); letter-spacing: var(--tracking-tight); }
   .ds h2 { font: var(--text-title); margin-bottom: var(--space-5); }
   .ds p.lead { color: var(--color-text-muted); margin-top: var(--space-3); max-width: 60ch; }
@@ -37,6 +51,7 @@
 </style>
 </head>
 <body>
+<div class="ds-wrap">
 <main class="ds">
   <header>
     <h1>Design system</h1>
@@ -76,10 +91,69 @@
     </div></article></div>
   </section>
 
+  <section><h2>Formularze</h2>
+    <div class="ds-light" id="forms"></div>
+  </section>
+
   <section><h2>Ruch</h2>
     <p class="lead">ease-out <code>cubic-bezier(.2,.8,.2,1)</code> dla wejść, ease-in-out <code>cubic-bezier(.65,0,.35,1)</code> dla przejść. Czasy: 200 / 400 / 800 ms, slajd 5 s. Przy „ograniczonym ruchu” w systemie animacje są wyłączone, a intro pomijane.</p>
   </section>
 </main>
+<aside class="ds-proto"><div class="ds-proto__phone"><iframe src="./" title="Prototyp"></iframe></div><p>Prototyp na żywo</p></aside>
+</div>
+<script type="module">
+  // every piece below comes from js/ui.js, the same code the screens use
+  import { $, $$, IC, fmtCard, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, modeSwitch, syncSwitch, SWITCHES, banner, showBanner,
+    wheelSheet, createWheel, choiceSheet, dragSheet, alertBox, hud, runHud, note, bindNote, fmtDate } from './js/ui.js';
+  const box = $('#forms');
+  const group = (title, html) => `<div><h3>${title}</h3>${html}</div>`;
+  box.innerHTML = `
+    <div class="ds-cols">
+      ${group('Field · card', `<div data-s="card-empty">${field({ f: 'a', label: 'Numer karty', kind: 'card' })}</div><div data-s="card-live">${field({ f: 'b', label: 'Numer karty', kind: 'card' })}</div><div data-s="card-filled">${field({ f: 'c', label: 'Numer karty', kind: 'card' })}</div><div data-s="card-error">${field({ f: 'd', label: 'Numer karty', kind: 'card' })}</div>`)}
+      ${group('Field · date, e-mail, password', `<div data-s="date">${field({ f: 'e', label: 'Data urodzenia', kind: 'date' })}</div><div data-s="mail">${field({ f: 'f', label: 'E-mail', kind: 'email' })}</div><div data-s="pass">${field({ f: 'g', label: 'Hasło', kind: 'password' })}</div>`)}
+      ${group('Field · label inside', `<div class="lg-fl" style="display:grid;gap:12px"><div>${field({ f: 'h', label: 'Numer karty', kind: 'card' })}</div><div data-s="fl-filled">${field({ f: 'i', label: 'E-mail', kind: 'email' })}</div></div>`)}
+    </div>
+    <div class="ds-cols">${SWITCHES.filter(([v]) => v !== 'link').map(([v, t]) => group(`Mode switch · ${t.toLowerCase()}`, modeSwitch(v))).join('')}
+      ${group('Mode switch · link', '<button class="lg-link" type="button">Zaloguj się e-mailem</button>')}</div>
+    <div class="ds-cols">
+      ${group('Code input', `<div data-s="code-live">${otp({ kind: 'code', name: 'ds-code', label: 'Kod' })}</div><div data-s="code-part">${otp({ kind: 'code', name: 'ds-code2', label: 'Kod' })}</div><div data-s="code-bad">${otp({ kind: 'code', name: 'ds-code3', label: 'Kod' })}</div><div data-s="code-good">${otp({ kind: 'code', name: 'ds-code4', label: 'Kod' })}</div>`)}
+      ${group('PIN input', `<div data-s="pin">${otp({ kind: 'pin', name: 'ds-pin', label: 'PIN' })}</div>`)}
+      ${group('Banner', `<div data-s="banner">${banner()}</div>`)}
+      ${group('Buttons', '<div style="display:grid;gap:10px"><button class="btn btn--dark" type="button">Zaloguj się</button><button class="btn btn--secondary" type="button">Gotowe</button><button class="lg-ghost" type="button">Nie teraz</button></div>')}
+    </div>
+    <div class="ds-cols">
+      ${group('Date wheel sheet', `<div class="ds-phone ds-phone--dim" data-s="wheel">${wheelSheet()}</div>`)}
+      ${group('Choice sheet', `<div class="ds-phone ds-phone--dim" data-s="choice">${choiceSheet({ title: 'Jak chcesz logować się następnym razem?', sub: 'Bez karty, daty i kodu z e-maila.', cta: 'Włącz Face ID', skip: 'Nie teraz', options: [{ id: 'face', icon: IC.face, title: 'Face ID', sub: 'Najszybciej' }, { id: 'pin', icon: IC.pin, title: 'PIN aplikacji', sub: '4 cyfry, gdy wolisz bez twarzy' }] })}</div>`)}
+      ${group('System alert', `<div class="ds-phone ds-phone--dim" data-s="alert">${alertBox({ title: 'Czy zezwolić aplikacji „Bezcenne Chwile” na używanie Face ID?', body: 'Logujesz się jednym spojrzeniem, bez karty i daty.', no: 'Nie pozwalaj', ok: 'OK' })}</div>`)}
+      ${group('Face ID HUD (dotknij, żeby odtworzyć)', `<div class="ds-phone ds-phone--dim" data-s="hud">${hud()}</div>`)}
+      ${group('Notification', `<div class="ds-phone ds-phone--dim" data-s="note" style="height:200px">${note()}</div>`)}
+    </div>`;
+  const S = (k) => $(`[data-s="${k}"]`, box), inp = (k) => $('.lg-in', S(k));
+  // fields in their states
+  bindMasked(inp('card-live'), 16, fmtCard, (d) => S('card-live').firstElementChild.classList.toggle('has-mark', /^[25]/.test(d)));
+  inp('card-live').placeholder = 'Wpisz numer, żeby sprawdzić maskę';
+  const filled = S('card-filled').firstElementChild; inp('card-filled').value = '5555 5555 5555 4444'; filled.classList.add('has-mark'); $('[data-act="scan"]', filled).hidden = true;
+  inp('card-error').value = '5555 5555 5555 4443'; fieldMsg(S('card-error').firstElementChild, 'To nie wygląda na numer karty. Sprawdź cyfry albo zeskanuj kartę.'); $('[data-act="scan"]', S('card-error')).hidden = true;
+  bindMasked(inp('date'), 8, fmtDate, () => {}); inp('mail').value = 'nazwa@poczta.pl'; inp('fl-filled').value = 'nazwa@poczta.pl';
+  inp('pass').value = 'haslo-demo-2026'; bindShowPass(S('pass').firstElementChild).view();
+  // switches react
+  $$('.lg-switch', box).forEach((sw) => $$('[data-mode]', sw).forEach((b) => b.addEventListener('click', () => syncSwitch(sw, b.dataset.mode))));
+  // code and PIN states
+  const slots = (k) => $$('.lg-code__slot, .lg-pin span', S(k));
+  const live = $('.lg-otp', S('code-live')); const paint = () => renderSlots(slots('code-live'), live.value.replace(/\D/g, '').slice(0, 6), document.activeElement === live);
+  ['input', 'focus', 'blur'].forEach((e) => live.addEventListener(e, paint)); paint();
+  renderSlots(slots('code-part'), '482', true); renderSlots(slots('code-bad'), '', false); $('.lg-code', S('code-bad')).classList.add('is-bad');
+  renderSlots(slots('code-good'), '482913', false); $('.lg-code', S('code-good')).classList.add('is-good');
+  renderSlots(slots('pin'), '12', true, { dots: true, ph: '' });
+  showBanner($('.lg-banner-wrap', S('banner')), 'Ta karta nie jest jeszcze w programie. Sprawdź numer albo dołącz tą kartą.', 'Dołącz tą kartą');
+  // overlays, open inside their phones (the wheel scrolls and drags, the sheet follows the finger)
+  const wheel = $('.lg-wheel', S('wheel')); const wc = createWheel(wheel, { onClose: () => setTimeout(() => wc.open(), 700) }); wc.open();
+  const ch = $('.lg-sheet', S('choice')); ch.classList.add('is-open'); dragSheet(ch, $('.lg-sheet__in', ch), () => { ch.classList.remove('is-open'); setTimeout(() => ch.classList.add('is-open'), 700); });
+  $$('.lg-opt', ch).forEach((o) => o.addEventListener('click', () => $$('.lg-opt', ch).forEach((x) => x.setAttribute('aria-checked', String(x === o)))));
+  $('.ios-alert', S('alert')).classList.add('is-on');
+  const h = $('.ios-hud', S('hud')); h.classList.add('is-on'); S('hud').addEventListener('click', () => runHud(h, () => h.classList.add('is-on')));
+  const n = bindNote($('.ios-note', S('note')), { onTap: () => setTimeout(() => n.show('Twój kod logowania: 482 913. Nie podawaj go nikomu.', 0), 600) }); n.show('Twój kod logowania: 482 913. Nie podawaj go nikomu.', 0);
+</script>
 <script>
   const css = getComputedStyle(document.documentElement);
   const hex = (v) => v.trim();

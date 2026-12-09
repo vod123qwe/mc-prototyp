@@ -318,11 +318,11 @@
 .lg-in--num { font-size: 1.0625rem; letter-spacing: 0.02em; }
 
 /* ---------- v5 (Jarek, 09.12): forms on white, fields keep the light warm grey; CTAs in brand orange ---------- */
-.sheet, .lg-home { --l-bg: #FFFFFF; }
-.sheet .btn--dark, .lg-home .btn--dark { background: var(--color-action-brand-bg); color: var(--color-action-brand-text); }
+.sheet, .lg-home, .ds-light { --l-bg: #FFFFFF; }
+.sheet .btn--dark, .lg-home .btn--dark, .ds-light .btn--dark { background: var(--color-action-brand-bg); color: var(--color-action-brand-text); }
 .sheet .btn--dark:active { background: var(--color-action-brand-bg-pressed); }
 /* secondary button on a light surface */
-.sheet .btn--secondary { --color-action-secondary-line: var(--l-text); --color-action-secondary-text: var(--l-text); }
+.sheet .btn--secondary, .ds-light .btn--secondary { --color-action-secondary-line: var(--l-text); --color-action-secondary-text: var(--l-text); }
 
 /* ---------- date sheet v3: title on the left with a short line, no divider, Gotowe as a secondary button ---------- */
 .lg-wheel__sheet { padding: 8px 24px calc(var(--safe-bottom) + 20px); }
