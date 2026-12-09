@@ -188,6 +188,14 @@ export function showResult(el, kind, title, sub, icon, act) { if (!kind) { el.cl
   if (kind === 'error') { ic.classList.remove('is-nudge'); void ic.offsetWidth; ic.classList.add('is-nudge'); } }
 
 // a button that is waiting for the server shows a small loader instead of its label
+// drag a horizontal scroller with the mouse (touch already scrolls natively); a drag does not count as a click
+export function dragScroll(el) {
+  let d = null;
+  el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; d = { x: e.clientX, left: el.scrollLeft, moved: false }; });
+  addEventListener('pointermove', (e) => { if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) { d.moved = true; el.classList.add('is-dragging'); } if (d.moved) el.scrollLeft = d.left - dx; });
+  addEventListener('pointerup', () => { if (!d) return; const moved = d.moved; d = null; el.classList.remove('is-dragging');
+    if (moved) el.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); }, { capture: true, once: true }); });
+}
 export function busy(btn, on) { btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', String(on)); }
 
 /* ---------- Bottom sheets: date wheel and a choice sheet ---------- */

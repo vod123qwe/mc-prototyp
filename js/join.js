@@ -3,7 +3,7 @@
 // The check runs by itself once 8 digits are in. For the prototype the first digit picks the answer, as in the login:
 // 1 a card we do not recognise, 2 a bank not in the programme yet, 3 a Mastercard of a kind outside the programme (we suggest ordering one that is in),
 // 4 not a Mastercard, 6 a card the bank already put in the programme (no account yet: fill in the missing details), 5 and 7-9 take part.
-import { $, $$, field, fieldMsg, bindMasked, fmtCard, fmtDate, buzz, busy, result, showResult, check as checkBox } from './ui.js';
+import { $, $$, field, fieldMsg, bindMasked, fmtCard, fmtDate, buzz, busy, result, showResult, check as checkBox, dragScroll } from './ui.js';
 import { REWARDS, CATS, CAT_IC } from './home.js';
 
 const SHIELD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l7 2.9v5.2c0 4.4-2.9 8.1-7 9.5-4.1-1.4-7-5.1-7-9.5V6.1z"/><path d="M9.2 12.1l2 2 3.8-4"/></svg>';
@@ -131,7 +131,7 @@ export function initJoinRest({ sheet, go, toast, finish }) {
   $('.lg-result__in', act).insertAdjacentHTML('beforeend', '<button class="lg-result__x" type="button" aria-label="Zamknij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>');
   $('.lg-result__x', act).addEventListener('click', () => showResult(act));
   // the filters stick to the top while the rewards scroll under them
-  const bar = document.createElement('div'); bar.className = 'cat-bar'; chips.before(bar); bar.append(chips);
+  const bar = document.createElement('div'); bar.className = 'cat-bar'; chips.before(bar); bar.append(chips); dragScroll(chips);
   bankGo.addEventListener('click', () => {
     const l = $('.btn__label', bankGo); busy(bankGo, true); l.textContent = 'Czekamy na potwierdzenie z banku';
     setTimeout(() => { busy(bankGo, false); l.textContent = bank().cta; if (flow() === 'theirs') return go(5); go(3);

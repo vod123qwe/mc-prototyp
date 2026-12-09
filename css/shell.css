@@ -160,3 +160,13 @@ body.stage-dark .ab-switch button.is-on { color: var(--ink); }
 .side-empty__ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .side-empty b { font-weight: 700; font-size: 14px; }
 .side-empty span:not(.side-empty__ic) { font-size: 12.5px; line-height: 1.45; color: var(--muted); max-width: 30ch; }
+
+/* comparison paths as separate cards (Jarek, 09.12) */
+.cmp { display: grid; gap: 10px; }
+.cmp__card { display: grid; gap: 10px; text-align: left; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: #FFFFFF; transition: border-color 200ms, box-shadow 200ms, background-color 200ms; }
+.cmp__card:hover { border-color: rgba(20, 20, 19, 0.16); }
+.cmp__card.is-on { border-color: rgba(255, 95, 0, 0.45); box-shadow: 0 0 0 3px rgba(255, 95, 0, 0.08); background: #FFFBF8; }
+.cmp__card > b { font-weight: 800; font-size: 14px; }
+.cmp__ab { display: grid; gap: 6px; }
+.cmp__ab span { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.cmp__ab i { flex: none; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font: 800 11px/1 Manrope, sans-serif; font-style: normal; background: var(--surface); color: var(--ink); }

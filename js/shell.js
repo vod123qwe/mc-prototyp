@@ -94,7 +94,7 @@ $('#restart').addEventListener('click', () => { if (cmp) return startCmp(cmp.id)
 const sideBody = $('.side__body'), hl = document.createElement('i');
 hl.className = 'hover-hl'; hl.setAttribute('aria-hidden', 'true'); sideBody.prepend(hl);
 sideBody.addEventListener('pointerover', (e) => {
-  const t = e.target.closest('.map__it, .list .opt, .cmp__it'); if (!t) return;
+  const t = e.target.closest('.map__it, .list .opt'); if (!t) return;
   const br = sideBody.getBoundingClientRect(), r = t.getBoundingClientRect();
   const first = !hl.classList.contains('is-on');
   if (first) hl.classList.add('no-anim');   // the first time it appears in place, then it glides
@@ -115,11 +115,7 @@ setStage(localStorage.getItem('bc-stage') || 'light');
 /* ---------- "Porównaj": two variants of one path, side by side or one phone with an A/B switch (Jarek, 09.12) ----------
    Each phone gets its own settings through ?ov= (index.html keeps those keys in memory), so the variants never mix. */
 const CMP = [
-  { id: 'onb-look', title: 'Onboarding: wygląd', start: 'onb-0', A: ['Bez zdjęcia', { 'bc-preset-v2': 'poswiata' }], B: ['Ze zdjęciem', { 'bc-preset-v2': 'zdjecie' }] },
-  { id: 'onb-tone', title: 'Onboarding: ciemny czy jasny', start: 'onb-0', A: ['Ciemny', { 'bc-preset-v2': 'poswiata' }], B: ['Jasny', { 'bc-preset-v2': 'jasny' }] },
-  { id: 'art-ripple', title: 'Ekrany stanu: kropki od ikony czy pigułka', start: 'login-sent', A: ['Kropki od ikony', { 'bc-art': 'ripple' }], B: ['Pigułka z kropkami', { 'bc-art': 'dots-o' }] },
   { id: 'join-flow', title: 'Rejestracja: nasza czy obecna', start: 'join-2', A: ['Nasza: od razu cele', { 'bc-join-flow': 'ours' }], B: ['Obecna: powitanie', { 'bc-join-flow': 'theirs' }] },
-  { id: 'bank', title: 'Rejestracja: instrukcja w banku', start: 'join-2', A: ['VeloBank', { 'bc-join-bank': 'velo' }], B: ['Inny bank', { 'bc-join-bank': 'generic' }] },
 ];
 const srcOf = (ov) => `index.html?app=1&ov=${encodeURIComponent(JSON.stringify(ov))}&r=${Date.now()}`;
 function whenReady(f, fn, tries = 80) { const a = bcOf(f); if (a) return setTimeout(() => fn(a), 500); if (tries) setTimeout(() => whenReady(f, fn, tries - 1), 150); }
@@ -147,8 +143,8 @@ function renderCmp() {
   paneCmp.innerHTML = `<div class="grp"><div class="row"><span class="row__label">Układ</span><div class="seg">
       <button type="button" class="opt${ly === 'side' ? ' is-on' : ''}" data-layout="side">Obok siebie</button>
       <button type="button" class="opt${ly === 'ab' ? ' is-on' : ''}" data-layout="ab">Jeden telefon A/B</button></div></div></div>
-    <div class="map"><b class="map__head">Ścieżki do porównania</b><ol>${CMP.map((c) => `<li><button type="button" class="cmp__it${cmp && cmp.id === c.id ? ' is-on' : ''}" data-cmp="${c.id}">
-      <b>${c.title}</b><small>A: ${c.A[0]} · B: ${c.B[0]}</small></button></li>`).join('')}</ol></div>
+    <div class="cmp"><b class="map__head">Ścieżki do porównania</b>${CMP.map((c) => `<button type="button" class="cmp__card${cmp && cmp.id === c.id ? ' is-on' : ''}" data-cmp="${c.id}">
+      <b>${c.title}</b><span class="cmp__ab"><span><i>A</i>${c.A[0]}</span><span><i>B</i>${c.B[0]}</span></span></button>`).join('')}</div>
     ${cmp ? '<button type="button" class="cmp__stop" data-cmp-stop>Zakończ porównanie</button>' : empty('split', 'Wybierz ścieżkę do porównania', 'Obok pojawi się wariant B. Mapa prowadzi oba telefony na ten sam ekran.')}`;
 }
 paneCmp.addEventListener('click', (e) => {
