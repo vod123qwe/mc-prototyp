@@ -292,9 +292,7 @@ const SECTIONS = () => [
     { type: 'seg', label: 'Bank karty', get: () => scn('bc-join-bank', 'velo'), set: (v) => fire('bc-join-bank', v, 'bc-join-bank'), opts: [['velo', 'VeloBank'], ['generic', 'Inny bank']] }] },
   { id: 'login', title: 'Logowanie', items: [
     // the illustration on the state screens (link sent, login paused) is still being chosen (Jarek, 09.12)
-    { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'ripple'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [
-      ['ripple', 'Kropki od ikony (domyślne)'], ['dots-o', 'Pomarańczowa pigułka z kropkami'], ['orbit', 'Okręgi Mastercard, jasne'], ['orbit-dark', 'Ciemny panel (jak ich 404)'],
-      ['orbit-mix', 'Okręgi: jasne i ciemny panel'], ['glass', 'Szklane karty'], ['asset', 'Przedmiot 3D na pigułce'], ['hero', 'Pole z kropkami, tekst do lewej']] },
+    { type: 'list', label: 'Ilustracja na ekranach stanu', get: () => scn('bc-art', 'ripple'), set: (v) => fire('bc-art', v, 'bc-art'), opts: [['ripple', 'Kropki od ikony (domyślne)'], ['dots-o', 'Pomarańczowa pigułka z kropkami']] },
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'auto'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['auto', 'Według pierwszej cyfry (1 spoza, 2 zgodność, 3 próby, 6 karta z banku, reszta ok)'], ['ok', 'Zawsze poprawne'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób'], ['factory', 'Karta z banku, bez konta']] }] },
 ];
 function currentPage() {

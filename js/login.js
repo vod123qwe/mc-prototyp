@@ -193,7 +193,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   const syncFv = () => { const v = localStorage.getItem('bc-login-fv') || 'outline'; ['grey', 'soft', 'pill', 'shadow', 'filled', 'outline'].forEach((k) => sheet.classList.toggle('fv-' + k, k === v)); };
   window.addEventListener('bc-login-fv', syncFv); syncFv();
   // state screens (link sent, login paused): an illustration from the brand's pills, three looks to compare in the panel
-  const syncArt = () => { const v = localStorage.getItem('bc-art') || 'ripple';   // decided 09.12: the orange pill with white dots
+  const syncArt = () => { const v = ['ripple', 'dots-o'].includes(localStorage.getItem('bc-art')) ? localStorage.getItem('bc-art') : 'ripple';   // decided 09.12: the orange pill with white dots
     $$('[data-art]', panes).forEach((el) => { const lock = el.dataset.art === 'lock';
       // 'orbit-mix': the light circles for the mail, the dark panel for the lock (a stop reads heavier)
       const ve = v === 'orbit-mix' ? (lock ? 'orbit-dark' : 'orbit') : v; el.innerHTML = stateArt(ve, lock ? IC.lock : IC.mail, lock ? 'lock' : 'mail');

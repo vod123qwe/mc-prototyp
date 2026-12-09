@@ -138,7 +138,7 @@ export function stateArt(v = 'ripple', icon = IC.mail, kind = 'mail') {
   // the quiet one (Jarek, 09.12): only dotted circles spreading from the icon, the orange circle with the icon in the middle;
   // the rings turn very slowly and a soft brightness passes outwards through them, the icon breathes
   // more air next to the circle, then the gaps grow a little with each ring (20, 22, 24) so the rings spread rather than stack
-  if (v === 'ripple') return `<div class="art art--ripple" aria-hidden="true"><svg class="rp" viewBox="0 0 300 270">${[60, 80, 102, 126].map((r, i) => `<circle cx="150" cy="135" r="${r}" pathLength="${Math.round((2 * Math.PI * r) / 9)}" style="--i:${i}"/>`).join('')}</svg><span class="rp-dot"><span class="rp-ic">${icon}</span></span></div>`;
+  if (v === 'ripple') return `<div class="art art--ripple" aria-hidden="true"><svg class="rp" viewBox="0 0 300 270">${[60, 80, 102, 126].map((r, i) => `<circle cx="150" cy="135" r="${r}" pathLength="${Math.round((2 * Math.PI * r) / 9)}" style="--i:${i}"/>`).join('')}</svg><span class="rp-dot"><span class="rp-ic">${icon.replace(/<(path|rect)/g, '<$1 pathLength="1"')}</span></span></div>`;
   if (v === 'halo') return `<div class="art art--flat art--halo" aria-hidden="true"><svg class="art__rings" viewBox="0 0 280 160">${[46, 70, 94, 118].map((r, i) => `<circle cx="140" cy="80" r="${r}" style="--i:${i}"/>`).join('')}</svg><span class="art__pill"></span><span class="art__dot">${icon}</span></div>`;
   if (v === 'hero') return `<div class="art art--hero" aria-hidden="true"><span class="art__field"></span><span class="art__pill"><span class="art__dot">${icon}</span></span></div>`;
   // a grey pill as the ground, the object standing on it (Jarek, 09.12)

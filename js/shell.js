@@ -116,11 +116,6 @@ const CMP = [
   { id: 'onb-look', title: 'Onboarding: wygląd', start: 'onb-0', A: ['Bez zdjęcia', { 'bc-preset-v2': 'poswiata' }], B: ['Ze zdjęciem', { 'bc-preset-v2': 'zdjecie' }] },
   { id: 'onb-tone', title: 'Onboarding: ciemny czy jasny', start: 'onb-0', A: ['Ciemny', { 'bc-preset-v2': 'poswiata' }], B: ['Jasny', { 'bc-preset-v2': 'jasny' }] },
   { id: 'art-ripple', title: 'Ekrany stanu: kropki od ikony czy pigułka', start: 'login-sent', A: ['Kropki od ikony', { 'bc-art': 'ripple' }], B: ['Pigułka z kropkami', { 'bc-art': 'dots-o' }] },
-  { id: 'art-orbit', title: 'Ekrany stanu: pigułka czy okręgi Mastercard', start: 'login-sent', A: ['Pigułka z kropkami', { 'bc-art': 'dots-o' }], B: ['Okręgi (jasne i ciemny panel)', { 'bc-art': 'orbit-mix' }] },
-  { id: 'art-orbit2', title: 'Ekrany stanu: okręgi jasne czy ciemne', start: 'login-sent', A: ['Jasne', { 'bc-art': 'orbit' }], B: ['Ciemny panel', { 'bc-art': 'orbit-dark' }] },
-  { id: 'art-glass', title: 'Ekrany stanu: pigułka czy szklane karty', start: 'login-sent', A: ['Pigułka z kropkami', { 'bc-art': 'dots-o' }], B: ['Szklane karty', { 'bc-art': 'glass' }] },
-  { id: 'art-3d', title: 'Ekrany stanu: pigułka czy przedmiot 3D', start: 'login-sent', A: ['Pigułka z ikoną', { 'bc-art': 'dots-o' }], B: ['Przedmiot 3D', { 'bc-art': 'asset' }] },
-  { id: 'art', title: 'Ekrany stanu: ilustracja', start: 'login-sent', A: ['Pomarańczowa pigułka', { 'bc-art': 'dots-o' }], B: ['Pole z kropkami', { 'bc-art': 'hero' }] },
   { id: 'join-flow', title: 'Rejestracja: nasza czy obecna', start: 'join-2', A: ['Nasza: od razu cele', { 'bc-join-flow': 'ours' }], B: ['Obecna: powitanie', { 'bc-join-flow': 'theirs' }] },
   { id: 'bank', title: 'Rejestracja: instrukcja w banku', start: 'join-2', A: ['VeloBank', { 'bc-join-bank': 'velo' }], B: ['Inny bank', { 'bc-join-bank': 'generic' }] },
 ];

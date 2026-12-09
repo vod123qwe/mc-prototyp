@@ -1285,3 +1285,23 @@
 @media (prefers-reduced-motion: reduce) { .rp-ic { animation: none !important; } }
 /* an exact number of dots per ring (pathLength = dots), so no seam where the dash pattern ends */
 .rp circle { stroke-dasharray: 0.001 1; }
+
+/* ---------- dotted rings, take 3 (Jarek, 09.12) ---------- */
+/* the label above the title in Mastercard's text orange: #CF4500 is 4.66:1 on white (WCAG AA), the brand's #FF5F00 is only 3.05:1 */
+.art-eyebrow { color: #CF4500; }
+/* the words come up to the picture: the outer rings are faint, so the block may overlap their space */
+.lg-art:has(.art--ripple) { margin-top: 0; margin-bottom: -30px; }
+/* the circle: the brand's warm gradient, drifting slowly */
+.rp-dot { background: linear-gradient(135deg, #F79E1B 0%, #FF5F00 45%, #EB001B 100%); background-size: 220% 220%; }
+.rp-dot, .art--ripple.is-in .rp-dot { animation-name: art-pop, rp-breathe, rp-grad; animation-duration: 640ms, 5.6s, 9s; animation-delay: 0s, 1.4s, 0s;
+  animation-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1), ease-in-out, ease-in-out; animation-iteration-count: 1, infinite, infinite; animation-fill-mode: both, none, none; animation-direction: normal, normal, alternate; }
+@keyframes rp-grad { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
+/* the icon: only its white lines move. They draw in on arrival; then, once a beat, the moving part
+   (the envelope's flap, the lock's shackle) is traced again, gently */
+.rp-ic { animation: none; }
+.rp-ic svg rect, .rp-ic svg path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.art--ripple.is-in .rp-ic svg rect { animation: rp-draw-in 700ms 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.art--ripple.is-in .rp-ic svg path { animation: rp-draw-in 600ms 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both, rp-retrace 5.6s 2.6s ease-in-out infinite; }
+@keyframes rp-draw-in { from { stroke-dashoffset: 1; } }
+@keyframes rp-retrace { 0%, 66% { stroke-dashoffset: 0; } 76% { stroke-dashoffset: -1; } 76.01% { stroke-dashoffset: 1; } 90%, 100% { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .rp-dot, .rp-ic svg * { animation: none !important; } }
