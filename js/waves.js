@@ -27,7 +27,7 @@ export function initWaves({ onb, app }) {
     const light = onb.classList.contains('v-light');
     // colour: white (default) or the brand's red -> orange -> yellow across the top (Jarek, 09.12)
     let ink = light ? 'rgba(20,20,19,0.46)' : 'rgba(246,242,236,0.38)';
-    if (localStorage.getItem('bc-waves-c') === 'brand') { const g = ctx.createLinearGradient(0, 0, W, H * 0.45), a = light ? 0.85 : 0.75;
+    if ((localStorage.getItem('bc-waves-c') || 'brand') === 'brand') { const g = ctx.createLinearGradient(0, 0, W, H * 0.45), a = light ? 0.85 : 0.75;
       g.addColorStop(0, `rgba(235,0,27,${a})`); g.addColorStop(0.5, `rgba(255,95,0,${a})`); g.addColorStop(1, `rgba(247,158,27,${a})`); ink = g; }
     ctx.strokeStyle = ink; ctx.lineWidth = 2.1;   /* a touch clearer (Jarek, 09.12) */ ctx.lineCap = 'round'; ctx.setLineDash([0.01, 5]);
     // lines over the whole screen, centred on it in the rotated frame; the mask decides where they show

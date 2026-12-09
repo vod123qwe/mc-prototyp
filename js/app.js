@@ -285,7 +285,7 @@ const SECTIONS = () => [
   { id: 'onboarding', title: 'Onboarding', items: [
     { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['tlo', 'Lekkie tło'], ['jasny', 'Jasny']] },
     { type: 'toggle', label: 'Fale z kropek w tle', get: () => scn('bc-waves', 'on') === 'on', set: (on) => fire('bc-waves', on ? 'on' : 'off', 'bc-waves') },
-    { type: 'seg', label: 'Kolor kropek', get: () => scn('bc-waves-c', 'white'), set: (v) => fire('bc-waves-c', v, 'bc-waves-c'), opts: [['white', 'Białe'], ['brand', 'Kolory marki']] }] },
+    { type: 'seg', label: 'Kolor kropek', get: () => scn('bc-waves-c', 'brand'), set: (v) => fire('bc-waves-c', v, 'bc-waves-c'), opts: [['white', 'Białe'], ['brand', 'Kolory marki']] }] },
   { id: 'login', title: 'Logowanie', items: [
     { type: 'list', label: 'Karta czy e-mail', get: () => scn('bc-login-sw', 'tabs'), set: (v) => fire('bc-login-sw', v, 'bc-login-sw'), opts: [['tabs', 'Zakładki z ikonami'], ['segment', 'Przełącznik'], ['link', 'Link pod przyciskiem'], ['tiles', 'Kafelki z ikoną']] },
     { type: 'seg', label: 'Etykieta pól', get: () => scn('bc-login-fl', 'above'), set: (v) => fire('bc-login-fl', v, 'bc-login-fl'), opts: [['above', 'Nad polem'], ['inside', 'W polu']] },
