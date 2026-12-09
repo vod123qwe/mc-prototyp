@@ -293,7 +293,10 @@ const PAGES = {
     ['lista', 'Lista z obrysem', 'Zwarta, pierwsza wersja'],
     ['pigulki', 'Duże pigułki', 'Jak przyciski Mastercard'],
     ['glowny', 'Jeden główny sposób', 'Karta jako przycisk, e-mail jako link'],
-    ['segment', 'Przełącznik i pola', 'Wyjściowy: karta lub e-mail, od razu formularz'] ] },
+    ['segment', 'Przełącznik i pola', 'Wyjściowy: karta lub e-mail, od razu formularz'] ],
+    extras: [{ title: 'Scenariusz testowy (przełącznik i pola)', get: () => localStorage.getItem('bc-login-sc') || 'ok', set: (v) => { localStorage.setItem('bc-login-sc', v); }, opts: [
+      ['ok', 'Poprawne dane', 'Kod z e-maila, potem Face ID albo PIN'], ['badnum', 'Zły numer karty', 'Błąd w polu po 16 cyfrach'], ['notin', 'Karta spoza programu', 'Baner nad polami'],
+      ['young', 'Za młody wiek', 'Błąd przy dacie urodzenia'], ['mismatch', 'Dane się nie zgadzają', 'Komunikat bez wskazania pola'], ['badcode', 'Zły kod z e-maila', 'Potrząśnięcie i nowy kod'], ['locked', 'Za dużo prób', 'Blokada po drugiej próbie'] ] }] },
   card: { title: 'Rejestracja: pole karty', get: () => cardV, set: (v) => { cardV = v; localStorage.setItem('bc-card', v); applyScreens(); }, opts: [
     ['pole', 'Minimalne pole', 'Obecne, sygnet pojawia się w polu'],
     ['podglad', 'Pole z podglądem karty', 'Szkic karty wypełnia się cyframi'] ] },
@@ -566,3 +569,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 // double-tap zoom is already off via touch-action (a touchend hack would swallow fast taps)
+
+/* ---------------- Login with the Karta / E-mail switch (js/login.js): demo keypad, date wheel, scan, code, Face ID or PIN ---------------- */
+import('./login.js').then(({ initLogin }) => initLogin({ sheet: $('#login'), toJoin: () => presentSheet('join'), toast })).catch((e) => console.warn('login module unavailable', e));
