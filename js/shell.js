@@ -175,6 +175,7 @@ function renderCmp() {
     ${cmp ? '<button type="button" class="cmp__stop" data-cmp-stop>Zakończ porównanie</button>' : empty('split', 'Wybierz ścieżkę do porównania', 'Obok pojawi się wariant B. Mapa prowadzi oba telefony na ten sam ekran.')}`;
 }
 paneCmp.addEventListener('click', (e) => {
+  const ms = e.target.closest('[data-measure]'); if (ms) return toggleMeasure(ms);
   const it = e.target.closest('[data-cmp]'); if (it) return startCmp(it.dataset.cmp);
   const ly = e.target.closest('[data-layout]'); if (ly) { sessionStorage.setItem('bc-shell-layout', ly.dataset.layout); if (cmp) { cmp.layout = ly.dataset.layout; cmp.show = 'A'; applyCmpLayout(); } else renderCmp(); return; }
   if (e.target.closest('[data-cmp-stop]')) stopCmp();
@@ -205,11 +206,12 @@ function testCard() {
   const c = cmp && CMP.find((x) => x.id === cmp.id); if (!c || !c.bet) return '';
   const col = (k) => `<div class="tc-run" data-run="${k}"><span class="tc-run__k"><i>${k}</i><em data-r="st">Czeka</em></span>
       <span class="tc-num"><b data-r="t">0:00</b><small>czas</small></span><span class="tc-num"><b data-r="n">0</b><small>dotknięcia</small></span><span class="tc-num"><b data-r="s">0</b><small>ekrany</small></span></div>`;
-  return `<div class="tc"><b class="map__head">Karta testu</b>
-    <div class="tc-sec tc-sec--run"><span class="tc-lbl">Ten przebieg <small>${c.run[0]}</small></span>${col('A')}${col('B')}</div>
+  const open = sessionStorage.getItem('bc-shell-measure') === '1';
+  return `<div class="tc${open ? ' is-open' : ''}"><button type="button" class="tc-head" data-measure aria-expanded="${open}"><span><b>Mierz ten test</b><small>Przebieg na żywo, zakład i miara sukcesu</small></span><span class="tc-sw" aria-hidden="true"></span></button>
+    <div class="tc-body"><div class="tc-body__in"><div class="tc-sec tc-sec--run"><span class="tc-lbl">Ten przebieg <small>${c.run[0]}</small></span>${col('A')}${col('B')}</div>
     <div class="tc-sec"><span class="tc-lbl">Zakład</span><p class="tc-bet">${c.bet}</p></div>
-    <div class="tc-sec"><span class="tc-lbl">Miara sukcesu</span><div class="tc-goals">${c.goals.map((g) => `<div class="tc-goal${g[2] ? ' is-guard' : ''}"><b>${g[0]}</b><span>${g[2] ? '<em>Bezpiecznik</em> ' : ''}${g[1]}</span></div>`).join('')}</div></div>
-    <div class="tc-sec"><span class="tc-lbl">Jak mierzymy</span><p class="tc-how">${c.how}</p></div></div>`;
+    <div class="tc-sec"><span class="tc-lbl">Miara sukcesu <small>przykładowe progi, ustalamy je na danych</small></span><div class="tc-goals">${c.goals.map((g) => `<div class="tc-goal${g[2] ? ' is-guard' : ''}"><b>${g[0]}</b><span>${g[2] ? '<em>Bezpiecznik</em> ' : ''}${g[1]}</span></div>`).join('')}</div></div>
+    <div class="tc-sec"><span class="tc-lbl">Jak mierzymy</span><p class="tc-how">${c.how}</p></div></div></div></div>`;
 }
 // counting taps inside each phone; the run starts once the card is activated (the phone leaves the start screen)
 function hookTaps(f, k) { f.addEventListener('load', () => { try { f.contentDocument.addEventListener('pointerdown', () => { const r = runs[k]; if (!r) return; const c = cmp && CMP.find((x) => x.id === cmp.id);
@@ -228,3 +230,13 @@ setInterval(() => { if (!cmp) return; const c = CMP.find((x) => x.id === cmp.id)
     el.querySelector('[data-r="st"]').textContent = r.t1 ? 'Gotowe' : r.t0 ? 'W trakcie' : 'Czeka';
     el.classList.toggle('is-done', !!r.t1); el.classList.toggle('is-live', !!r.t0 && !r.t1); });
 }, 250);
+
+/* measuring is opt-in (Jarek, 09.12): switched on, both phones start the path again and the section opens; off, it folds away */
+function toggleMeasure(btn) {
+  const on = sessionStorage.getItem('bc-shell-measure') !== '1'; sessionStorage.setItem('bc-shell-measure', on ? '1' : '');
+  const box = btn.closest('.tc'); box.classList.toggle('is-open', on); btn.setAttribute('aria-expanded', on);
+  if (!on || !cmp) return;
+  const c = CMP.find((x) => x.id === cmp.id); runs = { A: newRun(), B: newRun() };
+  frame.src = srcOf(c.A[1]); frameB.src = srcOf(c.B[1]);
+  [frame, frameB].forEach((f) => f.addEventListener('load', () => whenReady(f, (a) => a.go(c.start)), { once: true }));
+}
