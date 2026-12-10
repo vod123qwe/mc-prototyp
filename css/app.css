@@ -1308,3 +1308,20 @@ html.is-brand, html.is-brand body, html.is-brand .app { background: #FFFFFF; }
 /* light look with video: 'Dołącz do programu' in the brand orange again (Jarek, 10.12) */
 .onb.v-brand .onb__actions .btn--primary { background: var(--color-action-brand-bg); color: var(--color-action-brand-text); }
 .onb.v-brand .onb__actions .btn--primary:active { background: var(--color-action-brand-bg-pressed); }
+
+/* slide 1 choreography (Jarek, 10.12): the terminal starts higher, centred between the sign and the words; the card comes to it there;
+   as the card leaves, the terminal eases down and "+20 pkt Kawiarnia na Rynku" appears above, so the pieces move apart.
+   The terminal moves with `translate`, apart from any transform, so nothing fights */
+.tap__term, .tap__wave { translate: 0 -42px; }
+.onb:not(.is-pre) .slide.is-active .tap__term { animation: tap-term var(--T) cubic-bezier(0.32, 0.72, 0.2, 1) 200ms both; }
+@keyframes tap-term { 0%, 60% { translate: 0 -42px; } 84%, 100% { translate: 0 14px; } }
+@keyframes tap-card {
+  0%   { opacity: 0; transform: translate(22px, -178px) rotate(-9deg) scale(0.98); }
+  20%  { opacity: 1; transform: translate(10px, -156px) rotate(-7deg) scale(1); }
+  34%  { opacity: 1; transform: translate(0, -48px) rotate(-3deg) scale(0.985); }
+  48%  { opacity: 1; transform: translate(0, -48px) rotate(-3deg) scale(0.985); }
+  64%  { opacity: 1; transform: translate(54px, -82px) rotate(3deg) scale(0.98); }
+  82%  { opacity: 0; transform: translate(150px, -112px) rotate(8deg) scale(0.96); }
+  100% { opacity: 0; transform: translate(150px, -112px) rotate(8deg) scale(0.96); }
+}
+@keyframes tap-pt { from { opacity: 0; transform: translate(-50%, calc(-50% - 60px)) scale(0.7); } to { opacity: 1; transform: translate(-50%, calc(-50% - 128px)) scale(1); } }
