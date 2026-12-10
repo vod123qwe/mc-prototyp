@@ -439,3 +439,16 @@ body.stage-dark .stage-eye { background: #2A2826; color: #FFFFFF; }
 .stage-eye { height: 34px; padding: 0 12px 0 10px; background: rgba(20, 20, 19, 0.04); box-shadow: none; color: var(--muted); font-size: 12px; opacity: 0.55; }
 .stage-eye:hover, .stage-eye:focus-visible { opacity: 1; background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 3px rgba(20, 20, 19, 0.12); }
 body.stage-dark .stage-eye { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.7); }
+
+/* the QR: bottom-left, as wide and as quiet as the light/dark switch at the top-left */
+.stage-qr { position: absolute; z-index: 26; left: 18px; bottom: 18px; }
+#qr-btn { width: 64px; height: 34px; padding: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(20, 20, 19, 0.04); color: var(--muted); font: 700 12px/1 Manrope, system-ui, sans-serif; opacity: 0.55; transition: opacity 250ms, background-color 250ms, color 250ms; }
+#qr-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#qr-btn:hover, #qr-btn[aria-expanded="true"] { opacity: 1; background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 3px rgba(20, 20, 19, 0.12); }
+.qr-pop { position: absolute; left: 0; bottom: 46px; width: 236px; display: grid; justify-items: center; gap: 4px; padding: 18px 18px 16px; border-radius: 22px; background: #FFFFFF; color: var(--ink); text-align: center;
+  box-shadow: 0 18px 50px rgba(20, 20, 19, 0.18), 0 0 0 1px rgba(20, 20, 19, 0.06); opacity: 0; transform: translateY(8px) scale(0.96); transform-origin: 24px 100%; transition: opacity 240ms, transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.qr-pop.is-on { opacity: 1; transform: none; }
+.qr-pop img { display: block; width: 176px; height: 176px; margin-bottom: 10px; image-rendering: pixelated; }
+.qr-pop b { font: 800 14px/1.25 Manrope, system-ui, sans-serif; }
+.qr-pop small { font: 600 12px/1.3 Manrope, system-ui, sans-serif; color: var(--muted); white-space: nowrap; }
+body.stage-dark #qr-btn { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.7); }

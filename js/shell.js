@@ -375,3 +375,11 @@ function warmBuilder() { if (!builder) return; const side = builder.side, vals =
 let lastWarm = '';
 const warmNow = () => { const k = builder ? 'b' + builder.side + builder.areas.join() : 's' + where; if (k === lastWarm) return; lastWarm = k; if (builder) warmBuilder(); };   // no warming for the Screen tab: it has no previews any more
 paneCmp.addEventListener('pointerenter', warmNow); paneCmp.addEventListener('pointerover', (e) => { if (e.target.closest('[data-cb-side]')) setTimeout(warmNow, 50); });
+
+// the QR card in the bottom-left corner: opens above its button, closes on a second click, Escape or a click elsewhere
+{ const btn = $('#qr-btn'), pop = $('#qr-pop'); let t = 0;
+  const set = (on) => { clearTimeout(t); btn.setAttribute('aria-expanded', String(on)); if (on) { pop.hidden = false; requestAnimationFrame(() => pop.classList.add('is-on')); } else { pop.classList.remove('is-on'); t = setTimeout(() => { pop.hidden = true; }, 260); } };
+  btn.addEventListener('click', (e) => { e.stopPropagation(); set(pop.hidden || !pop.classList.contains('is-on')); });
+  addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target)) set(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) set(false); });
+  /* a click into a phone (an iframe) takes the focus away */ addEventListener('blur', () => { if (!pop.hidden) set(false); }); }
