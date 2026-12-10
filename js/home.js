@@ -277,12 +277,14 @@ export function initHome({ root, chrome, toast }) {
   // "Zbieraj szybciej" in three ways (panel > Ekran, Jarek 10.12: the rows did not convince): A rows, B a card carousel, C a light list
   const FAST = (g) => [['Kawiarnia na Rynku', '2 pkt za każde 5 zł', '300 m stąd', 'kawa', ''], ['Kino Partnera', g ? `Przybliża: ${g.name}` : 'Do niedzieli', 'Do niedzieli', 'kino2d', '×2'],
     ['Księgarnia Partnera', '2 pkt za każde 5 zł', '800 m stąd', 'ksiegarnia', '']];
-  function renderFast() { const g = REWARDS.find((r) => r.id === S.goals[0]), v = localStorage.getItem('bc-home-fast') || 'a';
+  function renderFast() { const g = REWARDS.find((r) => r.id === S.goals[0]), v = localStorage.getItem('bc-home-fast') || 'd';
+    // D (the default, Jarek 10.12): the rows as white boxes on a soft grey panel, like the programme's own site
+    fastEl.closest('.hd-sec').classList.toggle('hd-fastgrey', v === 'd');
     fastEl.className = `hd-rows${v === 'b' ? ' hd-fast--cards' : v === 'c' ? ' hd-fast--list' : ''}`;
     if (v === 'b') { fastEl.innerHTML = FAST(g).map(([t, s, w, img, tag]) => `<button type="button" class="hd-fc"><span class="hd-fc__img"><img src="assets/rewards/${img}.jpg" alt="" draggable="false"><i>${tag || '+2 pkt'}</i></span><b>${t}</b><small>${tag ? `Punkty ×2 · ${w.toLowerCase()}` : `${s} · ${w}`}</small></button>`).join(''); return; }
     if (v === 'c') { fastEl.innerHTML = FAST(g).map(([t, s, w, img, tag]) => `<button type="button" class="hd-fl"><span class="hd-fl__badge${tag ? ' is-x2' : ''}">${tag || '+2'}</span><span class="hd-fl__t"><b>${tag ? `Punkty ×2 · ${t}` : t}</b><small>${s} · ${w}</small></span>${CHEV}</button>`).join(''); return; }
-    // A: white rows with a hairline and a photo (the earlier form)
-    fastEl.innerHTML = FAST(g).slice(0, 2).map(([t, s, w, img, tag]) => `<button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/${img}.jpg" alt="">${tag ? `<i>${tag}</i>` : ''}</span><span class="hd-row__t"><b>${tag ? `Punkty ×2 w ${t.replace('Kino', 'Kinie')}` : t}</b><small>${tag ? `${w} · ${s.replace(/^P/, 'p')}` : `${s} · ${w}`}</small></span>${CHEV}</button>`).join(''); }
+    // A / D: white rows with a photo (D drops the hairline and sits on grey)
+    fastEl.innerHTML = FAST(g).slice(0, v === 'd' ? 3 : 2).map(([t, s, w, img, tag]) => `<button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/${img}.jpg" alt="">${tag ? `<i>${tag}</i>` : ''}</span><span class="hd-row__t"><b>${tag ? `Punkty ×2 w ${t.replace('Kino', 'Kinie')}` : t}</b><small>${tag ? `${w} · ${s.replace(/^P/, 'p')}` : `${s} · ${w}`}</small></span>${CHEV}</button>`).join(''); }
   // rewards stay put when chosen: they get a status instead of disappearing (Jarek, 10.12)
   const tile = (r) => { const on = S.goals.includes(r.id);
     return `<button class="gt${on ? ' is-selected' : ''}" type="button" aria-pressed="${on}" data-id="${r.id}" data-k="${r.id}" data-cat="${r.cat}" style="--rot:${ROT[REWARDS.indexOf(r) % ROT.length]}deg">`

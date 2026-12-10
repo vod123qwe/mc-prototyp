@@ -599,3 +599,13 @@ html.on-home.on-home-light:not(.in-frame) .hd--h ~ * { }
 .hd-gh .hd-gh__stack.is-drag .hd-gh__win .hd-gc { transition: none; }
 .hd-gh .hd-gh__win .hd-gc img { border-radius: 0; filter: brightness(calc(1 - var(--shade, 0))); transition: filter 520ms; }
 .hd-gh .hd-gh__win .hd-gc:not(.is-front) img { filter: brightness(calc(1 - var(--shade, 0))); }
+
+/* ---------- "Zbieraj szybciej" A (Jarek, 10.12): white boxes on a soft grey panel, like the programme's site ---------- */
+.hd .hd-fastgrey { margin: 0 -12px; padding: 22px 12px 14px; border-radius: 28px; background: #F4F3F0; }
+.hd .hd-fastgrey > .hd-head { padding: 0 12px; }
+.hd .hd-fastgrey .hd-row { background: #FFFFFF; box-shadow: none; border-radius: 20px; }
+.hd .hd-fastgrey .hd-row__img { background: #F4F3F0; }
+.hd .hd-fastgrey + .hd-sec::before { display: none; }
+.hd-boxed .hd-drawer > .hd-sec.hd-fastgrey { margin: 0; background: #F4F3F0; }
+/* "Może Ci się spodobać": more air between the category chips and the rewards */
+.hd .hd-rew { margin-top: 18px; }
