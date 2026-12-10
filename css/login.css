@@ -485,7 +485,7 @@
    14 px stay below the value; at rest the label is centred like a placeholder */
 .lg-fl .lg-box { min-height: 54px; align-items: stretch; }
 .lg-fl .lg-box > .lg-chip, .lg-fl .lg-box > .lg-mark { align-self: center; }
-.lg-fl .lg-in { padding: 18px 2px 11px; font-size: 1.0625rem; line-height: 22px; }
+.lg-fl .lg-in { padding: 18px 2px 11px; font-size: 1rem; line-height: 22px; }
 .lg-fl .lg-label { top: 28px; font-size: 1rem; line-height: 1; }
 .lg-fl .lg-field:focus-within .lg-label, .lg-fl .lg-field.is-focus .lg-label, .lg-fl .lg-field:has(.lg-in:not(:placeholder-shown)) .lg-label { top: 19px; font-size: 0.75rem; }
 
@@ -500,7 +500,7 @@
 .lg-fl .lg-field > .lg-label { display: none; }
 .lg-fl .lg-flabel { display: block; height: 16px; margin-bottom: 2px; font: 500 0.75rem/16px var(--font-sans); color: var(--l-text-muted); white-space: nowrap;
   transform-origin: 0 50%; transition: transform 220ms var(--ease-out), color 200ms; pointer-events: none; }
-.lg-fl .lg-in { flex: none; height: 22px; padding: 0 2px; font-size: 1.0625rem; line-height: 22px; }
+.lg-fl .lg-in { flex: none; height: 22px; padding: 0 2px; font-size: 1rem; line-height: 22px; }
 .lg-fl .lg-field:not(:focus-within):not(.is-focus):has(.lg-in:placeholder-shown) .lg-flabel { transform: translateY(12px) scale(1.3333); }
 .lg-fl .lg-field.is-error .lg-flabel { color: var(--l-error); }
 .lg-box > .lg-mark, .lg-box > .lg-chip { align-self: center; }
