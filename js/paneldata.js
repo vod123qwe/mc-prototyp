@@ -1,10 +1,10 @@
 /* What the prototype panel knows about the app (desktop side panel and the phone's bottom sheet share it, Jarek 10.12):
    the map of screens, what can be switched on each screen, hints, and the states to play */
 export const MAP = [
-  { area: 'onb', title: 'Onboarding', items: [['onb-0', 'Płać kartą, zbieraj punkty'], ['onb-1', 'Ponad 150 nagród'], ['onb-2', 'Oferty specjalne']] },
+  { area: 'onb', title: 'Onboarding', items: [['onb-intro', 'Splash: logo Mastercard'], ['onb-0', 'Płać kartą, zbieraj punkty'], ['onb-1', 'Ponad 150 nagród'], ['onb-2', 'Oferty specjalne']] },
   { area: 'login', title: 'Logowanie', flow: { vid: 'login-flow', key: 'bc-login-flow', def: 'tabs', opts: [['tabs', 'A · Zakładki'], ['pick', 'B · Wybór na start']], extra: { pick: [['login-pick', 'Wybór: karta albo e-mail']] } }, items: [['login-main', 'Karta i data urodzenia'], ['login-mail', 'E-mail i hasło'], ['login-complete', 'Uzupełnij dane konta'], ['login-code', 'Kod z poczty'], ['login-bio', 'Face ID albo PIN'], ['login-pin', 'Ustaw PIN'], ['login-reset', 'Nie pamiętasz hasła'], ['login-sent', 'Link wysłany'], ['login-locked', 'Konto zablokowane']] },
-  { area: 'join', title: 'Rejestracja', items: [['join-1', 'Sprawdź swoją kartę'], ['join-2', 'Potwierdź w aplikacji banku'], ['join-data', 'Uzupełnij dane (karta z banku)'], ['join-3', 'Na co zbierasz?']] },
-  { area: 'join', title: 'Rejestracja: obecna aplikacja', items: [['join-5', 'Jak zbierać punkty?'], ['join-6', 'Co Cię interesuje?'], ['join-7', 'Wybierz nagrodę']] },
+  { area: 'join', title: 'Rejestracja', flow: { vid: 'join-flow', key: 'bc-join-flow', def: 'ours', opts: [['ours', 'Nasza'], ['theirs', 'Obecna']], swap: { theirs: [['join-3', [['join-5', 'Jak zbierać punkty?'], ['join-6', 'Co Cię interesuje?'], ['join-7', 'Wybierz nagrodę']]]] } },
+    items: [['join-1', 'Sprawdź swoją kartę'], ['join-2', 'Potwierdź w aplikacji banku'], ['join-data', 'Uzupełnij dane (karta z banku)'], ['join-3', 'Na co zbierasz?']] },
   { area: 'home', title: 'Po zalogowaniu', items: [['home', 'Pulpit']] },
 ];
 // states that follow from what you type on the screen
@@ -26,7 +26,12 @@ export const STATES = {
   'join-data': [['bad', 'Zły e-mail i data'], ['empty', 'Puste pola']],
   'join-3': [['some', 'Dwa cele wybrane'], ['none', 'Bez wybranego celu'], ['filter', 'Sortuj i filtruj']],
 };
-export const screenName = (id) => { for (const g of MAP) { const f = g.items.find(([k]) => k === id); if (f) return [g.title, f[1]]; } return ['', '']; };
+// every screen a section can show, in any of its path variants
+const allItems = (g) => { const out = [...g.items]; if (g.flow) { Object.values(g.flow.extra || {}).forEach((l) => out.push(...l)); Object.values(g.flow.swap || {}).forEach((sw) => sw.forEach(([, l]) => out.push(...l))); } return out; };
+export const screenName = (id) => { for (const g of MAP) { const f = allItems(g).find(([k]) => k === id); if (f) return [g.title, f[1]]; } return ['', '']; };
+// the list of screens a section shows in its chosen path variant: extra screens go on top, swapped ones replace a screen
+export const flowItems = (g, val) => { if (!g.flow) return g.items; let items = [...((g.flow.extra || {})[val] || []), ...g.items];
+  ((g.flow.swap || {})[val] || []).forEach(([id, rep]) => { const i = items.findIndex((x) => x[0] === id); if (i >= 0) items.splice(i, 1, ...rep); }); return items; };
 
 /* ---------- the register of variants (Jarek, 10.12): one place that says what can vary, where, and in one sentence how.
    kind: 'path' a different path (other screens), 'visual' the same screen drawn differently, 'content' data to test with.

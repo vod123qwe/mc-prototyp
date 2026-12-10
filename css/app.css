@@ -1288,3 +1288,20 @@ html.is-brand, html.is-brand body, html.is-brand .app { background: #FFFFFF; }
 .mp-vrow--map { background: #FFFFFF; border: 1.5px solid rgba(20, 20, 19, 0.14); border-radius: 12px; padding: 9px 12px 9px 14px; }
 .mp-vrow--map svg { transform: rotate(90deg); }
 .mp-vrow--map b { color: var(--mp-ink); }
+
+/* splash, on brand (Jarek, 10.12): the circles were drawn as outlines first and the outlines stayed over the symbol. Mastercard never
+   outlines its symbol, so: two full circles slide together from the sides, then the orange overlap appears */
+.intro__o { display: none; }
+.intro__f--red { transform: translateX(-16px); transition: opacity 520ms var(--ease-out), transform 820ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.intro__f--yellow { transform: translateX(16px); transition: opacity 520ms var(--ease-out), transform 820ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.intro.is-draw-a .intro__f--red, .intro.is-draw-b .intro__f--yellow, .intro.is-fill .intro__f--red, .intro.is-fill .intro__f--yellow { opacity: 1; transform: none; transition-delay: 0ms; }
+.intro.is-fill .intro__lens { opacity: 1; transition-delay: 120ms; }
+
+/* "Ze zdjęciem", round 3 (Jarek, 10.12): the photo shows more at the top; a soft dark circle sits behind the illustration only */
+.bgph__img { filter: brightness(0.92) contrast(0.9) saturate(0.92) sepia(0.06); }
+.bgph::after { background: linear-gradient(to bottom, color-mix(in srgb, var(--color-bg) 12%, transparent) 0%, color-mix(in srgb, var(--color-bg) 28%, transparent) 34%, color-mix(in srgb, var(--color-bg) 80%, transparent) 66%, var(--color-bg) 88%, var(--color-bg) 100%); }
+.bgph::before { content: ''; position: absolute; z-index: 1; left: 50%; top: var(--vis-cy, 38%); width: 380px; height: 380px; margin: -190px 0 0 -190px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-bg) 62%, transparent) 0%, color-mix(in srgb, var(--color-bg) 48%, transparent) 55%, transparent 100%); }
+.bgph__img { z-index: 0; }
+/* the orange overlap comes in as the yellow circle arrives, so yellow never sits over red */
+.intro.is-draw-b .intro__lens { opacity: 1; transition: opacity 420ms var(--ease-out) 260ms; }

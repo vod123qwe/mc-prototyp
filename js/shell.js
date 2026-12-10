@@ -1,4 +1,4 @@
-import { MAP, HINTS, STATES, screenName, KINDS, VARIANTS, variantById, variantValue, variantTitle, variantsAt, applyVariant, chooserHTML } from './paneldata.js';
+import { MAP, HINTS, STATES, screenName, flowItems, KINDS, VARIANTS, variantById, variantValue, variantTitle, variantsAt, applyVariant, chooserHTML } from './paneldata.js';
 // The desktop view: the app in a phone on a light stage, a panel on the right with two pillars:
 // "Mapa" first (every screen, one click away; the design system below), then "Ekran" (the variants and states of that screen).
 // The app runs in the iframe and exposes window.__bc (sections, where, go); both are on the same origin.
@@ -43,7 +43,7 @@ const vrow = (v, env) => `<button type="button" class="vrow" data-var="${v.id}">
 function renderScreen() {
   const api = bc(); if (!api) { paneScreen.innerHTML = empty('phone', 'Ładuję prototyp…'); return; }
   if (cmp) { if (lastSections !== 'cmp') { lastSections = 'cmp'; paneScreen.innerHTML = empty('split', 'Porównujesz dwa warianty', 'Ustawienia ekranu są stałe dla A i B. Zakończ porównanie, żeby je zmieniać.'); const tn = $('[data-tab="screen"] .tab-n'); if (tn) tn.classList.remove('is-on'); } return; }
-  const env = envOf(primary()), vs = variantsAt(where, env), sig = JSON.stringify([where, vs.map((v) => variantValue(v, env))]); if (sig === lastSections) return; lastSections = sig;
+  const env = envOf(primary()), vs = variantsAt(where, env).filter((v) => v.kind !== 'path'), sig = JSON.stringify([where, vs.map((v) => variantValue(v, env))]); if (sig === lastSections) return; lastSections = sig;
   const [group, name] = screenName(where), hint = HINTS[where], st = STATES[where] || [];
   const n = vs.length + st.length; const tn = $('[data-tab="screen"] .tab-n'); if (tn) { tn.textContent = n || ''; tn.classList.toggle('is-on', !!n); }
   paneScreen.innerHTML = `<div class="scr"><small>${group}</small><b>${name}</b></div>`
@@ -76,14 +76,14 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !chooser
 /* ---------- "Mapa": every screen; a click takes the phone there ---------- */
 /* a section can have whole-path variants (Jarek, 10.12): a switch at its head swaps the list of screens below and leads the phone that way */
 const flowOf = (g) => { if (!g.flow) return ''; let v = ''; try { v = frame.contentWindow.localStorage.getItem(g.flow.key) || ''; } catch (e) {} return g.flow.opts.some((o) => o[0] === v) ? v : g.flow.def; };
-const itemsOf = (g) => (g.flow ? [...((g.flow.extra || {})[flowOf(g)] || []), ...g.items] : g.items);
+const itemsOf = (g) => flowItems(g, flowOf(g));
 function renderMap() {
   paneMap.innerHTML = MAP.map((g, gi) => `<div class="map"><b class="map__head">${g.title}</b>${g.flow ? `<button type="button" class="vrow vrow--map" data-flow-g="${gi}"><span><small>Wariant ścieżki</small><b>${variantTitle(variantById(g.flow.vid), flowOf(g))}</b></span>${CHEV}</button>` : ''}<ol>${itemsOf(g).map(([id, lab]) =>
     `<li><button type="button" class="map__it${id === where ? ' is-on' : ''}" data-go="${id}"><i></i>${lab}</button></li>`).join('')}</ol></div>`).join('');
 }
 // while comparing, the map takes both phones to the same screen
 paneMap.addEventListener('click', (e) => { const fv = e.target.closest('[data-flow-g]'); if (!fv) return; const g = MAP[+fv.dataset.flowG], v = variantById(g.flow.vid);
-  openChooser(v, flowOf(g), (val) => { (cmp ? [frame, frameB] : [frame]).forEach((f) => applyVariant(v, val, envOf(f), where)); lastSections = ''; setTimeout(renderMap, 150); }); });
+  openChooser(v, flowOf(g), (val) => { (cmp ? [frame, frameB] : [frame]).forEach((f) => { const env = envOf(f); applyVariant(v, val, env, where); if (!flowItems(g, val).some((x) => x[0] === where) && env.api) env.api.go(v.shot(val)); }); lastSections = ''; setTimeout(renderMap, 150); }); });
 paneMap.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; (cmp ? [frame, frameB] : [frame]).forEach((f) => { const a = bcOf(f); if (a) a.go(b.dataset.go); }); });
 
 /* ---------- follow the app ---------- */
@@ -250,14 +250,14 @@ const AREAS = [['onb', 'Onboarding'], ['login', 'Logowanie'], ['join', 'Rejestra
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const bval = (side, v) => (builder[side][v.id] !== undefined ? builder[side][v.id] : v.def);
 const scope = () => VARIANTS.filter((v) => builder.areas.includes(v.area));
-const startsIn = () => MAP.filter((g) => builder.areas.includes(g.area) && g.title !== 'Rejestracja: obecna aplikacja').flatMap((g) => g.items);
+const startsIn = () => MAP.filter((g) => builder.areas.includes(g.area)).flatMap((g) => g.items.filter((x) => x[0] !== 'onb-intro'));
 function startFor(side) { let st = builder.start; const lf = builder[side]['login-flow'], jf = builder[side]['join-flow'];
   if (/^login-(main|mail)$/.test(st) && lf === 'pick') st = 'login-pick'; if (st === 'login-pick' && lf !== 'pick') st = 'login-main';
   if (st === 'join-3' && jf === 'theirs') st = 'join-5'; if (/^join-[567]$/.test(st) && jf !== 'theirs') st = 'join-3'; return st; }
 function newBuilder() { const env = envOf(frame), cur = {}; VARIANTS.forEach((v) => { cur[v.id] = variantValue(v, env); });
   builder = { name: `Moje porównanie ${loadCustom().length + 1}`, areas: ['login'], start: 'login-main', side: 'A', A: { ...cur }, B: { ...cur } }; renderCmp(); }
 const DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>', TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-function startGroups() { const out = []; MAP.filter((g) => builder.areas.includes(g.area) && g.title !== 'Rejestracja: obecna aplikacja').forEach((g) => out.push([g.title, g.items])); return out; }
+function startGroups() { const out = []; MAP.filter((g) => builder.areas.includes(g.area)).forEach((g) => out.push([g.title, g.items.filter((x) => x[0] !== 'onb-intro')])); return out; }
 function builderHTML() {
   const vs = scope(), starts = startsIn(); if (!starts.some((x) => x[0] === builder.start)) builder.start = starts.length ? starts[0][0] : '';
   const diff = vs.filter((v) => bval('A', v) !== bval('B', v)), side = builder.side, ok = diff.length && builder.areas.length, dd = builder.dd;

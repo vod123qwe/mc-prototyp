@@ -541,7 +541,7 @@ window.__bc = {
   go(id) {
     const [area, sub] = id.split(/-(.+)/);
     homeP.then((h) => { const el = document.querySelector('.lg-home'); if (area !== 'home' && el && !el.hidden) h.hide(); });
-    if (area === 'onb') { if (openSheet) dismissSheet(); goTo(+sub); return; }
+    if (area === 'onb') { if (openSheet) dismissSheet(); if (sub === 'intro') { playIntro(); return; } goTo(+sub); return; }
     if (area === 'home') { if (openSheet) dismissSheet(); homeP.then((h) => { h.show(); chromeLight(true); }); return; }
     const sheetId = area === 'join' ? 'join' : 'login', el = $('#' + sheetId);
     if (openSheet !== el) presentSheet(sheetId);

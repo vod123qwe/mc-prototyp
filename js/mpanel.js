@@ -1,13 +1,13 @@
 /* The prototype panel on a phone (Jarek, 10.12): the same "Mapa" and "Ekran" as the desktop side panel, in a bottom sheet
    at 95% of the screen. It scrolls; at the bottom, always in reach: the design system and "Zamknij".
    It talks to the app through window.__bc, like the desktop panel does through the frame. */
-import { MAP, HINTS, STATES, screenName, KINDS, variantById, variantValue, variantTitle, variantsAt, applyVariant, chooserHTML } from './paneldata.js';
+import { MAP, HINTS, STATES, screenName, flowItems, KINDS, variantById, variantValue, variantTitle, variantsAt, applyVariant, chooserHTML } from './paneldata.js';
 import { dragSheet } from './ui.js';
 
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5v9l7-4.5z"/></svg>';
 const bc = () => window.__bc;
 const flowOf = (g) => { if (!g.flow) return ''; const v = localStorage.getItem(g.flow.key) || ''; return g.flow.opts.some((o) => o[0] === v) ? v : g.flow.def; };
-const itemsOf = (g) => (g.flow ? [...((g.flow.extra || {})[flowOf(g)] || []), ...g.items] : g.items);
+const itemsOf = (g) => flowItems(g, flowOf(g));
 const nameOf = (id) => { const [g, n] = screenName(id); if (n) return [g, n]; for (const gr of MAP) for (const f of itemsOf(gr)) if (f[0] === id) return [gr.title, f[1]]; return ['', '']; };
 
 export function createMobilePanel({ onOpen, onClose } = {}) {
@@ -38,7 +38,7 @@ export function createMobilePanel({ onOpen, onClose } = {}) {
       <ol>${itemsOf(g).map(([id, lab]) => `<li><button type="button" class="mp-it${id === where ? ' is-on' : ''}" data-go="${id}"><i></i>${lab}</button></li>`).join('')}</ol></div>`).join('');
   }
   function renderScreen() {
-    const e = env(), vs = variantsAt(where, e), st = STATES[where] || [], hint = HINTS[where], [group, name] = nameOf(where), n = vs.length + st.length;
+    const e = env(), vs = variantsAt(where, e).filter((v) => v.kind !== 'path'), st = STATES[where] || [], hint = HINTS[where], [group, name] = nameOf(where), n = vs.length + st.length;
     const badge = root.querySelector('.mp__n'); badge.textContent = n || ''; badge.classList.toggle('is-on', !!n);
     paneScr.innerHTML = `<div class="mp-scr"><small>${group}</small><b>${name || 'Ten ekran'}</b></div>`
       + KINDS.map(([k, label]) => { const g = vs.filter((v) => v.kind === k); return g.length ? `<div class="mp-grp"><span class="mp-row__label">${label}</span><div class="mp-vrows">${g.map((v) => `<button type="button" class="mp-vrow" data-var="${v.id}"><span><b>${v.title}</b><small>${variantTitle(v, variantValue(v, e))}</small></span>${CHEV}</button>`).join('')}</div></div>` : ''; }).join('')
