@@ -31,7 +31,7 @@ const fmt = (n) => n.toLocaleString('pl-PL');
 // where to pay to get closer, by the reward's category (example partners)
 const NEXT = { Kino: 'Kino Partnera, 600 m stąd', Podróże: 'Hotele i koleje Partnera', Vouchery: 'Kawiarnia na Rynku, 300 m stąd', Gaming: 'Sklep z grami Partnera', Audiobooki: 'Księgarnia Partnera' };
 // someone who logs in already collects; someone who just joined starts at 0
-const RETURNING = { balance: 1240, expiring: 120, goals: ['kino2d', 'nocleg'] };
+const RETURNING = { balance: 1240, expiring: 120, goals: ['kino2d', 'pociag', 'nocleg'] };   // three goals: 100%, 77%, 31% - a fuller carousel (Jarek, 10.12)
 const SIG = '<svg class="hd-sig" viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg>';
 const CHEV = I('<path d="M9 5l7 7-7 7"/>'), TICK = I('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
 // the same tile as step 3 of joining (Jarek, 10.12): a pill photo, a plus that turns into a tick, the points as a badge

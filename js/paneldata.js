@@ -14,7 +14,7 @@ export const HINTS = { 'home': 'Punkty to jedno saldo: procent przy celu mówi, 
   'join-3': 'Bez wybranego celu przycisk podpowiada, czego brakuje. Wybrane cele trafiają na pulpit.' };
 // states to play on a screen (Jarek, 09.12): a click puts sample data in and shows the answer on the phone
 export const STATES = {
-  'home': [['points', 'Z punktami, dwa cele'], ['fresh', 'Nowa osoba, 0 pkt'], ['reached', 'Cel osiągnięty']],
+  'home': [['points', 'Z punktami, trzy cele'], ['fresh', 'Nowa osoba, 0 pkt'], ['reached', 'Cel osiągnięty']],
   'login-main': [['card-ok', 'Poprawne dane'], ['card-badnum', 'Zły numer karty'], ['card-mismatch', 'Dane się nie zgadzają'], ['card-notin', 'Karta spoza programu'],
     ['card-factory', 'Karta z banku, bez konta'], ['card-locked', 'Za dużo prób'], ['card-empty', 'Puste pola']],
   'login-mail': [['mail-ok', 'Poprawne dane'], ['mail-bad', 'Zły adres e-mail'], ['mail-empty', 'Puste pola']],
