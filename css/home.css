@@ -295,13 +295,13 @@ html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-fr
 .hd-ge__dots { position: relative; z-index: 2; display: flex; gap: 6px; margin-top: 18px; }
 .hd-ge__dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.24); cursor: pointer; transition: width 300ms cubic-bezier(0.32, 0.72, 0, 1), background-color 300ms; }
 .hd-ge__dots i.is-on { width: 18px; background: #FFFFFF; }
-.hd-ge__stage { position: absolute; z-index: 1; right: -100px; top: 28px; width: 292px; height: 292px; }
-.hd-ge__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.hd-ge__track { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 6; }
-.hd-ge__fill { fill: none; stroke: var(--mc-orange, #FF5F00); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 900ms cubic-bezier(0.22, 0.8, 0.2, 1); }
-.hd-ge__pic { position: absolute; inset: 20px; border-radius: 50%; overflow: hidden; background: #2A2724; }
+.hd-ge__stage { position: absolute; z-index: 1; right: -176px; top: 76px; width: 400px; height: 400px; }   /* only its top-left quarter shows (Jarek's draft) */
+.hd-ge__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(194.4deg); }   /* the arc starts just above the drawer's edge */
+.hd-ge__track { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 7; stroke-linecap: round; }
+.hd-ge__fill { fill: none; stroke: var(--mc-orange, #FF5F00); stroke-width: 7; stroke-linecap: round; }
+.hd-ge__pic { position: absolute; inset: 24px; border-radius: 50%; overflow: hidden; background: #2A2724; }
 .hd-ge__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
-.hd-ge__pct { position: absolute; z-index: 2; left: 22px; top: -6px; width: 74px; height: 74px; border-radius: 50%; display: flex; align-items: flex-start; justify-content: center; padding-top: 23px; box-sizing: border-box;
+.hd-ge__pct { position: absolute; z-index: 2; left: 0; top: 0; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; display: flex; align-items: flex-start; justify-content: center; padding-top: 23px; box-sizing: border-box;
   background: #FFFFFF; color: var(--hd-ink); box-shadow: 0 0 0 5px var(--hd-band); font: 800 1.5rem/1 var(--font-sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .hd-ge__pct small { margin: 2px 0 0 1px; font: 800 0.75rem/1 var(--font-sans); color: #CF4500; }
 
@@ -325,3 +325,7 @@ html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-fr
 .hd .hd-how--steps li > span:last-child { justify-items: center; padding: 0 2px; }
 .hd .hd-how--steps b { font: 800 0.8125rem/1.25 var(--font-sans); }
 .hd .hd-how--steps small { font: 500 0.6875rem/1.4 var(--font-sans); }
+
+/* the percent disc, refined: a thin orange ring inside the white, the number set tight with a small orange % */
+.hd .hd-ge__pct { padding-top: 22px; box-shadow: 0 0 0 5px var(--hd-band), inset 0 0 0 2px rgba(255, 95, 0, 0.9), inset 0 0 0 5px #FFFFFF, inset 0 0 0 6px rgba(20, 20, 19, 0.06); font-size: 1.4375rem; }
+.hd--e .hd-ge__t { width: 56%; }

@@ -89,9 +89,9 @@ function bandDots(host, live) {
       ctx.stroke(); }
     ctx.setLineDash([]);
     // the slant: from the top left corner down to the right; dots only above it, fading towards it
-    const hd = H * 0.95, len = Math.hypot(W, hd), nx = hd / len, ny = -W / len, mx = W / 2, my = hd / 2, d = (W * hd) / len;
-    const m = ctx.createLinearGradient(mx - nx * 10, my - ny * 10, mx + nx * d, my + ny * d);
-    m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(0.35, 'rgba(0,0,0,0.35)'); m.addColorStop(1, 'rgba(0,0,0,1)');
+    // across the whole top edge, into both corners, gone a little below the balance (Jarek, 10.12: like the onboarding)
+    const m = ctx.createLinearGradient(0, 0, 0, H);
+    m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(0.28, 'rgba(0,0,0,0.55)'); m.addColorStop(0.62, 'rgba(0,0,0,0.12)'); m.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = m; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }
   function loop(now) { requestAnimationFrame(loop); if (!live() || document.hidden) return; if (now - last < 50) return; t += Math.min(0.1, (now - last) / 1000) * 0.36; last = now; draw(); }   /* twice onboarding's pace: livelier (Jarek, 10.12) */
   addEventListener('resize', size); if (!reduce) requestAnimationFrame(loop);
@@ -159,9 +159,15 @@ export function initHome({ root, chrome, toast }) {
   const geEl = document.createElement('div'); geEl.className = 'hd-ge'; geEl.hidden = true; $h('.hd-goalsec').appendChild(geEl);
   const GR = 150, GC = 2 * Math.PI * GR; let gi = 0, gPct = 0;
   geEl.innerHTML = `<small class="hd-ge__lbl">Twoje cele</small><div class="hd-ge__t"></div><div class="hd-ge__dots"></div>
-    <div class="hd-ge__stage"><svg class="hd-ge__ring" viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="${GR}" class="hd-ge__track"/><circle cx="160" cy="160" r="${GR}" class="hd-ge__fill" stroke-dasharray="${GC.toFixed(1)}" stroke-dashoffset="${GC.toFixed(1)}"/></svg>
+    <div class="hd-ge__stage"><svg class="hd-ge__ring" viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="${GR}" class="hd-ge__track" stroke-dasharray="${(GR * Math.PI * 0.34).toFixed(1)} ${GC.toFixed(1)}"/><circle cx="160" cy="160" r="${GR}" class="hd-ge__fill" stroke-dasharray="0 ${GC.toFixed(1)}"/></svg>
       <div class="hd-ge__pic"></div><b class="hd-ge__pct"><span>0</span><small>%</small></b></div>`;
-  const geT = $('.hd-ge__t', geEl), gePic = $('.hd-ge__pic', geEl), geFill = $('.hd-ge__fill', geEl), gePct = $('.hd-ge__pct span', geEl), geDots = $('.hd-ge__dots', geEl);
+  const geT = $('.hd-ge__t', geEl), gePic = $('.hd-ge__pic', geEl), geFill = $('.hd-ge__fill', geEl), gePct = $('.hd-ge__pct span', geEl), geDots = $('.hd-ge__dots', geEl), geDisc = $('.hd-ge__pct', geEl);
+  // the quarter from 9 to 12 o'clock is all that shows: p (0..1) maps onto it; the disc sits where the progress ends
+  const setArc = (p) => { geFill.setAttribute('stroke-dasharray', `${(GR * Math.PI * 0.34 * p).toFixed(1)} ${GC.toFixed(1)}`);
+    const a = Math.PI * (1.08 + 0.34 * p), S2 = geEl.querySelector('.hd-ge__stage').offsetWidth / 320;
+    geDisc.style.left = `${(160 + GR * Math.cos(a)) * S2}px`; geDisc.style.top = `${(160 + GR * Math.sin(a)) * S2}px`; };
+  let arcRaf = 0; function arcTo(from, to, dur) { cancelAnimationFrame(arcRaf); if (reduce || !dur) { setArc(to); return; } const t0 = performance.now();
+    const tick = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); setArc(from + (to - from) * e); if (k < 1) arcRaf = requestAnimationFrame(tick); }; arcRaf = requestAnimationFrame(tick); }
   function countFrom(el, from, to, dur = 700) { if (reduce || from === to) { el.textContent = to; return; } const t0 = performance.now();
     const tick = (now) => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(from + (to - from) * e); if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   function renderGE(animate, dir = 0) {
@@ -177,7 +183,7 @@ export function initHome({ root, chrome, toast }) {
     if (oldP) { if (moving) oldP.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `scale(0.92) rotate(${-10 * dir}deg)` }], { duration: 420, easing: EXIT, fill: 'forwards' }).onfinish = () => oldP.remove(); else oldP.remove(); }
     if (moving) { t.animate([{ opacity: 0, transform: `translateX(${18 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, easing: ENTER, delay: 120, fill: 'backwards' });
       img.animate([{ opacity: 0, transform: `scale(1.1) rotate(${12 * dir}deg)` }, { opacity: 1, transform: 'none' }], { duration: 620, easing: ENTER }); }
-    geFill.style.strokeDashoffset = (GC * (1 - pct / 100)).toFixed(1);
+    arcTo((animate ? gPct : 0) / 100, pct / 100, dir ? 800 : 1200);
     countFrom(gePct, animate ? gPct : pct, pct, dir ? 700 : 1100); gPct = pct;
     geDots.innerHTML = L.length > 1 ? L.map((_, i) => `<i class="${i === gi ? 'is-on' : ''}" data-gi="${i}"></i>`).join('') : '';
   }
