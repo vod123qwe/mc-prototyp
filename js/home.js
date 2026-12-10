@@ -48,7 +48,7 @@ const HOW = [['Płać kartą u Partnerów', 'Kartą Mastercard zarejestrowaną w
 const HOW_IC = [I('<rect x="3" y="6" width="18" height="12" rx="2.2"/><path d="M3 10h18M7 14.5h4"/>'), I('<circle cx="12" cy="12" r="8"/><path d="M12 15.5v-7M9 11.2l3-3 3 3"/>'), I('<rect x="4" y="9" width="16" height="11" rx="1.8"/><path d="M3 9h18v-2.2A1.8 1.8 0 0 0 19.2 5H4.8A1.8 1.8 0 0 0 3 6.8zM12 5v15M12 5c-1-2.5-4.5-2.8-4.5-.6C7.5 5.6 10 5 12 5zm0 0c1-2.5 4.5-2.8 4.5-.6 0 1.2-2.5.6-4.5.6z"/>')];
 const ARROW = I('<path d="M5 12h14M13 6l6 6-6 6"/>');
 // the card carousel (g) is the default; values of removed variants (b, d, e) fall back to it
-const TOP = () => { const v = localStorage.getItem('bc-home-top'); return ['g', 'h', 'i', 'f', 'a', 'c'].includes(v) ? v : 'g'; };
+const TOP = () => { const v = localStorage.getItem('bc-home-top'); if (v === 'f') return 'i'; return ['g', 'h', 'i', 'a', 'c'].includes(v) ? v : 'g'; };   // f (the circle from the corner) was replaced by the wheel
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)', ENTER = 'cubic-bezier(0.22, 1, 0.36, 1)', EXIT = 'cubic-bezier(0.4, 0, 0.2, 1)', reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* The lab's motion (Jarek, 10.12; lab-board's LabUI): children keyed with data-k glide from where they were to where they land,
