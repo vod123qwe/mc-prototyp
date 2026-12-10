@@ -137,7 +137,10 @@ export function initHome({ root, chrome, toast }) {
     const have = Math.min(S.balance, g.pts), pct = Math.floor((have / g.pts) * 100), miss = g.pts - have, done = miss <= 0;
     const step = done ? 'Możesz odebrać nagrodę' : S.balance ? `Brakuje ${fmt(miss)} pkt · ${NEXT[g.cat]}` : `Pierwsze punkty: ${NEXT[g.cat]}`;
     // B (Jarek, 10.12, closer to today's app): on the band itself, the name and a progress bar on the left, the photo in a circle on the right with the percent in a white disc
-    if (TOP() === 'g') return `<article class="hd-gc" data-k="${g.id}"><img src="${g.img}" alt="" draggable="false"><b class="hd-gc__pct"><span data-pct="${pct}">0%</span></b></article>`;
+    if (TOP() === 'g') return `<article class="hd-gc" data-k="${g.id}"><img src="${g.img}" alt="" draggable="false">`
+      + `<b class="hd-gc__pct${done ? ' is-done' : ''}" data-p="${pct}" aria-label="${done ? 'Cel osiągnięty' : `${pct}% celu`}"><i class="hd-gc__fill"></i>`
+      + `<svg class="hd-gc__ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" class="f" stroke-dasharray="59.7" stroke-dashoffset="59.7"/></svg>`
+      + `<span class="hd-gc__tick">${TICK}</span><span class="hd-gc__num" data-pct="${pct}">0%</span><span class="hd-gc__done">Gotowe</span></b></article>`;
     if (TOP() === 'b' || TOP() === 'd') return `<article class="hd-gb${done ? ' is-done' : ''}" data-k="${g.id}"><span class="hd-gb__t"><small>${g.cat}</small><b>${g.name}</b>
         <span class="hd-bar"><i data-w="${pct}"></i></span><span class="hd-gb__pts">${fmt(have)} / ${fmt(g.pts)} pkt</span></span>
       <span class="hd-gb__pic"><img src="${g.img}" alt=""><b class="hd-gb__pct" data-pct="${pct}">0%</b></span>
@@ -198,7 +201,9 @@ export function initHome({ root, chrome, toast }) {
   const goalsNow = () => S.goals.map((id) => REWARDS.find((r) => r.id === id)).filter(Boolean);
   function setInfo(i, anim) { const g = goalsNow()[i]; if (!g || (i === giIdx && !anim && giEl.firstElementChild)) return; const dir = i > giIdx ? 1 : -1; giIdx = i;
     const have = Math.min(S.balance, g.pts), pct = Math.floor((have / g.pts) * 100), n = document.createElement('div'); n.className = 'hd-gi__in';
-    n.innerHTML = `<span class="hd-gi__t"><small>${g.cat}</small><b>${g.name}</b></span><span class="hd-gi__p"><span class="hd-gi__bar"><i style="width:0"></i></span><span class="hd-gi__pts">${fmt(have)} / ${fmt(g.pts)} pkt</span></span>`;
+    const miss = g.pts - have;
+    n.innerHTML = `<span class="hd-gi__t"><small>${g.cat}</small><b>${g.name}</b></span><span class="hd-gi__p"><span class="hd-gi__pts"><b>${fmt(have)}</b> / ${fmt(g.pts)} pkt</span><span class="hd-gi__bar"><i style="width:0"></i></span>`
+      + `<small class="hd-gi__miss${miss <= 0 ? ' is-done' : ''}">${miss <= 0 ? 'Możesz odebrać' : `Brakuje ${fmt(miss)} pkt`}</small></span>`;
     const old = giEl.firstElementChild; giEl.appendChild(n); const bar = $('.hd-gi__bar i', n); requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = `${pct}%`; }));
     if (old) { if (anim && !reduce) { old.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-10 * dir}px)` }], { duration: 180, easing: EXIT, fill: 'forwards' }).onfinish = () => old.remove();
       n.animate([{ opacity: 0, transform: `translateX(${12 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 360, easing: ENTER, delay: 90, fill: 'backwards' }); } else old.remove(); } }
@@ -210,7 +215,8 @@ export function initHome({ root, chrome, toast }) {
   dotsEl.addEventListener('click', (e) => { const i = [...dotsEl.children].indexOf(e.target); if (TOP() !== 'g' || i < 0) return; const c = goalsEl.children[i]; if (c) goalsEl.scrollTo({ left: c.offsetLeft - (goalsEl.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }); });
   function renderGoals(animate, fresh) {
     goalsEl.classList.toggle('hd-goals--g', TOP() === 'g'); giEl.hidden = TOP() !== 'g';
-    if (TOP() === 'g') { requestAnimationFrame(() => { giIdx = -1; gcFx(); if (giIdx < 0) setInfo(0, false); }); }
+    if (TOP() === 'g') { requestAnimationFrame(() => { giIdx = -1; gcFx(); if (giIdx < 0) setInfo(0, false);
+      requestAnimationFrame(() => $$('.hd-gc__pct', goalsEl).forEach((m) => { const p = +m.dataset.p; m.style.setProperty('--p', `${p}%`); const f = m.querySelector('.hd-gc__ring .f'); if (f) f.style.strokeDashoffset = (59.7 * (1 - p / 100)).toFixed(1); })); }); }
     if (TOP() === 'e' || TOP() === 'f') { geEl.hidden = false; if (fresh) gi = S.goals.indexOf(fresh); renderGE(animate || !!fresh, fresh ? 1 : 0); $h('[data-count]').textContent = S.goals.length > 1 ? ` · ${S.goals.length}` : ''; return; }
     geEl.hidden = true;
     const keep = new Map($$('.hd-goal', goalsEl).map((el) => [el.dataset.k, el]));
@@ -282,6 +288,9 @@ export function initHome({ root, chrome, toast }) {
   // the drawer in two ways (panel > Ekran, Jarek 10.12): A white with thin dividers, B cream with every section in a white box (like Lloyds)
   const applyDrawer = () => home.classList.toggle('hd-boxed', localStorage.getItem('bc-home-drawer') === 'b');
   addEventListener('bc-home-drawer', applyDrawer); applyDrawer();
+  // the progress mark on the cards in three ways (panel > Ekran): A a glass pill that fills with orange, B a white pill with a mini ring, C the plain orange pill
+  const applyMark = () => { const v = localStorage.getItem('bc-home-mark') || 'a'; ['a', 'b', 'c'].forEach((k) => home.classList.toggle(`hd-mark--${k}`, v === k)); };
+  addEventListener('bc-home-mark', applyMark); applyMark();
   const BAL = () => localStorage.getItem('bc-home-bal') || 'a';
   function applyBal() { const v = BAL(); home.classList.toggle('hd-bal--line', v === 'b' || v === 'c'); home.classList.toggle('hd-bal--card', v === 'c'); }
   addEventListener('bc-home-bal', applyBal); applyBal();
@@ -289,7 +298,7 @@ export function initHome({ root, chrome, toast }) {
     d.classList.toggle('on-home-light', t === 'c' && !home.hidden); if (!home.hidden) { if (chrome) chrome(t === 'c'); renderGoals(false); dots.size(); } }
   addEventListener('bc-home-top', applyTop); addEventListener('storage', (e) => { if (e.key === 'bc-home-top') applyTop(); });
   // every entry re-reads the dashboard's variants, so a setting changed while away (another tab, the panel, a comparison) is honoured
-  const open = () => { applyDrawer(); applyPromo(); applyBal(); renderPartners(); renderHow(); document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); home.classList.toggle('hd--f', TOP() === 'f'); home.classList.toggle('hd--g', TOP() === 'g'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
+  const open = () => { applyMark(); applyDrawer(); applyPromo(); applyBal(); renderPartners(); renderHow(); document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); home.classList.toggle('hd--f', TOP() === 'f'); home.classList.toggle('hd--g', TOP() === 'g'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
   const api = {
     // goals given = someone who just joined (0 points); none = someone who logs in and already collects
     show(goals) { if (goals && goals.length) S = { balance: 0, expiring: 0, goals: goals.map((g) => g.id), cat: '' }; else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };
