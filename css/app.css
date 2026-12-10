@@ -1178,3 +1178,6 @@ html.is-brand, html.is-brand body, html.is-brand .app { background: #FFFFFF; }
 .onb.v-brand::after { display: none; }
 .mks-small { border-color: #FFFFFF; }
 .mks-spin i { box-shadow: 0 0 0 4px #FFFFFF; }
+/* the 'no account yet' line is a footnote, not a second call to action (Jarek, 10.12) */
+.sheet__switch { font-size: 0.8125rem; line-height: 1.4; }
+.sheet__switch button { text-underline-offset: 2px; }
