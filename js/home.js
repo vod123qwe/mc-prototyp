@@ -163,7 +163,7 @@ export function initHome({ root, chrome, toast }) {
       <div class="hd-ge__pic"></div><b class="hd-ge__pct"><span>0</span><small>%</small></b></div>`;
   const geT = $('.hd-ge__t', geEl), gePic = $('.hd-ge__pic', geEl), geFill = $('.hd-ge__fill', geEl), gePct = $('.hd-ge__pct span', geEl), geDots = $('.hd-ge__dots', geEl), geDisc = $('.hd-ge__pct', geEl);
   // the quarter from 9 to 12 o'clock is all that shows: p (0..1) maps onto it; the disc sits where the progress ends
-  const ARC = () => (TOP() === 'f' ? [0.6, 0.25] : [1.08, 0.34]);   // [start, span] in half-turns, clockwise on screen
+  const ARC = () => (TOP() === 'f' ? [0.57, 0.13] : [1.08, 0.34]);   // F ends where Jarek's disc sits (Figma 89:3631)   // [start, span] in half-turns, clockwise on screen
   const setArc = (p) => { const [a0, sp] = ARC(); geFill.setAttribute('stroke-dasharray', `${(GR * Math.PI * sp * p).toFixed(1)} ${GC.toFixed(1)}`);
     const a = Math.PI * (a0 + sp * p), S2 = geEl.querySelector('.hd-ge__stage').offsetWidth / 320;
     geDisc.style.left = `${(160 + GR * Math.cos(a)) * S2}px`; geDisc.style.top = `${(160 + GR * Math.sin(a)) * S2}px`; };

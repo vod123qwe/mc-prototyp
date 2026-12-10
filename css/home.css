@@ -403,3 +403,27 @@ html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-fr
 .hd--f .hd-ge__track { stroke-width: 10; }
 .hd--f .hd-ge__fill { stroke-width: 10; stroke-linecap: round; }
 .hd .hd-ge__pct { box-shadow: 0 0 0 6px var(--hd-band); }
+
+/* ---------- B (key f) measured from Jarek's Figma frame 89:3631 (10.12): 34 px sides, his vertical rhythm, a thin ring 22 px off the photo ---------- */
+.hd--f .hd-hero { padding: calc(var(--safe-top) + 10px) 34px 55px; }
+.hd--f .hd-goalsec { margin-top: 42px; }
+.hd--f .hd-ge__lbl { font: 700 0.6875rem/1.25 var(--font-sans); letter-spacing: 0.04em; }
+.hd--f .hd-ge__t { width: 50%; height: 82px; margin-top: 33px; }
+.hd--f .hd-ge__txt { gap: 4px; }
+.hd--f .hd-ge__txt small { font: 700 0.6875rem/1.25 var(--font-sans); letter-spacing: 0.04em; }
+.hd--f .hd-ge__txt b { font: 800 1.25rem/1.2 var(--font-sans); letter-spacing: 0; }
+.hd--f .hd-ge__bar { width: 151px; max-width: 100%; margin-top: 10px; }
+.hd--f .hd-ge__pts { margin-top: 0; font: 600 0.75rem/1.3 var(--font-sans); }
+.hd--f .hd-ge__dots { margin-top: 30px; gap: 5px; }
+.hd--f .hd-ge__dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.24); }
+.hd--f .hd-ge__dots i.is-on { width: 5px; background: #FFFFFF; }
+.hd--f .hd-bal { margin-top: 22px; padding-top: 40px; gap: 0; }
+.hd--f .hd-bal__row { margin-top: 11px; }
+/* the circle: centre 10 px below the greeting's middle, ring 203 px, photo 181 px */
+.hd--f .hd-ge__stage { right: -237px; top: calc(var(--safe-top) - 177px); width: 434px; height: 434px; }
+.hd--f .hd-ge__pic { inset: 36px; }
+.hd--f .hd-ge__track { stroke-width: 4.4; stroke: rgba(255, 255, 255, 0.14); }
+.hd--f .hd-ge__fill { stroke-width: 4.4; }
+.hd--f .hd-ge__ring { transform: rotate(102.6deg); }   /* = the arc start, 0.57 half-turns */
+.hd--f .hd-bal__pts small { color: #FFFFFF; }
+.hd--f .hd-bal__exp { color: rgba(255, 255, 255, 0.86); }
