@@ -225,3 +225,7 @@ body.stage-dark .ab-switch button.is-on { color: var(--ink); }
 .tc.is-open .tc-body__in { padding-top: 0; }
 .tc { gap: 10px; }
 .tc:not(.is-open) { gap: 0; }
+
+/* map: sections breathe and are divided (Jarek, 10.12) */
+#pane-map .map + .map { margin-top: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+#pane-map .map__head { padding-bottom: 6px; }
