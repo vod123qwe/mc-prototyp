@@ -1476,3 +1476,22 @@
 #login[data-flow="pick"][data-pick="1"] .sheet__lead { margin-bottom: 6px; }
 /* Edge and old IE add their own eye and clear buttons to fields; we have our own 'Pokaż' (Jarek, 10.12) */
 input::-ms-reveal, input::-ms-clear { display: none; width: 0; height: 0; }
+
+/* login variant B tiles, round 2 (Jarek, 10.12): like the Face ID / PIN tiles: big, the orange icon above the words,
+   a chevron on the right, the recommended one framed in orange, a black "Najczęściej" */
+#login[data-flow="pick"] .lv--options { gap: 14px; margin-top: 12px; }
+#login[data-flow="pick"] .lv--options .option { position: relative; min-height: 0; display: grid; grid-template-columns: 1fr 24px; grid-template-rows: auto auto auto; grid-template-areas: "ic chev" "t chev" "s chev";
+  column-gap: 12px; row-gap: 0; align-items: center; justify-items: start; padding: 20px 18px 20px 20px; border-radius: 22px; background: #FFFFFF; border: 1.5px solid rgba(20, 20, 19, 0.12); box-shadow: none; text-align: left;
+  transition: border-color 200ms, box-shadow 260ms, transform 160ms; }
+#login[data-flow="pick"] .lv--options .option:first-child { border: 2px solid var(--mc-orange); box-shadow: 0 10px 26px rgba(255, 95, 0, 0.12); }
+#login[data-flow="pick"] .lv--options .option:active { transform: scale(0.985); border-color: var(--mc-orange); }
+#login[data-flow="pick"] .lv--options .option__icon { grid-area: ic; width: 50px; height: 50px; margin: 0 0 16px; border-radius: 16px; background: var(--mc-orange); color: #FFFFFF; }
+#login[data-flow="pick"] .lv--options .option__icon .ic { width: 26px; height: 26px; stroke-width: 1.7; }
+#login[data-flow="pick"] .lv--options .option b { grid-area: t; font: 700 1.0625rem/1.25 var(--font-sans); color: var(--l-text); }
+#login[data-flow="pick"] .lv--options .option small { grid-area: s; margin-top: 4px; font: 500 0.8125rem/1.4 var(--font-sans); color: var(--l-text-muted); }
+#login[data-flow="pick"] .lv--options .option::after { content: ''; grid-area: chev; justify-self: end; width: 22px; height: 22px;
+  background: no-repeat center/22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141413' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E"); }
+#login[data-flow="pick"] .lv--options .option__tag { position: absolute; top: 20px; right: 18px; padding: 6px 10px; border-radius: 999px; background: #141413; color: #FFFFFF; box-shadow: none; font: 700 0.6875rem/1 var(--font-sans); }
+#login[data-flow="pick"] .lv--options .option:first-child::after { align-self: end; }
+#login[data-flow="pick"] .lv--options .option b { margin-top: 0; }
+#login[data-flow="pick"] .lv--options .option::after, #login[data-flow="pick"] .lv--options .option:first-child::after { align-self: center; }
