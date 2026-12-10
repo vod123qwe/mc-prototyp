@@ -141,7 +141,7 @@ export function initHome({ root, chrome, toast }) {
     if (TOP() === 'g' || TOP() === 'h' || TOP() === 'i') return `<article class="hd-gc" data-k="${g.id}"><img src="${g.img}" alt="" draggable="false">`
       + `<b class="hd-gc__pct${done ? ' is-done' : ''}" data-p="${pct}" aria-label="${done ? 'Cel osiągnięty' : `${pct}% celu`}"><i class="hd-gc__fill"></i>`
       + `<svg class="hd-gc__ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" class="f" stroke-dasharray="59.7" stroke-dashoffset="59.7"/></svg>`
-      + `<span class="hd-gc__tick">${TICK}</span><span class="hd-gc__num" data-pct="${pct}">0%</span><span class="hd-gc__done">Gotowe</span></b></article>`;
+      + `<span class="hd-gc__tick">${TICK}</span><span class="hd-gc__num" data-pct="${pct}">0%</span><span class="hd-gc__done">Gotowe</span></b><span class="hd-gc__sub">${fmt(have)} / ${fmt(g.pts)} pkt</span></article>`;
     if (TOP() === 'b' || TOP() === 'd') return `<article class="hd-gb${done ? ' is-done' : ''}" data-k="${g.id}"><span class="hd-gb__t"><small>${g.cat}</small><b>${g.name}</b>
         <span class="hd-bar"><i data-w="${pct}"></i></span><span class="hd-gb__pts">${fmt(have)} / ${fmt(g.pts)} pkt</span></span>
       <span class="hd-gb__pic"><img src="${g.img}" alt=""><b class="hd-gb__pct" data-pct="${pct}">0%</b></span>
@@ -268,11 +268,12 @@ export function initHome({ root, chrome, toast }) {
       const a = rel * CI_STEP, d = Math.min(1, Math.abs(rel));
       const x = W / 2 + CI_R * Math.sin(a) - CI_D / 2, y = CI_TOP + CI_R * (1 - Math.cos(a));
       c.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${(1 - d * 0.08).toFixed(3)})`;
-      c.style.setProperty('--d', d.toFixed(3)); c.style.zIndex = String(10 - Math.round(d * 5)); c.classList.toggle('is-front', d < 0.5); });
+      c.style.setProperty('--d', d.toFixed(3)); c.style.setProperty('--px', (-rel * 22).toFixed(1)); c.style.zIndex = String(10 - Math.round(d * 5)); c.classList.toggle('is-front', d < 0.5); });
     const frac = Math.min(0.5, Math.abs(ciPos - Math.round(ciPos))) * 2, ring = ciEl.querySelector('.hd-ci__ring');
     if (ring) { ring.style.transform = `translateX(-50%) scale(${(1 - frac * 0.045).toFixed(4)})`; ring.style.opacity = (1 - frac * 0.65).toFixed(3); }
     const idx = ((Math.round(ciPos) % n) + n) % n;
-    if (idx !== ciShown) { const dir = ciShown < 0 ? 0 : 1; ciShown = idx; giIdx = -1; setInfo(idx, dir !== 0); [...dotsEl.children].forEach((dd, k) => dd.classList.toggle('is-on', k === idx)); } }
+    if (idx !== ciShown) { const dir = ciShown < 0 ? 0 : 1; ciShown = idx; giIdx = -1; setInfo(idx, dir !== 0);
+      const arc = ciEl.querySelector('.hd-ci__ring .a'), p = +(cs[idx].querySelector('.hd-gc__pct') || { dataset: { p: 0 } }).dataset.p; if (arc) requestAnimationFrame(() => { arc.style.strokeDashoffset = (848.2 * (1 - p / 100)).toFixed(1); }); [...dotsEl.children].forEach((dd, k) => dd.classList.toggle('is-on', k === idx)); } }
   function ciSpring(now) { // a gently damped spring: soft, no bounce to speak of
     const last = ciSpring.t || now, dt = Math.min(0.032, (now - last) / 1000); ciSpring.t = now;
     const k = 120, c = 2 * Math.sqrt(k) * 0.92; ciVel += (-k * (ciPos - ciTarget) - c * ciVel) * dt; ciPos += ciVel * dt; ciPaint();
@@ -290,7 +291,7 @@ export function initHome({ root, chrome, toast }) {
       const cur = ((Math.round(ciPos) % n) + n) % n; let step = k - cur; if (n > 2 && Math.abs(step) > n / 2) step -= Math.sign(step) * n; ciGo(Math.round(ciPos) + step); }); }
   function renderGoals(animate, fresh) {
     ciEl.hidden = TOP() !== 'i';
-    if (TOP() === 'i') { geEl.hidden = true; ghEl.hidden = true; goalsEl.classList.remove('hd-goals--g'); const L = goalsNow(); ciEl.innerHTML = '<span class="hd-ci__ring" aria-hidden="true"></span>' + L.map(goalCard).join('');
+    if (TOP() === 'i') { geEl.hidden = true; ghEl.hidden = true; goalsEl.classList.remove('hd-goals--g'); const L = goalsNow(); ciEl.innerHTML = '<span class="hd-ci__ring" aria-hidden="true"><svg viewBox="0 0 271 271"><circle cx="135.5" cy="135.5" r="135" class="t"/><circle cx="135.5" cy="135.5" r="135" class="a" stroke-dasharray="848.2" stroke-dashoffset="848.2"/></svg></span>' + L.map(goalCard).join('');
       dotsEl.innerHTML = L.length > 1 ? L.map(() => '<i></i>').join('') : ''; if (giEl.previousElementSibling !== ciEl) ciEl.after(giEl); giEl.hidden = false;
       if (fresh) { const k = Math.max(0, S.goals.indexOf(fresh)); ciShown = -1; ciPaint(); ciGo(k); } else { ciPos = ciTarget = 0; ciVel = 0; ciShown = -1; }
       requestAnimationFrame(() => { ciPaint(); fillRings(ciEl, animate || !!fresh);
@@ -386,7 +387,7 @@ export function initHome({ root, chrome, toast }) {
   const applyDrawer = () => home.classList.toggle('hd-boxed', localStorage.getItem('bc-home-drawer') === 'b');
   addEventListener('bc-home-drawer', applyDrawer); applyDrawer();
   // the progress mark on the cards in three ways (panel > Ekran): A a glass pill that fills with orange, B a white pill with a mini ring, C the plain orange pill
-  const applyMark = () => { const v = localStorage.getItem('bc-home-mark') || 'a'; ['a', 'b', 'c'].forEach((k) => home.classList.toggle(`hd-mark--${k}`, v === k)); };
+  const applyMark = () => { const v = localStorage.getItem('bc-home-mark') || 'a'; ['a', 'b', 'c', 'd'].forEach((k) => home.classList.toggle(`hd-mark--${k}`, v === k)); };
   addEventListener('bc-home-mark', applyMark); applyMark();
   addEventListener('bc-home-fast', () => flip(fastEl, renderFast));
   dragScroll(fastEl);

@@ -504,7 +504,7 @@ html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-fr
 
 /* ---------- sticky tops with a light parallax: the band stays, its content recedes as the drawer slides over (Jarek, 10.12) ---------- */
 .hd--g .hd-hero { position: sticky; top: 0; z-index: 0; }
-:is(.hd--b, .hd--e, .hd--f, .hd--g) .hd-hero > :not(.hd-dotsbg) {
+:is(.hd--b, .hd--e, .hd--f, .hd--g, .hd--i) .hd-hero > :not(.hd-dotsbg) {
   transform: translateY(calc(var(--sy, 0) * -0.22px)) scale(calc(1 - var(--sy, 0) * 0.00012)); transform-origin: 50% 0;
   opacity: calc(1 - var(--sy, 0) / 520); will-change: transform, opacity; }
 :is(.hd--b, .hd--e, .hd--f, .hd--g) .hd-dotsbg { opacity: calc(1 - var(--sy, 0) / 360); }
@@ -611,7 +611,8 @@ html.on-home.on-home-light:not(.in-frame) .hd--h ~ * { }
 .hd .hd-rew { margin-top: 18px; }
 
 /* ---------- top variant I (Jarek's Figma 99:5475): round photos on the rim of a big wheel ---------- */
-.hd--i .hd-hero { position: sticky; top: 0; z-index: 0; overflow: hidden; padding: calc(var(--safe-top) + 10px) 34px 40px; }
+.hd--i .hd-hero { position: sticky; top: 0; z-index: 0; overflow: clip;   /* clip, not hidden: hidden makes it a scroll container and the scroll-driven recede would watch the band instead of the page */
+  padding: calc(var(--safe-top) + 10px) 34px 40px; }
 .hd--i .hd-goalsec > .hd-head, .hd--i .hd-goals { display: none; }
 .hd--i .hd-goalsec { margin-top: 13px; }
 .hd--i .hd-dotsbg { display: none; }   /* no brand dots on the wheel (Jarek, 10.12) */
@@ -631,4 +632,33 @@ html.on-home.on-home-light:not(.in-frame) .hd--h ~ * { }
 }
 
 /* the still outline around the front goal: 271 px, a hairline of white at 10% */
-.hd-ci__ring { position: absolute; left: 50%; top: 0; z-index: 1; width: 271px; height: 271px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); transform: translateX(-50%); transform-origin: 50% 50%; pointer-events: none; }
+.hd-ci__ring { position: absolute; left: 50%; top: 0; z-index: 1; width: 271px; height: 271px; border-radius: 50%; transform: translateX(-50%); transform-origin: 50% 50%; pointer-events: none; }
+
+/* ---------- the wheel's details (Jarek, 10.12: nicer, more interesting, but careful) ---------- */
+/* the outline carries the front goal's progress: a hairline track and a thin orange arc that redraws when the goal changes */
+.hd-ci__ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.hd-ci__ring .t { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; }
+.hd-ci__ring .a { fill: none; stroke: var(--mc-orange, #FF5F00); stroke-width: 2; stroke-linecap: round; transition: stroke-dashoffset 1000ms cubic-bezier(0.22, 0.8, 0.2, 1); }
+/* each photo drifts a little inside its circle as the wheel turns, like through a window */
+.hd-ci .hd-gc { overflow: visible; }
+.hd-ci .hd-gc::before { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -18px 30px rgba(0, 0, 0, 0.18); pointer-events: none; }
+.hd-ci .hd-gc img { object-position: calc(50% + var(--px, 0) * 1px) 50%; }   /* the photos are wider than the circle: the frame slides inside it */
+
+/* ---------- mark D (Jarek, 10.12): the orange pill (percent or 'Gotowe') with a white points pill under it ---------- */
+.hd-gc__sub { display: none; }
+.hd-mark--d .hd-gc__pct { background: var(--mc-orange, #FF5F00); padding: 0 15px; }
+.hd-mark--d .hd-gc__pct.is-done { padding: 0 15px 0 10px; }
+.hd-mark--d .hd-gc__pct.is-done .hd-gc__num { display: none; }
+.hd-mark--d .hd-gc__pct.is-done .hd-gc__tick { display: grid; background: #FFFFFF; color: #CF4500; }
+.hd-mark--d .hd-gc__pct.is-done .hd-gc__done { display: inline; }
+.hd-mark--d .hd-gc__sub { display: block; position: absolute; z-index: 2; padding: 7px 11px; border-radius: 999px; background: #FFFFFF; color: var(--hd-ink); font: 700 0.75rem/1 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12); }
+/* G (carousel): stacked at the bottom-right of the photo */
+.hd-mark--d .hd-goals .hd-gc__pct { bottom: 40px; }
+.hd-mark--d .hd-goals .hd-gc__sub { right: 12px; bottom: 10px; opacity: calc(1 - var(--d, 0) * 1.6); }
+/* H (deck): the pair centred on the pill's rounded end */
+.hd-mark--d .hd-gh .hd-gc__pct { top: calc(50% - 16px); }
+.hd-mark--d .hd-gh .hd-gc__sub { right: 16px; top: calc(50% + 12px); transition: opacity 240ms 160ms; }
+.hd-mark--d .hd-gh .hd-gc:not(.is-front) .hd-gc__sub { opacity: 0; transition-delay: 0ms; }
+/* I (wheel): the pair on the circle's edge */
+.hd-mark--d .hd-ci .hd-gc__pct { top: 150px; }
+.hd-mark--d .hd-ci .hd-gc__sub { left: 190px; top: 186px; transform: translateX(-50%); opacity: calc(1 - var(--d, 0) * 2.4); }
