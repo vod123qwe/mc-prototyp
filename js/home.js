@@ -46,11 +46,11 @@ const PARTNERS = [['Circle K', 'Stacje paliw'], ['Douglas', 'Perfumerie']];
 // how the programme works, in the words of onboarding (Jarek, 10.12: a short section on the dashboard)
 const HOW = [['Płać kartą u Partnerów', 'Kartą Mastercard zarejestrowaną w programie.'], ['Zbieraj punkty', 'Dopisują się same, widzisz je tutaj.'], ['Wymieniaj na nagrody', 'Wybierz cel i patrz, jak się do niego zbliżasz.']];
 const ARROW = I('<path d="M5 12h14M13 6l6 6-6 6"/>');
-const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)', reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)', ENTER = 'cubic-bezier(0.22, 1, 0.36, 1)', EXIT = 'cubic-bezier(0.4, 0, 0.2, 1)', reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Lab-like motion (Jarek, 10.12): children keyed with data-k glide from where they were to where they land,
-   new ones grow in, leaving ones fade out where they stood, and the box's height follows instead of jumping. */
-function flip(box, mutate, dur = 480) {
+/* The lab's motion (Jarek, 10.12; lab-board's LabUI): children keyed with data-k glide from where they were to where they land,
+   new ones rise 10 px into place one after another (no growing), leaving ones only fade, and the box's height follows instead of jumping. */
+function flip(box, mutate, dur = 400) {
   if (reduce || box.offsetParent === null) { mutate(); return; }
   const b0 = box.getBoundingClientRect(), h0 = box.offsetHeight, before = new Map();
   [...box.children].forEach((el) => { if (el.dataset.k) before.set(el.dataset.k, { el, r: el.getBoundingClientRect() }); });
@@ -58,11 +58,11 @@ function flip(box, mutate, dur = 480) {
   const seen = new Set(), b1 = box.getBoundingClientRect(); let n = 0;
   [...box.children].forEach((el) => { const k = el.dataset.k; if (!k) return; seen.add(k); const was = before.get(k), r = el.getBoundingClientRect();
     if (was) { const dx = was.r.left - r.left, dy = was.r.top - r.top; if (Math.abs(dx) + Math.abs(dy) > 0.5) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: dur, easing: EASE }); }
-    else el.animate([{ opacity: 0, transform: 'scale(0.86)' }, { opacity: 1, transform: 'none' }], { duration: dur, easing: EASE, delay: 90 + 30 * Math.min(n++, 5), fill: 'backwards' }); });
+    else el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: dur, easing: ENTER, delay: 90 + 40 * Math.min(n++, 6), fill: 'backwards' }); });
   before.forEach(({ el, r }, k) => { if (seen.has(k)) return;
     Object.assign(el.style, { position: 'absolute', left: `${r.left - b1.left + box.scrollLeft}px`, top: `${r.top - b1.top + box.scrollTop}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', pointerEvents: 'none', zIndex: '0' });
     el.removeAttribute('data-k'); box.appendChild(el);
-    el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.86)' }], { duration: dur * 0.55, easing: EASE, fill: 'forwards' }).onfinish = () => el.remove(); });
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: EXIT, fill: 'forwards' }).onfinish = () => el.remove(); });
   const h1 = box.offsetHeight; if (Math.abs(h1 - h0) > 1) box.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: dur, easing: EASE });
   void b0;
 }
@@ -109,7 +109,8 @@ export function initHome({ root, chrome, toast }) {
       <section class="hd-sec hd-sec--rew" aria-label="Może Ci się spodobać"><div class="hd-head"><b>Może Ci się spodobać</b><button type="button" class="hd-link">Wszystkie nagrody</button></div>
         <div class="cat-chips hd-chips" role="tablist">${['Wszystkie', ...CATS].map((c, i) => `<button type="button" role="tab" class="cat-chip${i ? '' : ' is-on'}" data-cat="${i ? c : ''}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('')}</div>
         <div class="hd-rew" data-rew></div></section>
-      <article class="hd-promo"><small>Tylko w promocji piątek lub weekend</small><b>Zgarnij voucher na kolejne zakupy</b><button type="button" class="hd-promo__go">Sprawdź</button><img src="assets/rewards/ksiegarnia.jpg" alt=""></article>
+      <article class="hd-promo"><span class="hd-promo__tag">Tylko w promocji piątek lub weekend</span><b>Zgarnij voucher na kolejne zakupy</b><button type="button" class="hd-promo__go">Sprawdź</button>
+        <span class="hd-promo__art" aria-hidden="true"><img src="assets/rewards/ksiegarnia.jpg" alt=""><i class="hd-promo__badge">${CAT_IC.Vouchery}</i></span></article>
       <section class="hd-sec" aria-label="Partnerzy"><div class="hd-head"><b>Partnerzy</b><button type="button" class="hd-link">Wszyscy</button></div>
         <div class="hd-partners">${PARTNERS.map(([n, k]) => `<button type="button" class="hd-partner"><span class="hd-partner__logo">${n}</span><span class="hd-partner__t"><b>${n}</b><small>${k}</small></span>`
           + `<span class="hd-rate" aria-label="2 punkty za każde wydane 5 zł"><span class="hd-rate__zl">5 zł</span>${ARROW}<span class="hd-rate__pt">+2 pkt</span><small>za każde wydane</small></span></button>`).join('')}</div>
@@ -186,8 +187,8 @@ export function initHome({ root, chrome, toast }) {
       if (toast) toast(on ? `${r.name} nie jest już Twoim celem.` : `${r.name} jest teraz Twoim celem.`, on ? undefined : 'ok'); return; }
     if (e.target.closest('[data-home="add"]')) { const y = $h('.hd-sec--rew').offsetTop - 12; scroll.scrollTo({ top: y, behavior: 'smooth' }); return; }
   });
-  const hide = () => { home.classList.add('is-out'); chrome && chrome(false); setTimeout(() => { home.hidden = true; home.classList.remove('is-out'); }, 320); };
-  const open = () => { home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
+  const hide = () => { document.documentElement.classList.remove('on-home'); home.classList.add('is-out'); chrome && chrome(false); setTimeout(() => { home.hidden = true; home.classList.remove('is-out'); }, 320); };
+  const open = () => { document.documentElement.classList.add('on-home'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
   const api = {
     // goals given = someone who just joined (0 points); none = someone who logs in and already collects
     show(goals) { if (goals && goals.length) S = { balance: 0, expiring: 0, goals: goals.map((g) => g.id), cat: '' }; else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };

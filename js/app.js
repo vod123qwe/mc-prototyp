@@ -507,6 +507,10 @@ $$('.sub [data-back]').forEach((b) => b.addEventListener('click', () => {
 await document.fonts.ready.catch(() => {});
 playIntro();
 
+// The iPhone home-screen app (Jarek, 10.12: a white strip under the content): the web view is the whole screen, but its 100% can come out
+// shorter by the status bar's height. There, the app takes the screen's height. Elsewhere nothing changes.
+if (navigator.standalone) { const fitH = () => { const h = innerWidth < innerHeight ? screen.height : screen.width, d = document.documentElement;
+  if (innerHeight < h - 1) d.style.setProperty('--app-h', `${h}px`); else d.style.removeProperty('--app-h'); }; fitH(); addEventListener('resize', fitH); addEventListener('orientationchange', () => setTimeout(fitH, 300)); }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
@@ -517,7 +521,8 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
 // double-tap zoom is already off via touch-action (a touchend hack would swallow fast taps)
 
 /* ---------------- Login with the Karta / E-mail switch (js/login.js): demo keypad, date wheel, scan, code, Face ID or PIN ---------------- */
-const chromeLight = (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); };
+// on the dashboard the bar takes the band's exact colour: iOS tints the strip under the status bar with it (Jarek, 10.12: a gradient showed there)
+const chromeLight = (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : document.documentElement.classList.contains('on-home') ? '#1A1816' : '#141413'); };
 const homeP = import('./home.js').then(({ initHome }) => initHome({ root: $('#login').parentElement, chrome: chromeLight, toast }));
 import('./join.js').then(({ initJoin, initJoinRest, initWelcome }) => { initJoin({ sheet: $('#join'), next: () => showStep(2), toast });
   initWelcome({ sheet: $('#join'), go: showStep, finish: (goals) => homeP.then((h) => { h.show(goals); dismissSheet(); setTimeout(() => { chromeLight(false); toast('Gotowe. Twój cel jest na pulpicie.'); }, 40); }) });
@@ -540,7 +545,7 @@ window.__bc = {
   demo() { this.go('login-main'); setTimeout(() => { const el = $('#login'); if (el._demo) el._demo(); }, 160); },
   go(id) {
     const [area, sub] = id.split(/-(.+)/);
-    homeP.then((h) => { const el = document.querySelector('.lg-home'); if (area !== 'home' && el && !el.hidden) h.hide(); });
+    homeP.then((h) => { const el = document.querySelector('.lg-home'); if (area !== 'home' && el && !el.hidden) h.hide(); else if (area !== 'home') document.documentElement.classList.remove('on-home'); });
     if (area === 'onb') { if (openSheet) dismissSheet(); if (sub === 'intro') { playIntro(); return; } goTo(+sub); return; }
     if (area === 'home') { if (openSheet) dismissSheet(); homeP.then((h) => { h.show(); chromeLight(false); }); return; }   // the dashboard opens on a dark band
     const sheetId = area === 'join' ? 'join' : 'login', el = $('#' + sheetId);

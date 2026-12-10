@@ -1,6 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* App feel: the page itself never scrolls, pans or rubber-bands. Screens scroll inside. */
-html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+html, body { margin: 0; height: var(--app-h, 100%); overflow: hidden; overscroll-behavior: none; }
 body {
   position: fixed; inset: 0; width: 100%;
   touch-action: pan-x pan-y; /* no pinch zoom, no double-tap zoom (prototype only) */
