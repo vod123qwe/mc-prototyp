@@ -14,6 +14,7 @@
   :root { --ink: #0F0E0D; --ink-2: #1A1816; --line: rgba(255, 255, 255, 0.12); --muted: rgba(255, 255, 255, 0.62); --orange: #FF5F00; --ease: cubic-bezier(0.22, 1, 0.36, 1); }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--ink); color: #FFFFFF; font: 500 16px/1.5 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  canvas.dots--l { left: 0; right: auto; transform: scaleX(-1); }
   canvas.dots { position: fixed; top: 0; right: 0; width: min(100vw, 860px); height: min(82vh, 660px); pointer-events: none; z-index: 0; }
   body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; min-height: 100dvh; padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px); overflow-x: hidden; }
   header, main, footer { position: relative; z-index: 1; width: 100%; padding: 0 12px; }
@@ -26,9 +27,8 @@
   .card { width: 100%; max-width: 440px; display: grid; justify-items: center; gap: 18px; text-align: center; animation: rise 700ms var(--ease) both; }
   .kicker { font: 700 0.75rem/1 Manrope, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange); }
   h1 { margin: 0; }
-  .logo { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 1.6vw, 16px); margin: 4px 0 2px; white-space: nowrap; font: 600 clamp(1.75rem, 4.4vw, 2.375rem)/1 Manrope, sans-serif; letter-spacing: -0.02em; text-transform: lowercase; }
-  .logo svg { flex: none; width: 1.95em; height: auto; }
-  .logo span { transform: translateY(-0.04em); }
+  .logo { display: flex; align-items: center; justify-content: center; gap: 1.72em; margin: 0 0 6px; white-space: nowrap; font: 700 clamp(1.5rem, 3.6vw, 1.875rem)/1 Manrope, sans-serif; letter-spacing: -0.005em; }
+  .logo svg { flex: none; width: 2.72em; height: auto; }
   p.lead { margin: 0; font-size: 1.0625rem; color: var(--muted); max-width: 40ch; }
   form { width: 100%; display: grid; gap: 10px; margin-top: 10px; text-align: left; }
   label { font: 700 0.8125rem/1 Manrope, sans-serif; color: var(--muted); }
@@ -53,19 +53,19 @@
   @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
   @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
   @media (min-width: 900px) { body { padding: 40px 56px 36px; } }
-  @media (max-width: 600px) { canvas.dots { height: 46vh; opacity: 0.6; } }
+  canvas.dots { width: min(52vw, 860px); }
+  @media (max-width: 600px) { canvas.dots { width: 64vw; height: 40vh; opacity: 0.6; } }
 </style>
 </head>
 <body>
-<canvas class="dots" aria-hidden="true"></canvas>
+<canvas class="dots" aria-hidden="true"></canvas><canvas class="dots dots--l" aria-hidden="true"></canvas>
 <header class="brands" aria-label="Future Mind i Mastercard">
   <span>Future Mind</span><span class="x" aria-hidden="true">×</span><span>Mastercard</span>
 </header>
 <main>
   <section class="card">
-    <span class="kicker">Prototyp aplikacji</span>
     <h1 class="logo"><svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg><span>Bezcenne Chwile</span></h1>
-    <p class="lead">Prototyp przygotowany przez Future Mind dla programu Bezcenne Chwile. Wpisz hasło od prowadzącego i przeklikaj go we własnym tempie.</p>
+    <p class="lead">Prototyp przygotowany przez Future Mind dla programu Bezcenne Chwile.</p>
     <form autocomplete="off" novalidate>
       <label for="pw">Hasło do prototypu</label>
       <div class="field"><input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Wpisz hasło">
@@ -93,9 +93,9 @@
     if (cyrb53(input.value.trim(), 27).toString(36) === HASH) { try { localStorage.setItem('bc-gate', HASH); localStorage.setItem('bc-side-off', '1'); } catch (err) { /* private mode */ } document.body.classList.add('is-in'); setTimeout(function () { location.replace(target()); }, 380); return; }
     msg.textContent = 'To nie jest właściwe hasło. Sprawdź wielkość liter.'; msg.classList.add('is-on'); field.classList.remove('is-bad'); void field.offsetWidth; field.classList.add('is-bad'); });
   // the brand's dots, quietly alive in the top-right corner (as on the dashboard)
-  var cv = document.querySelector('canvas.dots'), ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1, t = 0, last = 0, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cv = document.querySelector('canvas.dots'), cv2 = document.querySelector('canvas.dots--l'), ctx2 = cv2.getContext('2d'), ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1, t = 0, last = 0, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var A = -0.5, ux = Math.cos(A), uy = Math.sin(A), px = -uy, py = ux;
-  function size() { var r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); draw(); }
+  function size() { var r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv2.width = Math.round(W * dpr); cv.height = cv2.height = Math.round(H * dpr); draw(); }
   function draw() { if (!W || !H) return; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
     var g = ctx.createLinearGradient(W * 0.2, 0, W, H * 0.7); g.addColorStop(0, 'rgba(235,0,27,0.9)'); g.addColorStop(0.5, 'rgba(255,95,0,0.95)'); g.addColorStop(1, 'rgba(247,158,27,0.95)');
     ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.setLineDash([0.01, 6]);
@@ -103,7 +103,8 @@
     for (var v = -R; v <= R; v += 9) { ctx.beginPath(); for (var u = -R; u <= R; u += 18) { var bend = 26 * Math.sin(u * 0.009 + v * 0.012 + t) * (0.55 + 0.45 * Math.sin(v * 0.006 + 0.8)) + 10 * Math.sin(u * 0.0035 - v * 0.004 - t * 0.6);
       var x = ox + u * ux + (v + bend) * px, y = oy + u * uy + (v + bend) * py; if (u === -R) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke(); }
     ctx.setLineDash([]); var m = ctx.createRadialGradient(W, 0, 0, W, 0, Math.max(W, H) * 0.8); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(0.5, 'rgba(0,0,0,0.5)'); m.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = m; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }
+    ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = m; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+    ctx2.setTransform(1, 0, 0, 1, 0, 0); ctx2.clearRect(0, 0, cv2.width, cv2.height); ctx2.drawImage(cv, 0, 0); }
   function loop(now) { requestAnimationFrame(loop); if (document.hidden || now - last < 50) return; t += Math.min(0.1, (now - last) / 1000) * 0.32; last = now; draw(); }
   addEventListener('resize', size); size(); if (!reduce) requestAnimationFrame(loop);
 })();
