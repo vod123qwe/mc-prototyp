@@ -306,3 +306,11 @@ body.stage-dark .vch { background: rgba(18, 18, 17, 0.55); }
 .cb__sum.is-warn { color: #B23F00; }
 .cb__go { min-height: 48px; border-radius: 999px; background: var(--ink); color: #FFFFFF; font-weight: 800; font-size: 14px; transition: opacity 200ms; }
 .cb__go[disabled] { opacity: 0.35; cursor: not-allowed; }
+
+/* the map's path variant reads as a dropdown (Jarek, 10.12): a white field with a frame, the value, a chevron down */
+.vrow--map { background: #FFFFFF; border: 1.5px solid rgba(20, 20, 19, 0.14); border-radius: 12px; padding: 8px 12px 8px 14px; transition: border-color 200ms, box-shadow 200ms; }
+.vrow--map:hover { background: #FFFFFF; border-color: rgba(20, 20, 19, 0.3); }
+.vrow--map:focus-visible { border-color: var(--ink); }
+.vrow--map svg { transform: rotate(90deg); }
+.vrow--map span small { font-size: 11.5px; }
+.vrow--map span b { font-size: 13.5px; }

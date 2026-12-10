@@ -1284,3 +1284,7 @@ html.is-brand, html.is-brand body, html.is-brand .app { background: #FFFFFF; }
 .onb:not(.v-light) .brand__signet { width: 48px; }
 /* every slide's words start at the same height as on the first one (Jarek, 10.12): a fixed text block, filled from the top */
 .onb .slide__text { min-height: 7.5rem; align-content: start; }
+/* the same dropdown look in the phone's sheet */
+.mp-vrow--map { background: #FFFFFF; border: 1.5px solid rgba(20, 20, 19, 0.14); border-radius: 12px; padding: 9px 12px 9px 14px; }
+.mp-vrow--map svg { transform: rotate(90deg); }
+.mp-vrow--map b { color: var(--mp-ink); }
