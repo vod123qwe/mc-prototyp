@@ -80,7 +80,7 @@ function bandDots(host, live) {
   const A = -0.5, ux = Math.cos(A), uy = Math.sin(A), px = -uy, py = ux;
   function size() { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; if (!W || !H) return; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); draw(); }
   function draw() { if (!W || !H || !cv.width) return; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
-    const al = host.closest('.hd--c') ? 0.5 : 0.7, g = ctx.createLinearGradient(W * 0.3, 0, W, H * 0.6); g.addColorStop(0, `rgba(235,0,27,${al})`); g.addColorStop(0.5, `rgba(255,95,0,${al})`); g.addColorStop(1, `rgba(247,158,27,${al})`);
+    const al = host.closest('.hd--c') ? 0.5 : host.closest('.hd--g') ? 0.42 : 0.7, g = ctx.createLinearGradient(W * 0.3, 0, W, H * 0.6); g.addColorStop(0, `rgba(235,0,27,${al})`); g.addColorStop(0.5, `rgba(255,95,0,${al})`); g.addColorStop(1, `rgba(247,158,27,${al})`);
     ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.setLineDash([0.01, 5]);
     const R = Math.hypot(W, H) / 2 + 40, ox = W / 2, oy = H / 2;
     for (let v = -R; v <= R; v += 8) { ctx.beginPath();
@@ -224,10 +224,15 @@ export function initHome({ root, chrome, toast }) {
     flip(goalsEl, () => { goalsEl.innerHTML = goalsHTML(); });
     $$('.hd-goal', goalsEl).forEach((el) => fillRings(el, el.dataset.k === fresh && !keep.has(fresh)));
   }
-  function renderFast() { const g = REWARDS.find((r) => r.id === S.goals[0]);
-    // white rows with a hairline and a photo, quieter than grey blocks (Jarek, 10.12)
-    fastEl.innerHTML = [['Kawiarnia na Rynku', '2 pkt za każde 5 zł · 300 m stąd', 'kawa', ''], ['Punkty ×2 w Kinie Partnera', g ? `Do niedzieli · przybliża: ${g.name}` : 'Do niedzieli', 'kino2d', '×2']]
-      .map(([t, s, img, tag]) => `<button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/${img}.jpg" alt="">${tag ? `<i>${tag}</i>` : ''}</span><span class="hd-row__t"><b>${t}</b><small>${s}</small></span>${CHEV}</button>`).join(''); }
+  // "Zbieraj szybciej" in three ways (panel > Ekran, Jarek 10.12: the rows did not convince): A rows, B a card carousel, C a light list
+  const FAST = (g) => [['Kawiarnia na Rynku', '2 pkt za każde 5 zł', '300 m stąd', 'kawa', ''], ['Kino Partnera', g ? `Przybliża: ${g.name}` : 'Do niedzieli', 'Do niedzieli', 'kino2d', '×2'],
+    ['Księgarnia Partnera', '2 pkt za każde 5 zł', '800 m stąd', 'ksiegarnia', '']];
+  function renderFast() { const g = REWARDS.find((r) => r.id === S.goals[0]), v = localStorage.getItem('bc-home-fast') || 'a';
+    fastEl.className = `hd-rows${v === 'b' ? ' hd-fast--cards' : v === 'c' ? ' hd-fast--list' : ''}`;
+    if (v === 'b') { fastEl.innerHTML = FAST(g).map(([t, s, w, img, tag]) => `<button type="button" class="hd-fc"><span class="hd-fc__img"><img src="assets/rewards/${img}.jpg" alt="" draggable="false"><i>${tag || '+2 pkt'}</i></span><b>${t}</b><small>${tag ? `Punkty ×2 · ${w.toLowerCase()}` : `${s} · ${w}`}</small></button>`).join(''); return; }
+    if (v === 'c') { fastEl.innerHTML = FAST(g).map(([t, s, w, img, tag]) => `<button type="button" class="hd-fl"><span class="hd-fl__badge${tag ? ' is-x2' : ''}">${tag || '+2'}</span><span class="hd-fl__t"><b>${tag ? `Punkty ×2 · ${t}` : t}</b><small>${s} · ${w}</small></span>${CHEV}</button>`).join(''); return; }
+    // A: white rows with a hairline and a photo (the earlier form)
+    fastEl.innerHTML = FAST(g).slice(0, 2).map(([t, s, w, img, tag]) => `<button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/${img}.jpg" alt="">${tag ? `<i>${tag}</i>` : ''}</span><span class="hd-row__t"><b>${tag ? `Punkty ×2 w ${t.replace('Kino', 'Kinie')}` : t}</b><small>${tag ? `${w} · ${s.replace(/^P/, 'p')}` : `${s} · ${w}`}</small></span>${CHEV}</button>`).join(''); }
   // rewards stay put when chosen: they get a status instead of disappearing (Jarek, 10.12)
   const tile = (r) => { const on = S.goals.includes(r.id);
     return `<button class="gt${on ? ' is-selected' : ''}" type="button" aria-pressed="${on}" data-id="${r.id}" data-k="${r.id}" data-cat="${r.cat}" style="--rot:${ROT[REWARDS.indexOf(r) % ROT.length]}deg">`
@@ -291,6 +296,10 @@ export function initHome({ root, chrome, toast }) {
   // the progress mark on the cards in three ways (panel > Ekran): A a glass pill that fills with orange, B a white pill with a mini ring, C the plain orange pill
   const applyMark = () => { const v = localStorage.getItem('bc-home-mark') || 'a'; ['a', 'b', 'c'].forEach((k) => home.classList.toggle(`hd-mark--${k}`, v === k)); };
   addEventListener('bc-home-mark', applyMark); applyMark();
+  addEventListener('bc-home-fast', () => flip(fastEl, renderFast));
+  dragScroll(fastEl);
+  // sticky tops: as the drawer slides over, the band's content recedes a little (slower, smaller, dimmer) - a light parallax (Jarek, 10.12)
+  { let raf = 0; scroll.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; home.style.setProperty('--sy', Math.min(scroll.scrollTop, 700).toFixed(0)); }); }, { passive: true }); }
   const BAL = () => localStorage.getItem('bc-home-bal') || 'a';
   function applyBal() { const v = BAL(); home.classList.toggle('hd-bal--line', v === 'b' || v === 'c'); home.classList.toggle('hd-bal--card', v === 'c'); }
   addEventListener('bc-home-bal', applyBal); applyBal();
@@ -298,7 +307,7 @@ export function initHome({ root, chrome, toast }) {
     d.classList.toggle('on-home-light', t === 'c' && !home.hidden); if (!home.hidden) { if (chrome) chrome(t === 'c'); renderGoals(false); dots.size(); } }
   addEventListener('bc-home-top', applyTop); addEventListener('storage', (e) => { if (e.key === 'bc-home-top') applyTop(); });
   // every entry re-reads the dashboard's variants, so a setting changed while away (another tab, the panel, a comparison) is honoured
-  const open = () => { applyMark(); applyDrawer(); applyPromo(); applyBal(); renderPartners(); renderHow(); document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); home.classList.toggle('hd--f', TOP() === 'f'); home.classList.toggle('hd--g', TOP() === 'g'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
+  const open = () => { home.style.setProperty('--sy', '0'); renderFast(); applyMark(); applyDrawer(); applyPromo(); applyBal(); renderPartners(); renderHow(); document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); home.classList.toggle('hd--f', TOP() === 'f'); home.classList.toggle('hd--g', TOP() === 'g'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
   const api = {
     // goals given = someone who just joined (0 points); none = someone who logs in and already collects
     show(goals) { if (goals && goals.length) S = { balance: 0, expiring: 0, goals: goals.map((g) => g.id), cat: '' }; else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };
