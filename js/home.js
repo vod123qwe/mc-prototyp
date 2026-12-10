@@ -48,7 +48,7 @@ const HOW = [['Płać kartą u Partnerów', 'Kartą Mastercard zarejestrowaną w
 const HOW_IC = [I('<rect x="3" y="6" width="18" height="12" rx="2.2"/><path d="M3 10h18M7 14.5h4"/>'), I('<circle cx="12" cy="12" r="8"/><path d="M12 15.5v-7M9 11.2l3-3 3 3"/>'), I('<rect x="4" y="9" width="16" height="11" rx="1.8"/><path d="M3 9h18v-2.2A1.8 1.8 0 0 0 19.2 5H4.8A1.8 1.8 0 0 0 3 6.8zM12 5v15M12 5c-1-2.5-4.5-2.8-4.5-.6C7.5 5.6 10 5 12 5zm0 0c1-2.5 4.5-2.8 4.5-.6 0 1.2-2.5.6-4.5.6z"/>')];
 const ARROW = I('<path d="M5 12h14M13 6l6 6-6 6"/>');
 // the card carousel (g) is the default; values of removed variants (b, d, e) fall back to it
-const TOP = () => { const v = localStorage.getItem('bc-home-top'); return ['g', 'h', 'f', 'a', 'c'].includes(v) ? v : 'g'; };
+const TOP = () => { const v = localStorage.getItem('bc-home-top'); return ['g', 'h', 'i', 'f', 'a', 'c'].includes(v) ? v : 'g'; };
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)', ENTER = 'cubic-bezier(0.22, 1, 0.36, 1)', EXIT = 'cubic-bezier(0.4, 0, 0.2, 1)', reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* The lab's motion (Jarek, 10.12; lab-board's LabUI): children keyed with data-k glide from where they were to where they land,
@@ -138,7 +138,7 @@ export function initHome({ root, chrome, toast }) {
     const have = Math.min(S.balance, g.pts), pct = Math.floor((have / g.pts) * 100), miss = g.pts - have, done = miss <= 0;
     const step = done ? 'Możesz odebrać nagrodę' : S.balance ? `Brakuje ${fmt(miss)} pkt · ${NEXT[g.cat]}` : `Pierwsze punkty: ${NEXT[g.cat]}`;
     // B (Jarek, 10.12, closer to today's app): on the band itself, the name and a progress bar on the left, the photo in a circle on the right with the percent in a white disc
-    if (TOP() === 'g' || TOP() === 'h') return `<article class="hd-gc" data-k="${g.id}"><img src="${g.img}" alt="" draggable="false">`
+    if (TOP() === 'g' || TOP() === 'h' || TOP() === 'i') return `<article class="hd-gc" data-k="${g.id}"><img src="${g.img}" alt="" draggable="false">`
       + `<b class="hd-gc__pct${done ? ' is-done' : ''}" data-p="${pct}" aria-label="${done ? 'Cel osiągnięty' : `${pct}% celu`}"><i class="hd-gc__fill"></i>`
       + `<svg class="hd-gc__ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" class="f" stroke-dasharray="59.7" stroke-dashoffset="59.7"/></svg>`
       + `<span class="hd-gc__tick">${TICK}</span><span class="hd-gc__num" data-pct="${pct}">0%</span><span class="hd-gc__done">Gotowe</span></b></article>`;
@@ -255,7 +255,44 @@ export function initHome({ root, chrome, toast }) {
     ghCards().forEach((c, i) => { const d = Math.min(1, Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) / (c.offsetWidth + 12)); c.style.setProperty('--d', d.toFixed(3)); c.classList.toggle('is-front', d < 0.5); if (d < bd) { bd = d; best = i; } });
     if (best !== ghIdx) { ghIdx = best; setInfo(ghIdx, true); } [...ghDots.children].forEach((d, k) => d.classList.toggle('is-on', k === ghIdx)); }
   addEventListener('bc-home-deck', () => { if (TOP() === 'h' && !home.hidden) renderGoals(false); });
+  /* I (Jarek's Figma 99:5475): round photos on the rim of a big wheel (radius ~860 px, a goal every 17.5 degrees). Dragging turns the wheel,
+     so the photos travel along the arc, not sideways; let go, a soft spring settles it on the nearest goal (the flick's speed counts).
+     The sides dim and shrink a touch with their distance; the percent, the text and the dots follow the goal in front. */
+  const ciEl = document.createElement('div'); ciEl.className = 'hd-ci'; ciEl.hidden = true; goalsEl.before(ciEl);
+  const CI_R = 860, CI_STEP = 17.5 * Math.PI / 180, CI_D = 246, CI_PX = CI_R * Math.sin(CI_STEP);
+  let ciPos = 0, ciVel = 0, ciTarget = 0, ciRaf = 0, ciShown = -1;
+  const ciCards = () => [...ciEl.querySelectorAll('.hd-gc')];
+  function ciPaint() { const cs = ciCards(), n = cs.length; if (!n) return; const W = ciEl.clientWidth || 390;
+    cs.forEach((c, i) => { let rel = i - ciPos; if (n > 2) { rel = ((rel % n) + n) % n; if (rel > n / 2) rel -= n; }
+      const a = rel * CI_STEP, d = Math.min(1, Math.abs(rel));
+      const x = W / 2 + CI_R * Math.sin(a) - CI_D / 2, y = CI_R * (1 - Math.cos(a));
+      c.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${(1 - d * 0.08).toFixed(3)})`;
+      c.style.setProperty('--d', d.toFixed(3)); c.style.zIndex = String(10 - Math.round(d * 5)); c.classList.toggle('is-front', d < 0.5); });
+    const idx = ((Math.round(ciPos) % n) + n) % n;
+    if (idx !== ciShown) { const dir = ciShown < 0 ? 0 : 1; ciShown = idx; giIdx = -1; setInfo(idx, dir !== 0); [...dotsEl.children].forEach((dd, k) => dd.classList.toggle('is-on', k === idx)); } }
+  function ciSpring(now) { // a gently damped spring: soft, no bounce to speak of
+    const last = ciSpring.t || now, dt = Math.min(0.032, (now - last) / 1000); ciSpring.t = now;
+    const k = 120, c = 2 * Math.sqrt(k) * 0.92; ciVel += (-k * (ciPos - ciTarget) - c * ciVel) * dt; ciPos += ciVel * dt; ciPaint();
+    if (Math.abs(ciPos - ciTarget) < 0.0015 && Math.abs(ciVel) < 0.002) { ciPos = ciTarget; ciVel = 0; ciPaint(); ciRaf = 0; ciSpring.t = 0; return; }
+    ciRaf = requestAnimationFrame(ciSpring); }
+  function ciGo(target) { ciTarget = target; if (reduce) { ciPos = target; ciPaint(); return; } if (!ciRaf) { ciSpring.t = 0; ciRaf = requestAnimationFrame(ciSpring); } }
+  { let x0 = null, p0 = 0, hist = [];
+    ciEl.addEventListener('pointerdown', (e) => { cancelAnimationFrame(ciRaf); ciRaf = 0; ciVel = 0; x0 = e.clientX; p0 = ciPos; hist = [[performance.now(), e.clientX]]; try { ciEl.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ } });
+    ciEl.addEventListener('pointermove', (e) => { if (x0 === null) return; ciPos = p0 - (e.clientX - x0) / CI_PX; hist.push([performance.now(), e.clientX]); if (hist.length > 6) hist.shift(); ciPaint(); });
+    const end = () => { if (x0 === null) return; x0 = null; const [t0, xa] = hist[0], [t1, xb] = hist[hist.length - 1], v = t1 > t0 ? (xb - xa) / (t1 - t0) : 0;   // px per ms
+      const n = ciCards().length, aim = ciPos - (v * 140) / CI_PX; let tgt = Math.round(aim); if (n < 2) tgt = Math.round(p0); if (n === 2 || n > 2) tgt = Math.max(Math.round(p0) - 1, Math.min(Math.round(p0) + 1, tgt));
+      if (n === 2) tgt = Math.max(0, Math.min(1, tgt)); ciVel = -(v * 1000) / CI_PX * 0.6; ciGo(tgt); };
+    ciEl.addEventListener('pointerup', end); ciEl.addEventListener('pointercancel', end);
+    dotsEl.addEventListener('click', (e) => { if (TOP() !== 'i') return; const k = [...dotsEl.children].indexOf(e.target), n = ciCards().length; if (k < 0) return;
+      const cur = ((Math.round(ciPos) % n) + n) % n; let step = k - cur; if (n > 2 && Math.abs(step) > n / 2) step -= Math.sign(step) * n; ciGo(Math.round(ciPos) + step); }); }
   function renderGoals(animate, fresh) {
+    ciEl.hidden = TOP() !== 'i';
+    if (TOP() === 'i') { geEl.hidden = true; ghEl.hidden = true; goalsEl.classList.remove('hd-goals--g'); const L = goalsNow(); ciEl.innerHTML = L.map(goalCard).join('');
+      dotsEl.innerHTML = L.length > 1 ? L.map(() => '<i></i>').join('') : ''; if (giEl.previousElementSibling !== ciEl) ciEl.after(giEl); giEl.hidden = false;
+      if (fresh) { const k = Math.max(0, S.goals.indexOf(fresh)); ciShown = -1; ciPaint(); ciGo(k); } else { ciPos = ciTarget = 0; ciVel = 0; ciShown = -1; }
+      requestAnimationFrame(() => { ciPaint(); fillRings(ciEl, animate || !!fresh);
+        requestAnimationFrame(() => $$('.hd-gc__pct', ciEl).forEach((m) => { const p = +m.dataset.p; m.style.setProperty('--p', `${p}%`); const f = m.querySelector('.hd-gc__ring .f'); if (f) f.style.strokeDashoffset = (59.7 * (1 - p / 100)).toFixed(1); })); });
+      $h('[data-count]').textContent = L.length > 1 ? ` · ${L.length}` : ''; return; }
     goalsEl.classList.toggle('hd-goals--g', TOP() === 'g'); giEl.hidden = TOP() !== 'g'; ghEl.hidden = TOP() !== 'h';
     if (TOP() !== 'h' && giEl.previousElementSibling !== goalsEl) goalsEl.after(giEl);
     if (TOP() === 'h') { geEl.hidden = true; const L = goalsNow(), mode = DECK(); ghEl.dataset.deck = mode;
@@ -355,11 +392,11 @@ export function initHome({ root, chrome, toast }) {
   const BAL = () => localStorage.getItem('bc-home-bal') || 'a';
   function applyBal() { const v = BAL(); home.classList.toggle('hd-bal--line', v === 'b' || v === 'c'); home.classList.toggle('hd-bal--card', v === 'c'); }
   addEventListener('bc-home-bal', applyBal); applyBal();
-  function applyTop() { const t = TOP(), d = document.documentElement; home.classList.toggle('hd--b', t === 'b' || t === 'd'); home.classList.toggle('hd--d', t === 'd'); home.classList.toggle('hd--c', t === 'c'); home.classList.toggle('hd--e', t === 'e'); home.classList.toggle('hd--f', t === 'f'); home.classList.toggle('hd--g', t === 'g'); home.classList.toggle('hd--h', t === 'h');
+  function applyTop() { const t = TOP(), d = document.documentElement; home.classList.toggle('hd--b', t === 'b' || t === 'd'); home.classList.toggle('hd--d', t === 'd'); home.classList.toggle('hd--c', t === 'c'); home.classList.toggle('hd--e', t === 'e'); home.classList.toggle('hd--f', t === 'f'); home.classList.toggle('hd--g', t === 'g'); home.classList.toggle('hd--h', t === 'h'); home.classList.toggle('hd--i', t === 'i');
     d.classList.toggle('on-home-light', (t === 'c' || t === 'h') && !home.hidden); if (!home.hidden) { if (chrome) chrome(t === 'c' || t === 'h'); renderGoals(false); dots.size(); } }
   addEventListener('bc-home-top', applyTop); addEventListener('storage', (e) => { if (e.key === 'bc-home-top') applyTop(); });
   // every entry re-reads the dashboard's variants, so a setting changed while away (another tab, the panel, a comparison) is honoured
-  const open = () => { ghIdx = 0; home.style.setProperty('--sy', '0'); renderFast(); applyMark(); applyDrawer(); applyPromo(); applyBal(); renderPartners(); renderHow(); document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); home.classList.toggle('hd--f', TOP() === 'f'); home.classList.toggle('hd--g', TOP() === 'g'); home.classList.toggle('hd--h', TOP() === 'h'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c' || TOP() === 'h'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
+  const open = () => { ghIdx = 0; home.style.setProperty('--sy', '0'); renderFast(); applyMark(); applyDrawer(); applyPromo(); applyBal(); renderPartners(); renderHow(); document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); home.classList.toggle('hd--f', TOP() === 'f'); home.classList.toggle('hd--g', TOP() === 'g'); home.classList.toggle('hd--h', TOP() === 'h'); home.classList.toggle('hd--i', TOP() === 'i'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c' || TOP() === 'h'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
   const api = {
     // goals given = someone who just joined (0 points); none = someone who logs in and already collects
     show(goals) { if (goals && goals.length) S = { balance: 0, expiring: 0, goals: goals.map((g) => g.id), cat: '' }; else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };

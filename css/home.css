@@ -609,3 +609,22 @@ html.on-home.on-home-light:not(.in-frame) .hd--h ~ * { }
 .hd-boxed .hd-drawer > .hd-sec.hd-fastgrey { margin: 0; background: #F4F3F0; }
 /* "Może Ci się spodobać": more air between the category chips and the rewards */
 .hd .hd-rew { margin-top: 18px; }
+
+/* ---------- top variant I (Jarek's Figma 99:5475): round photos on the rim of a big wheel ---------- */
+.hd--i .hd-hero { position: sticky; top: 0; z-index: 0; overflow: hidden; padding: calc(var(--safe-top) + 10px) 34px 40px; }
+.hd--i .hd-goalsec > .hd-head, .hd--i .hd-goals { display: none; }
+.hd--i .hd-goalsec { margin-top: 15px; }
+.hd--i .hd-drawer { margin-top: -28px; padding-top: 44px; }
+.hd--i .hd-bal__hist { background: none; padding: 8px 0 8px 8px; }
+.hd-ci { position: relative; height: 262px; margin: 0 -34px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.hd-ci .hd-gc { position: absolute; left: 0; top: 0; width: 246px; height: 246px; flex: none; will-change: transform; transform-origin: 50% 50%; }
+.hd-ci .hd-gc img { border-radius: 50%; opacity: 1; filter: brightness(calc(1 - var(--d, 0) * 0.5)) saturate(calc(1 - var(--d, 0) * 0.3)); }
+.hd-ci .hd-gc__pct { left: 219px; top: 189px; right: auto; bottom: auto; transform: translate(-50%, -50%) scale(calc(1 - var(--d, 0) * 0.3)); opacity: calc(1 - var(--d, 0) * 2.4); transition: none; }
+.hd--i .hd-gi { margin: 18px 27px 0; }
+.hd--i .hd-dots { margin-top: 22px; gap: 5px; }
+.hd--i .hd-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.24); cursor: pointer; }
+.hd--i .hd-dots i.is-on { width: 5px; background: #FFFFFF; }
+@supports (animation-timeline: scroll()) {
+  .hd--i .hd-hero > :not(.hd-dotsbg) { animation: hd-recede linear both; animation-timeline: scroll(nearest block); animation-range: 0 520px; }
+  .hd--i .hd-dotsbg { animation: hd-fade linear both; animation-timeline: scroll(nearest block); animation-range: 0 360px; }
+}
