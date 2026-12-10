@@ -390,10 +390,12 @@ html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-fr
 .hd .hd-ge__step.is-done .hd-tick { width: 24px; height: 24px; margin: 0; }
 
 /* ---------- adding a reward: the button pops and the tick draws itself (Jarek, 10.12) ---------- */
-@keyframes hd-pop { 0% { transform: scale(1); } 35% { transform: scale(1.22); } 70% { transform: scale(0.94); } 100% { transform: scale(1); } }
+/* the pop uses the separate 'scale' property: the button is centred with transform: translateY(-50%), which a transform keyframe would wipe
+   (Jarek, 10.12: the tick jumped down and back); subtle on purpose: the tick drawing itself is the moment */
+@keyframes hd-pop { 0% { scale: 1; } 40% { scale: 1.06; } 100% { scale: 1; } }
 @keyframes hd-draw { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
 @keyframes hd-ring { from { box-shadow: 0 0 0 0 rgba(255, 95, 0, 0.45); } to { box-shadow: 0 0 0 12px rgba(255, 95, 0, 0); } }
-.hd .gt.is-just .gt__add { animation: hd-pop 520ms cubic-bezier(0.3, 1.4, 0.5, 1), hd-ring 620ms ease-out; }
+.hd .gt.is-just .gt__add { animation: hd-pop 420ms cubic-bezier(0.22, 1, 0.36, 1); }
 .hd .gt.is-just .gt__add .t path { stroke-dasharray: 20; animation: hd-draw 380ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .hd .gt.is-just .hd-state svg path { stroke-dasharray: 20; animation: hd-draw 380ms 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 
@@ -573,3 +575,27 @@ html.on-home.on-home-light:not(.in-frame) .hd--h ~ * { }
 @media (prefers-reduced-motion: reduce) { :is(.hd--b, .hd--e, .hd--f, .hd--g) .hd-hero > :not(.hd-dotsbg) { animation: none; } }
 /* G's side cards: follow the scroll frame by frame, no lagging transition */
 .hd-gc { transition: none; }
+
+/* ---------- the motion inside H's dark card (Jarek, 10.12) ---------- */
+/* the mark sits inside the pill's rounded end, the same air on every side, and pops in when its card lands */
+.hd-gh .hd-gc__pct { right: 16px; transform: translateY(-50%) scale(1); transition: opacity 240ms 160ms, transform 460ms 160ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.hd-gh .hd-gc:not(.is-front) .hd-gc__pct { opacity: 0; transform: translateY(-50%) scale(0.8); transition-delay: 0ms; }
+/* A: the deck - the card coming forward settles with a touch of spring; the ones going back glide */
+.hd-gh[data-deck="a"] .hd-gh__stack .hd-gc { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms; }
+.hd-gh[data-deck="a"] .hd-gh__stack .hd-gc.is-front { transition: transform 620ms cubic-bezier(0.3, 1.25, 0.6, 1), opacity 300ms; }
+.hd-gh[data-deck="a"] .hd-gh__stack.is-drag .hd-gc { transition: none; }
+.hd-gh .hd-gh__stack .hd-gc:not(.is-front) img { filter: brightness(0.4) saturate(0.65); }
+.hd-gh .hd-gh__stack .hd-gc img { transition: filter 480ms cubic-bezier(0.22, 1, 0.36, 1); }
+/* B: a strip inside the card */
+.hd-gh[data-deck="b"] .hd-gh__stack { cursor: auto; }
+.hd-gh__strip { display: flex; gap: 12px; height: 175px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 36px; scrollbar-width: none; cursor: grab; }
+.hd-gh__strip::-webkit-scrollbar { display: none; }
+.hd-gh__strip.is-dragging { scroll-snap-type: none; cursor: grabbing; }
+.hd-gh .hd-gh__strip .hd-gc { position: relative; left: auto; flex: 0 0 270px; scroll-snap-align: center; transform: scale(calc(1 - var(--d, 0) * 0.08)) !important; transition: none; }
+.hd-gh .hd-gh__strip .hd-gc img { filter: brightness(calc(1 - var(--d, 0) * 0.55)); transition: none; }
+/* C: a window the photos pass through */
+.hd-gh__win { position: absolute; left: 21px; top: 0; width: 300px; height: 175px; border-radius: 999px; overflow: hidden; isolation: isolate; }
+.hd-gh .hd-gh__win .hd-gc { left: 0; width: 100%; transform-origin: 50% 50%; transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hd-gh .hd-gh__stack.is-drag .hd-gh__win .hd-gc { transition: none; }
+.hd-gh .hd-gh__win .hd-gc img { border-radius: 0; filter: brightness(calc(1 - var(--shade, 0))); transition: filter 520ms; }
+.hd-gh .hd-gh__win .hd-gc:not(.is-front) img { filter: brightness(calc(1 - var(--shade, 0))); }

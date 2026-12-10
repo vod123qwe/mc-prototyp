@@ -94,7 +94,8 @@ function tick() { const api = bc(); if (!api) return; let w = ''; try { w = api.
 frame.addEventListener('load', () => { where = ''; lastSections = ''; renderMap(); tick(); });
 setInterval(tick, 400); renderMap(); renderScreen();
 
-$('#restart').addEventListener('click', () => { if (cmp) return startCmp(cmp.id); frame.src = 'index.html?app=1&r=' + Date.now(); });
+// refresh: reload the phone(s) and stay on the same screen (app.js restores it after a reload)
+$('#restart').addEventListener('click', () => { [frame, frameB].forEach((f) => { try { if (f.src !== 'about:blank' && f.contentWindow) f.contentWindow.location.reload(); } catch (e) { /* not loaded */ } }); });
 
 /* ---------- one hover background that glides between the items (Jarek, 09.12) ---------- */
 const sideBody = $('.side__body'), hl = document.createElement('i');

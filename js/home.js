@@ -219,25 +219,50 @@ export function initHome({ root, chrome, toast }) {
   const ghEl = document.createElement('div'); ghEl.className = 'hd-gh'; ghEl.hidden = true; $h('.hd-goalsec').appendChild(ghEl);
   ghEl.innerHTML = '<small class="hd-gh__lbl">Twoje nagrody</small><div class="hd-gh__stack"></div><div class="hd-gh__dots" aria-hidden="true"></div>';
   const ghStack = $('.hd-gh__stack', ghEl), ghDots = $('.hd-gh__dots', ghEl); let ghIdx = 0;
-  function ghLayout(drag = 0) { const cs = [...ghStack.children], n = cs.length;
-    cs.forEach((c, i) => { let rel = (i - ghIdx + n) % n; if (rel > n / 2) rel -= n; if (n === 2 && rel !== 0) rel = 1;
-      const front = rel === 0, x = front ? drag : rel * 34 + drag * 0.2, s = front ? 1 : 0.9, r = front ? drag * 0.025 : 0;
-      c.style.transform = `translateX(${x.toFixed(1)}px) scale(${s}) rotate(${r.toFixed(2)}deg)`; c.style.zIndex = front ? 3 : 2 - Math.min(2, Math.abs(rel));
-      c.classList.toggle('is-front', front); c.classList.toggle('is-off', Math.abs(rel) > 1); });
+  /* the motion inside the dark card in three ways (panel > Ekran, Jarek 10.12: "make it really well done"):
+     A a deck - the front pill is tossed aside and tucks behind, the next one comes forward with a soft settle, the mark pops in when it lands;
+     B a strip - the pills scroll inside the card and settle in the centre, the sides smaller and dimmer;
+     C a window - the pill stays put and the photos pass through it: the new one slides in at full speed, the old one drifts slower and darkens */
+  const DECK = () => localStorage.getItem('bc-home-deck') || 'a';
+  const ghCards = () => [...ghStack.querySelectorAll('.hd-gc')];
+  function relOf(i, n, drag) { let rel = (i - ghIdx + n) % n; if (rel > n / 2) rel -= n; if (n === 2 && rel !== 0) rel = drag > 0 ? -1 : 1; return rel; }
+  function ghLayout(drag = 0) { const mode = DECK(), cs = ghCards(), n = cs.length; if (mode === 'b') return;
+    cs.forEach((c, i) => { const rel = relOf(i, n, drag), front = rel === 0; let t, z;
+      if (mode === 'c') { const W = 300, inc = !front && drag !== 0 && Math.sign(rel) === -Math.sign(drag);
+        t = `translateX(${(front ? drag * 0.32 : rel * W + drag).toFixed(1)}px)`; z = front ? 2 : inc ? 3 : 1;
+        c.style.setProperty('--shade', front ? Math.min(0.5, (Math.abs(drag) / 300) * 0.5).toFixed(3) : 0); c.classList.toggle('is-off', false); }
+      else { const x = front ? drag : rel * 30 + drag * 0.16, s = front ? 1 : 0.88, r = front ? drag * 0.03 : 0;
+        t = `translateX(${x.toFixed(1)}px) scale(${s}) rotate(${r.toFixed(2)}deg)`; z = front ? 3 : 2 - Math.min(2, Math.abs(rel)); c.classList.toggle('is-off', Math.abs(rel) > 1); }
+      c.style.transform = t; c.style.zIndex = z; c.classList.toggle('is-front', front); });
     [...ghDots.children].forEach((d, k) => d.classList.toggle('is-on', k === ghIdx)); }
-  function ghGo(i) { const n = ghStack.children.length; if (n < 2) { ghLayout(0); return; } ghIdx = (i + n) % n; ghLayout(0); setInfo(ghIdx, true); }
-  { let x0 = null, dx = 0, id = 0;
-    ghStack.addEventListener('pointerdown', (e) => { x0 = e.clientX; dx = 0; id = e.pointerId; ghStack.classList.add('is-drag'); try { ghStack.setPointerCapture(id); } catch (err) { /* old browsers */ } });
-    ghStack.addEventListener('pointermove', (e) => { if (x0 === null) return; dx = e.clientX - x0; ghLayout(dx * 0.9); });
-    const end = () => { if (x0 === null) return; x0 = null; ghStack.classList.remove('is-drag'); if (Math.abs(dx) > 56) ghGo(ghIdx + (dx < 0 ? 1 : -1)); else ghLayout(0); };
+  function ghGo(i, dir) { const n = ghCards().length; if (n < 2) { ghLayout(0); return; } const mode = DECK();
+    if (mode === 'b') { const c = ghCards()[(i + n) % n]; if (c) { const st = ghStack.firstElementChild; st.scrollTo({ left: c.offsetLeft - (st.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }); } return; }
+    const leaving = ghStack.querySelector('.hd-gc.is-front'); ghIdx = (i + n) % n;
+    if (mode === 'c' && n === 2) { /* the other photo enters from the side the finger pushed to */ const inc = ghCards()[ghIdx]; inc.style.transition = 'none'; inc.style.transform = `translateX(${dir * 300}px)`; inc.getBoundingClientRect(); inc.style.transition = ''; }
+    ghLayout(0); setInfo(ghIdx, true);
+    if (mode === 'a' && leaving && !reduce) { const rest = leaving.style.transform; leaving.style.zIndex = 4; leaving.style.transition = 'transform 230ms cubic-bezier(0.4, 0, 1, 1)';
+      leaving.style.transform = `translateX(${-dir * 240}px) rotate(${-dir * 8}deg) scale(0.95)`;
+      setTimeout(() => { leaving.style.zIndex = 1; leaving.style.transition = ''; leaving.style.transform = rest; }, 230); }
+    if (mode === 'c' && leaving) { leaving.style.setProperty('--shade', '0.5'); setTimeout(() => leaving.style.setProperty('--shade', '0'), 520); } }
+  { let x0 = null, dx = 0;
+    ghStack.addEventListener('pointerdown', (e) => { if (DECK() === 'b') return; x0 = e.clientX; dx = 0; ghStack.classList.add('is-drag'); try { ghStack.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ } });
+    ghStack.addEventListener('pointermove', (e) => { if (x0 === null) return; dx = e.clientX - x0; ghLayout(DECK() === 'c' ? dx : dx * 0.9); });
+    const end = () => { if (x0 === null) return; x0 = null; ghStack.classList.remove('is-drag'); if (Math.abs(dx) > 56) { const dir = dx < 0 ? 1 : -1; ghGo(ghIdx + dir, dir); } else ghLayout(0); };
     ghStack.addEventListener('pointerup', end); ghStack.addEventListener('pointercancel', end);
-    ghDots.addEventListener('click', (e) => { const k = [...ghDots.children].indexOf(e.target); if (k >= 0 && k !== ghIdx) ghGo(k); }); }
+    ghDots.addEventListener('click', (e) => { const k = [...ghDots.children].indexOf(e.target); if (k >= 0 && k !== ghIdx) ghGo(k, k > ghIdx ? 1 : -1); }); }
+  // B: the strip follows the native scroll; the nearest card is the front one
+  function stripFx() { const st = ghStack.firstElementChild; if (!st) return; const mid = st.scrollLeft + st.clientWidth / 2; let best = 0, bd = 9;
+    ghCards().forEach((c, i) => { const d = Math.min(1, Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) / (c.offsetWidth + 12)); c.style.setProperty('--d', d.toFixed(3)); c.classList.toggle('is-front', d < 0.5); if (d < bd) { bd = d; best = i; } });
+    if (best !== ghIdx) { ghIdx = best; setInfo(ghIdx, true); } [...ghDots.children].forEach((d, k) => d.classList.toggle('is-on', k === ghIdx)); }
+  addEventListener('bc-home-deck', () => { if (TOP() === 'h' && !home.hidden) renderGoals(false); });
   function renderGoals(animate, fresh) {
     goalsEl.classList.toggle('hd-goals--g', TOP() === 'g'); giEl.hidden = TOP() !== 'g'; ghEl.hidden = TOP() !== 'h';
     if (TOP() !== 'h' && giEl.previousElementSibling !== goalsEl) goalsEl.after(giEl);
-    if (TOP() === 'h') { geEl.hidden = true; const L = goalsNow(); ghStack.innerHTML = L.map(goalCard).join('');
+    if (TOP() === 'h') { geEl.hidden = true; const L = goalsNow(), mode = DECK(); ghEl.dataset.deck = mode;
+      ghStack.innerHTML = mode === 'b' ? `<div class="hd-gh__strip">${L.map(goalCard).join('')}</div>` : mode === 'c' ? `<div class="hd-gh__win">${L.map(goalCard).join('')}</div>` : L.map(goalCard).join('');
+      if (mode === 'b') { const st = ghStack.firstElementChild; dragScroll(st); let raf = 0; st.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; stripFx(); }); }, { passive: true }); }
       ghDots.innerHTML = L.length > 1 ? L.map(() => '<i></i>').join('') : ''; if (fresh) ghIdx = Math.max(0, S.goals.indexOf(fresh)); ghIdx = Math.min(ghIdx, Math.max(0, L.length - 1));
-      ghEl.insertBefore(giEl, ghDots); giEl.hidden = false; giIdx = -1; ghLayout(0); setInfo(ghIdx, !!fresh); fillRings(ghStack, animate || !!fresh);
+      ghEl.insertBefore(giEl, ghDots); giEl.hidden = false; giIdx = -1; if (mode === 'b') { ghIdx = 0; requestAnimationFrame(stripFx); } else ghLayout(0); setInfo(ghIdx, !!fresh); fillRings(ghStack, animate || !!fresh);
       requestAnimationFrame(() => requestAnimationFrame(() => $$('.hd-gc__pct', ghStack).forEach((m) => { const p = +m.dataset.p; m.style.setProperty('--p', `${p}%`); const f = m.querySelector('.hd-gc__ring .f'); if (f) f.style.strokeDashoffset = (59.7 * (1 - p / 100)).toFixed(1); })));
       $h('[data-count]').textContent = L.length > 1 ? ` · ${L.length}` : ''; return; }
     if (TOP() === 'g') { requestAnimationFrame(() => { giIdx = -1; gcFx(); if (giIdx < 0) setInfo(0, false);
@@ -332,7 +357,7 @@ export function initHome({ root, chrome, toast }) {
     d.classList.toggle('on-home-light', (t === 'c' || t === 'h') && !home.hidden); if (!home.hidden) { if (chrome) chrome(t === 'c' || t === 'h'); renderGoals(false); dots.size(); } }
   addEventListener('bc-home-top', applyTop); addEventListener('storage', (e) => { if (e.key === 'bc-home-top') applyTop(); });
   // every entry re-reads the dashboard's variants, so a setting changed while away (another tab, the panel, a comparison) is honoured
-  const open = () => { home.style.setProperty('--sy', '0'); renderFast(); applyMark(); applyDrawer(); applyPromo(); applyBal(); renderPartners(); renderHow(); document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); home.classList.toggle('hd--f', TOP() === 'f'); home.classList.toggle('hd--g', TOP() === 'g'); home.classList.toggle('hd--h', TOP() === 'h'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c' || TOP() === 'h'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
+  const open = () => { ghIdx = 0; home.style.setProperty('--sy', '0'); renderFast(); applyMark(); applyDrawer(); applyPromo(); applyBal(); renderPartners(); renderHow(); document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); home.classList.toggle('hd--f', TOP() === 'f'); home.classList.toggle('hd--g', TOP() === 'g'); home.classList.toggle('hd--h', TOP() === 'h'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c' || TOP() === 'h'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
   const api = {
     // goals given = someone who just joined (0 points); none = someone who logs in and already collects
     show(goals) { if (goals && goals.length) S = { balance: 0, expiring: 0, goals: goals.map((g) => g.id), cat: '' }; else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };

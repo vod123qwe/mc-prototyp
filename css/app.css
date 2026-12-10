@@ -1330,3 +1330,10 @@ html.is-brand, html.is-brand body, html.is-brand .app { background: #FFFFFF; }
 
 /* the corner hold opens the panel: no iOS callout or text selection in the way */
 .app { -webkit-touch-callout: none; }
+
+/* the phone panel's refresh, next to the title */
+.mp__head { grid-template-columns: 1fr auto; }
+.mp__head > .mp__grab, .mp__head > .mp__tabs { grid-column: 1 / -1; }
+.mp__reload { align-self: center; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px 0 11px; border-radius: 999px; background: var(--mp-surface, #F1F0EE); color: var(--mp-ink, #141413); font: 700 0.8125rem/1 var(--font-sans); }
+.mp__reload svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mp__reload:active { transform: scale(0.96); }

@@ -568,3 +568,10 @@ window.__bc = {
     setTimeout(() => { if (area === 'join') { el.dataset.j2 = sub === 'data' ? 'data' : 'bank'; showStep(sub === 'data' ? 2 : +sub); } else if (el._jump) el._jump(sub); }, 60);
   },
 };
+
+// A reload - the panel's button, the browser's, pull-to-refresh, the desktop's refresh - comes back to the same screen (Jarek, 10.12).
+// Each phone of the desktop comparison keeps its own place (keyed by its frame).
+{ const K = 'bc-where:' + ((window.frameElement && window.frameElement.id) || 'top');
+  addEventListener('pagehide', () => { try { sessionStorage.setItem(K, window.__bc.where()); } catch (e) { /* private mode */ } });
+  const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], back = sessionStorage.getItem(K);
+  if (back && nav && nav.type === 'reload') setTimeout(() => { try { window.__bc.go(back); } catch (e) { /* a screen that no longer exists */ } }, 350); }

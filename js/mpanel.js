@@ -15,7 +15,7 @@ export function createMobilePanel({ onOpen, onClose } = {}) {
   root.innerHTML = `<div class="mp__scrim" data-mp-close></div>
     <section class="mp__card" role="dialog" aria-modal="true" aria-label="Panel prototypu">
       <header class="mp__head"><span class="mp__grab" aria-hidden="true"></span>
-        <div class="mp__title"><b>Bezcenne Chwile</b><small>Prototyp aplikacji</small></div>
+        <div class="mp__title"><b>Bezcenne Chwile</b><small>Prototyp aplikacji</small></div><button type="button" class="mp__reload" data-mp-reload aria-label="Odśwież ten ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v3.8h-3.8"/></svg><span>Odśwież</span></button>
         <div class="mp__tabs" role="tablist"><span class="mp__thumb"></span>
           <button type="button" role="tab" data-mp-tab="map">Mapa</button><button type="button" role="tab" data-mp-tab="screen">Ekran<span class="mp__n"></span></button></div></header>
       <div class="mp__body"><div class="mp__pane" data-mp-pane="map"></div><div class="mp__pane" data-mp-pane="screen" hidden></div></div>
@@ -64,6 +64,7 @@ export function createMobilePanel({ onOpen, onClose } = {}) {
   const closeThen = (fn) => close(() => setTimeout(fn, 40));
 
   root.addEventListener('click', (e) => {
+    if (e.target.closest('[data-mp-reload]')) return location.reload();   // comes back to this screen (app.js keeps it)
     if (e.target.closest('[data-mp-close]')) return close();
     const t = e.target.closest('[data-mp-tab]'); if (t) return setTab(t.dataset.mpTab);
     const go = e.target.closest('[data-go]'); if (go) return closeThen(() => bc().go(go.dataset.go));
