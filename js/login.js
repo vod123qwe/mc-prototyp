@@ -316,7 +316,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   document.addEventListener('keydown', (e) => { if (sheet.hidden || current() !== 'pin') return; if (/^\d$/.test(e.key)) { e.preventDefault(); pinKey(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); pinKey('del'); } });
 
   /* ---------- after logging in: the cover closes and the dashboard becomes the new root ---------- */
-  function finish(txt, kind) { closeBio(); home && home.show(); close(); setTimeout(() => { chrome && chrome(true); if (txt) toast(txt, kind); }, 40); }
+  function finish(txt, kind) { closeBio(); home && home.show(); close(); setTimeout(() => { chrome && chrome(false); if (txt) toast(txt, kind); }, 40); }
   /* a card not in the programme: a decision, not a mistake, so it gets a sheet with the card it is about */
   function openNotice() { $('.lg-notice__visual', notice).innerHTML = cardThumb(S.card.slice(-4)); notice.classList.add('is-open'); notice.setAttribute('aria-hidden', 'false'); }
   function closeNotice() { notice.classList.remove('is-open'); notice.setAttribute('aria-hidden', 'true'); }

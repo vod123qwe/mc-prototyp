@@ -8,12 +8,13 @@ export const MAP = [
   { area: 'home', title: 'Po zalogowaniu', items: [['home', 'Pulpit']] },
 ];
 // states that follow from what you type on the screen
-export const HINTS = { 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1 nie rozpoznajemy, 2 bank spoza programu, 3 karta Mastercard spoza programu (propozycja zamówienia innej), 4 to nie jest karta Mastercard, 6 karta już w programie z banku (uzupełnij dane), 5 i 7–9 karta bierze udział.',
+export const HINTS = { 'home': 'Punkty to jedno saldo: procent przy celu mówi, ile nagrody saldo już pokrywa. Plus przy nagrodzie dodaje ją do celów.', 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1 nie rozpoznajemy, 2 bank spoza programu, 3 karta Mastercard spoza programu (propozycja zamówienia innej), 4 to nie jest karta Mastercard, 6 karta już w programie z banku (uzupełnij dane), 5 i 7–9 karta bierze udział.',
   'join-data': 'Pojawia się po karcie zaczynającej się od 6: bank dodał ją do programu, brakuje konta w aplikacji.',
   'login-complete': 'Pojawia się po zalogowaniu kartą zaczynającą się od 6 (albo po wyborze „Karta z banku, bez konta”).',
   'join-3': 'Bez wybranego celu przycisk podpowiada, czego brakuje. Wybrane cele trafiają na pulpit.' };
 // states to play on a screen (Jarek, 09.12): a click puts sample data in and shows the answer on the phone
 export const STATES = {
+  'home': [['points', 'Z punktami, dwa cele'], ['fresh', 'Nowa osoba, 0 pkt'], ['reached', 'Cel osiągnięty']],
   'login-main': [['card-ok', 'Poprawne dane'], ['card-badnum', 'Zły numer karty'], ['card-mismatch', 'Dane się nie zgadzają'], ['card-notin', 'Karta spoza programu'],
     ['card-factory', 'Karta z banku, bez konta'], ['card-locked', 'Za dużo prób'], ['card-empty', 'Puste pola']],
   'login-mail': [['mail-ok', 'Poprawne dane'], ['mail-bad', 'Zły adres e-mail'], ['mail-empty', 'Puste pola']],

@@ -518,10 +518,10 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
 
 /* ---------------- Login with the Karta / E-mail switch (js/login.js): demo keypad, date wheel, scan, code, Face ID or PIN ---------------- */
 const chromeLight = (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); };
-const homeP = import('./home.js').then(({ initHome }) => initHome({ root: $('#login').parentElement, chrome: chromeLight }));
+const homeP = import('./home.js').then(({ initHome }) => initHome({ root: $('#login').parentElement, chrome: chromeLight, toast }));
 import('./join.js').then(({ initJoin, initJoinRest, initWelcome }) => { initJoin({ sheet: $('#join'), next: () => showStep(2), toast });
-  initWelcome({ sheet: $('#join'), go: showStep, finish: (goals) => homeP.then((h) => { h.show(goals); dismissSheet(); setTimeout(() => { chromeLight(true); toast('Gotowe. Twój cel jest na pulpicie.'); }, 40); }) });
-  initJoinRest({ sheet: $('#join'), go: showStep, toast, finish: (goals) => homeP.then((h) => { h.show(goals); dismissSheet(); setTimeout(() => { chromeLight(true); toast(goals.length === 1 ? 'Gotowe. Twój cel jest na pulpicie.' : 'Gotowe. Twoje cele są na pulpicie.'); }, 40); }) }); }).catch((e) => console.warn('join module unavailable', e));
+  initWelcome({ sheet: $('#join'), go: showStep, finish: (goals) => homeP.then((h) => { h.show(goals); dismissSheet(); setTimeout(() => { chromeLight(false); toast('Gotowe. Twój cel jest na pulpicie.'); }, 40); }) });
+  initJoinRest({ sheet: $('#join'), go: showStep, toast, finish: (goals) => homeP.then((h) => { h.show(goals); dismissSheet(); setTimeout(() => { chromeLight(false); toast(goals.length === 1 ? 'Gotowe. Twój cel jest na pulpicie.' : 'Gotowe. Twoje cele są na pulpicie.'); }, 40); }) }); }).catch((e) => console.warn('join module unavailable', e));
 import('./waves.js').then(({ initWaves }) => initWaves({ onb, app })).catch((e) => console.warn('waves unavailable', e));
 Promise.all([import('./login.js'), homeP]).then(([{ initLogin }, home]) => initLogin({ home, sheet: $('#login'), toJoin: (d8) => { presentSheet('join'); if (d8) setTimeout(() => { const j = $('#join'); if (j._prefill) j._prefill(d8); }, 80); }, toast, close: dismissSheet, chrome: (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : '#141413'); } })).catch((e) => console.warn('login module unavailable', e));
 
@@ -534,7 +534,7 @@ window.__bc = {
     const lg = $('#login'); if (openSheet === lg) return 'login-' + (lg._where ? lg._where() : 'main');
     return 'onb-' + idx;
   },
-  state(id, key) { const [area, sub] = id.split(/-(.+)/), el = $('#' + (area === 'join' ? 'join' : 'login')); if (!el) return;
+  state(id, key) { const [area, sub] = id.split(/-(.+)/), el = $('#' + (area === 'join' ? 'join' : 'login')); if (area === 'home') { homeP.then((h) => { h.state(key); chromeLight(false); }); return; } if (!el) return;
     if (area !== 'join') return el._state && el._state(key);
     if (sub === '1' && el._state1) el._state1(key); else if (sub === 'data' && el._stateData) el._stateData(key); else if (sub === '3' && el._state3) el._state3(key); },
   demo() { this.go('login-main'); setTimeout(() => { const el = $('#login'); if (el._demo) el._demo(); }, 160); },
@@ -542,7 +542,7 @@ window.__bc = {
     const [area, sub] = id.split(/-(.+)/);
     homeP.then((h) => { const el = document.querySelector('.lg-home'); if (area !== 'home' && el && !el.hidden) h.hide(); });
     if (area === 'onb') { if (openSheet) dismissSheet(); if (sub === 'intro') { playIntro(); return; } goTo(+sub); return; }
-    if (area === 'home') { if (openSheet) dismissSheet(); homeP.then((h) => { h.show(); chromeLight(true); }); return; }
+    if (area === 'home') { if (openSheet) dismissSheet(); homeP.then((h) => { h.show(); chromeLight(false); }); return; }   // the dashboard opens on a dark band
     const sheetId = area === 'join' ? 'join' : 'login', el = $('#' + sheetId);
     if (openSheet !== el) presentSheet(sheetId);
     // the screen resets itself when it opens (a MutationObserver), so the jump waits a moment
