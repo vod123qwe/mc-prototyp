@@ -28,7 +28,7 @@ export function initWaves({ onb, app }) {
     // colour: white (default) or the brand's red -> orange -> yellow across the top (Jarek, 09.12)
     let ink = light ? 'rgba(20,20,19,0.46)' : 'rgba(246,242,236,0.38)';
     // a touch stronger on the plain dark onboarding ("Bez zdjęcia", Jarek, 09.12)
-    const plain = !light && (localStorage.getItem('bc-preset-v2') || 'poswiata') === 'poswiata';
+    const plain = !light && (localStorage.getItem('bc-preset-v2') || 'zdjecie') === 'poswiata';
     if ((localStorage.getItem('bc-waves-c') || 'brand') === 'brand') { const g = ctx.createLinearGradient(0, 0, W, H * 0.45), a = light ? 0.85 : plain ? 1 : 0.75;
       g.addColorStop(0, `rgba(235,0,27,${a})`); g.addColorStop(0.5, `rgba(255,95,0,${a})`); g.addColorStop(1, `rgba(247,158,27,${a})`); ink = g; }
     ctx.strokeStyle = ink; ctx.lineWidth = plain ? 3.2 : 2.1;   /* plain dark: stronger again (Jarek, 10.12) */ ctx.lineCap = 'round'; ctx.setLineDash([0.01, 5]);

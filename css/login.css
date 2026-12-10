@@ -1505,3 +1505,7 @@ input::-ms-reveal, input::-ms-clear { display: none; width: 0; height: 0; }
 .lg-switch--segment .lg-switch__ic svg { width: 18px; height: 18px; }
 .lg-switch--tiles { margin: 4px 0 6px; }
 .lg-switch--tiles .lg-switch__ic { color: var(--mc-orange); }
+
+/* the notice sheet's second action is a full secondary button */
+.lg-notice .lg-notice__2 { width: 100%; margin-top: 10px; }
+.lg-notice h2 { text-wrap: balance; }

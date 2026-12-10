@@ -28,7 +28,7 @@ let variant = VARIANTS.includes(qv) ? qv : (VARIANTS.includes(storedV) ? storedV
 // ready presets (the panel offers only these): [look, background]. Slide 1 is always the terminal, text centred, AirDrop wave.
 // 'Lekkie tło' dropped (Jarek, 09.12); a stored 'tlo' falls back to the default
 const PRESETS = { zdjecie: ['kontekst', 'photo'], poswiata: ['kontekst', 'glow'], jasny: ['jasny', 'glow'], 'marka-wideo': ['jasny', 'glow'] };   // the still photo look dropped (Jarek, 09.12)   // marka: light, photos in circles and pills (Jarek, 09.12)
-let preset = PRESETS[localStorage.getItem('bc-preset-v2')] ? localStorage.getItem('bc-preset-v2') : 'poswiata';   // default: no photo, the light glow
+let preset = PRESETS[localStorage.getItem('bc-preset-v2')] ? localStorage.getItem('bc-preset-v2') : 'zdjecie';   // default: dark with a photo (Jarek, 10.12)
 if (!VARIANTS.includes(qv)) variant = PRESETS[preset][0];
 const ph = $('#ph'), phImgs = $$('.ph__img'), phChips = $$('.ph__chip');
 const rvid = $('#rvid');
@@ -80,7 +80,7 @@ function applyOnbOpts() { onb.classList.toggle('s1-tap', s1 === 'tap'); onb.clas
 applyOnbOpts();
 const useCard = () => card3d && variant === 'kontekst' && s1 === 'card3d';
 // slide 1: the moment the card touches the terminal (CSS: 200 ms + 36 % of 3.4 s), an AirDrop wave runs out over the screen
-let airwave = null, waveMode = 'airdrop', tapT = 0;
+let airwave = null, waveMode = 'rings', tapT = 0;   // back to the first, quieter rings from the terminal (Jarek, 10.12); 'airdrop' is the lens wave
 import('./brandstage.js').then(({ createBrandStage }) => { bstage = createBrandStage(onb); bstage.jump(idx); bstage.setOn(onb.classList.contains('v-video')); }).catch((e) => console.warn('brand stage', e));
 import('./airwave.js').then(({ createAirWave }) => { airwave = createAirWave(onb); onb._wave = airwave; airwave.setTone(variant === 'jasny' ? 'light' : 'dark'); }).catch((e) => console.warn('wave unavailable', e));
 function applyWave() { onb.classList.toggle('wave-air', waveMode === 'airdrop'); }

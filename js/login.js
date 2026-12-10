@@ -85,7 +85,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
       options: [{ id: 'face', icon: IC.face, title: 'Face ID', sub: 'Jedno spojrzenie i jesteś w środku' }, { id: 'pin', icon: IC.pin, title: 'PIN aplikacji', sub: '4 cyfry, gdy wolisz bez skanu twarzy' }] }) +
     alertBox({ title: 'Czy zezwolić aplikacji „Bezcenne Chwile” na używanie Face ID?', body: 'Logujesz się jednym spojrzeniem, bez karty i daty.', no: 'Nie pozwalaj', ok: 'OK' }) +
     hud() + note() +
-    noticeSheet({ id: 'notin', title: 'Ta karta jeszcze nie zbiera punktów', sub: 'Możesz ją zarejestrować w Bezcennych Chwilach. Jeśli masz kartę, która już zbiera punkty, zaloguj się nią.', cta: 'Zarejestruj tę kartę', skip: 'Wpisz inną kartę' }));
+    noticeSheet({ id: 'notin', title: 'Tej karty nie ma jeszcze w programie', sub: 'Możesz ją teraz zarejestrować i od razu zbierać nią punkty. Jeśli masz już kartę w programie, zaloguj się jej numerem.', cta: 'Zarejestruj tę kartę', skip: 'Wpisz inny numer karty' }));
 
   const wheel = $('.lg-wheel', sheet), scan = $('.lg-scan', sheet), bio = $('.lg-sheet:not(.lg-notice)', sheet), notice = $('[data-notice="notin"]', sheet), alertEl = $('.ios-alert', sheet), hudEl = $('.ios-hud', sheet), noteEl = $('.ios-note', sheet);
   // overlays must not start the cover's edge swipe
@@ -401,6 +401,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
     helpBtn.addEventListener('click', () => toast('Infolinia programu: 22 000 00 00', 'info')); }
   sheet._jump = (id) => { reset(); setPick(id === 'pick'); if (id === 'pick') return; if (id === 'mail') return setMode('mail'); if (id === 'bio') return openBio();
     if (id === 'locked') { const t = new Date(Date.now() + 15 * 60000), at = $('[data-lock-at]', panes); if (at) at.textContent = `o ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`; }
+    if (id === 'code') prepCode();   // straight from the map: a code has to exist, as after sending the form
     if (id && id !== 'main') go(id); };
   // the desktop panel shows a chosen answer at once: sample card and date go in, then "Zaloguj się" is pressed (Jarek, 09.12)
   sheet._demo = () => { reset(); setPick(false); S.card = scenario().card; S.date = '15041990'; S.reveal = true; cardView(); dateView(); clearMsgs(); showBanner('');

@@ -38,7 +38,7 @@ export const flowItems = (g, val) => { if (!g.flow) return g.items; let items = 
    via: the app's own setting (its section and label), so the app keeps doing what it does on a change; otherwise a stored key */
 export const KINDS = [['path', 'Ścieżka'], ['visual', 'Warianty wizualne'], ['content', 'Dane do testu']];
 export const VARIANTS = [
-  { id: 'onb-look', shot: () => 'onb-0', kind: 'visual', area: 'onb', title: 'Wygląd onboardingu', screens: ['onb-0', 'onb-1', 'onb-2'], key: 'bc-preset-v2', def: 'poswiata', via: ['onboarding', 'Wygląd'],
+  { id: 'onb-look', shot: () => 'onb-0', kind: 'visual', area: 'onb', title: 'Wygląd onboardingu', screens: ['onb-0', 'onb-1', 'onb-2'], key: 'bc-preset-v2', def: 'zdjecie', via: ['onboarding', 'Wygląd'],
     opts: [['poswiata', 'Ciemny bez zdjęcia', 'Ciemne tło z kropkami w kolorach marki; nic nie odciąga od terminala i karty.'],
       ['zdjecie', 'Ciemny ze zdjęciem', 'U góry przyciemnione zdjęcie miejsca: kawiarnia, kino, podróż.'],
       ['jasny', 'Jasny', 'Kremowe tło, jasny terminal i białe pigułki z punktami.'],

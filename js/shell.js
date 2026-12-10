@@ -100,7 +100,7 @@ $('#restart').addEventListener('click', () => { if (cmp) return startCmp(cmp.id)
 const sideBody = $('.side__body'), hl = document.createElement('i');
 hl.className = 'hover-hl'; hl.setAttribute('aria-hidden', 'true'); sideBody.prepend(hl);
 sideBody.addEventListener('pointerover', (e) => {
-  const t = e.target.closest('.map__it, .list .opt, .st-btn'); if (!t) return;
+  const t = e.target.closest('.map__it, .list .opt, .st-btn, .vr'); if (!t || t.closest('.dd__menu')) return;
   const br = sideBody.getBoundingClientRect(), r = t.getBoundingClientRect();
   const first = !hl.classList.contains('is-on');
   if (first) hl.classList.add('no-anim');   // the first time it appears in place, then it glides
@@ -174,7 +174,7 @@ function renderCmp() {
     <div class="cmp"><b class="map__head">Ścieżki do porównania</b>${CMP.map((c) => `<div class="cmp__wrap"><button type="button" class="cmp__card${cmp && cmp.id === c.id ? ' is-on' : ''}" data-cmp="${c.id}">
       <b>${c.title}${c.custom ? '<em>Twoje</em>' : ''}</b><span class="cmp__ab"><span><i>A</i>${c.A[0]}</span><span><i>B</i>${c.B[0]}</span></span></button>${c.custom ? `<button type="button" class="cmp__del" data-cmp-del="${c.id}" aria-label="Usuń porównanie">${DEL}</button>` : ''}</div>`).join('')}</div>
     ${testCard()}
-    ${cmp ? '<button type="button" class="cmp__stop" data-cmp-stop>Zakończ porównanie</button>' : ''}`;
+    `;
 }
 paneCmp.addEventListener('click', (e) => {
   if (builderClick(e)) return;
@@ -258,22 +258,23 @@ function newBuilder() { const env = envOf(frame), cur = {}; VARIANTS.forEach((v)
   builder = { name: `Moje porównanie ${loadCustom().length + 1}`, areas: ['login'], start: 'login-main', side: 'A', A: { ...cur }, B: { ...cur } }; renderCmp(); }
 const DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>', TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function startGroups() { const out = []; MAP.filter((g) => builder.areas.includes(g.area)).forEach((g) => out.push([g.title, g.items.filter((x) => x[0] !== 'onb-intro')])); return out; }
+const pillsHTML = () => (builder.areas.length ? builder.areas.map((a) => `<span class="dd__pill">${AREAS.find((x) => x[0] === a)[1]}<i role="button" aria-label="Usuń" data-cb-unarea="${a}">${DEL}</i></span>`).join('') : '<span class="dd__ph">Wybierz obszary</span>');
 function builderHTML() {
   const vs = scope(), starts = startsIn(); if (!starts.some((x) => x[0] === builder.start)) builder.start = starts.length ? starts[0][0] : '';
   const diff = vs.filter((v) => bval('A', v) !== bval('B', v)), side = builder.side, ok = diff.length && builder.areas.length, dd = builder.dd;
   const startName = (starts.find((x) => x[0] === builder.start) || ['', ''])[1], startGroup = (startGroups().find(([, it]) => it.some((x) => x[0] === builder.start)) || [''])[0];
-  const pills = builder.areas.length ? builder.areas.map((a) => `<span class="dd__pill">${AREAS.find((x) => x[0] === a)[1]}</span>`).join('') : '<span class="dd__ph">Wybierz obszary</span>';
+  const pills = pillsHTML();
   return `<div class="cb"><div class="cb__head"><b>Nowe porównanie</b><button type="button" class="cb__cancel" data-cb-cancel>Anuluj</button></div>
     <section class="cb__sec"><span class="cb__k">Nazwa</span><input class="cb__in" data-cb-name value="${esc(builder.name)}" maxlength="48"></section>
     <section class="cb__sec"><span class="cb__k">Zakres testu</span>
-      <div class="dd${dd === 'areas' ? ' is-open' : ''}"><button type="button" class="dd__f" data-dd-open="areas"><span class="dd__pills">${pills}</span>${DOWN}</button>
+      <div class="dd${dd === 'areas' ? ' is-open' : ''}${builder.keepOpen && dd === 'areas' ? ' no-anim' : ''}"><button type="button" class="dd__f" data-dd-open="areas"><span class="dd__pills">${pills}</span>${DOWN}</button>
         <div class="dd__menu" role="listbox" aria-multiselectable="true">${AREAS.map(([a, t]) => `<button type="button" class="dd__o${builder.areas.includes(a) ? ' is-on' : ''}" data-cb-area="${a}"><i class="dd__box">${TICK}</i>${t}</button>`).join('')}</div></div>
       ${starts.length ? `<span class="cb__k cb__k--sub">Start od ekranu</span>
       <div class="dd${dd === 'start' ? ' is-open' : ''}"><button type="button" class="dd__f" data-dd-open="start"><span class="dd__v"><small>${startGroup}</small><b>${startName}</b></span>${DOWN}</button>
         <div class="dd__menu" role="listbox">${startGroups().map(([gt, items]) => `<span class="dd__g">${gt}</span>${items.map(([id, l]) => `<button type="button" class="dd__o dd__o--one${id === builder.start ? ' is-on' : ''}" data-cb-start="${id}">${l}<i class="dd__tick">${TICK}</i></button>`).join('')}`).join('')}</div></div>` : ''}
     </section>
     <section class="cb__sec"><span class="cb__k">Warianty</span><div class="seg cb__ab">${['A', 'B'].map((x) => `<button type="button" class="opt${side === x ? ' is-on' : ''}" data-cb-side="${x}">Ścieżka ${x}</button>`).join('')}</div>
-      ${vs.length ? `<div class="vrows">${vs.map((v) => `<button type="button" class="vrow${bval('A', v) !== bval('B', v) ? ' is-diff' : ''}" data-cb-var="${v.id}"><span><b>${v.title}</b><small>${variantTitle(v, bval(side, v))}</small></span>${CHEV}</button>`).join('')}</div>` : '<p class="grp__hint">Wybierz obszary w zakresie testu.</p>'}
+      ${vs.length ? `<div class="cb__vars">${vs.map((v) => `<button type="button" class="dd__f cb__var${bval('A', v) !== bval('B', v) ? ' is-diff' : ''}" data-cb-var="${v.id}"><span class="dd__v"><small>${v.title}</small><b>${variantTitle(v, bval(side, v))}</b></span>${DOWN}</button>`).join('')}</div>` : '<p class="grp__hint">Wybierz obszary w zakresie testu.</p>'}
       <p class="cb__sum${ok ? '' : ' is-warn'}">${ok ? `<i class="cb__dot"></i>różni się w ścieżkach A i B` : 'Ścieżki A i B są na razie takie same. Zmień przynajmniej jeden wariant.'}</p></section>
     <button type="button" class="cb__go" data-cb-save${ok ? '' : ' disabled'}>Zapisz i porównaj</button></div>`;
 }
@@ -283,9 +284,13 @@ function builderClick(e) {
     const k = CMP.findIndex((c) => c.id === id); if (k >= 0) CMP.splice(k, 1); if (cmp && cmp.id === id) stopCmp(); else renderCmp(); return true; }
   if (!builder) return false;
   if (e.target.closest('[data-cb-cancel]')) { builder = null; hidePreview(true); renderCmp(); return true; }
-  const ddo = e.target.closest('[data-dd-open]'); if (ddo) { builder.dd = builder.dd === ddo.dataset.ddOpen ? null : ddo.dataset.ddOpen; renderCmp(); return true; }
-  const ar = e.target.closest('[data-cb-area]'); if (ar) { const set = new Set(builder.areas); if (set.has(ar.dataset.cbArea)) set.delete(ar.dataset.cbArea); else set.add(ar.dataset.cbArea); builder.areas = AREAS.map((x) => x[0]).filter((x) => set.has(x)); renderCmp(); return true; }
-  const so = e.target.closest('[data-cb-start]'); if (so) { builder.start = so.dataset.cbStart; builder.dd = null; renderCmp(); return true; }
+  const un = e.target.closest('[data-cb-unarea]'); if (un) { builder.areas = builder.areas.filter((x) => x !== un.dataset.cbUnarea); builder.dd = null; renderCmp(); return true; }
+  const ddo = e.target.closest('[data-dd-open]'); if (ddo) { const name = ddo.dataset.ddOpen, open = builder.dd !== name; ddSet(open ? name : null); return true; }
+  const ar = e.target.closest('[data-cb-area]'); if (ar) { const set = new Set(builder.areas); if (set.has(ar.dataset.cbArea)) set.delete(ar.dataset.cbArea); else set.add(ar.dataset.cbArea); builder.areas = AREAS.map((x) => x[0]).filter((x) => set.has(x));
+    builder.keepOpen = true; renderCmp(); builder.keepOpen = false; return true; }
+  const so = e.target.closest('[data-cb-start]'); if (so) { builder.start = so.dataset.cbStart; $$('[data-cb-start]', paneCmp).forEach((x) => x.classList.toggle('is-on', x === so));
+    const f = $('[data-dd-open="start"] .dd__v', paneCmp); if (f) { f.querySelector('b').textContent = so.textContent; const g = so.closest('.dd__menu').querySelectorAll('.dd__g'); let gt = ''; g.forEach((h) => { if (h.compareDocumentPosition(so) & Node.DOCUMENT_POSITION_FOLLOWING) gt = h.textContent; }); f.querySelector('small').textContent = gt; }
+    ddSet(null); return true; }
   const sd = e.target.closest('[data-cb-side]'); if (sd) { builder.side = sd.dataset.cbSide; renderCmp(); return true; }
   const vr = e.target.closest('[data-cb-var]'); if (vr) { const v = variantById(vr.dataset.cbVar), side = builder.side;
     hidePreview(true); openChooser(v, bval(side, v), (val) => { if (!builder) return; builder[side][v.id] = val; renderCmp(); }, `Ścieżka ${side}`, sideValues(side)); return true; }
@@ -298,7 +303,15 @@ function builderClick(e) {
 paneCmp.addEventListener('input', (e) => { if (builder && e.target.matches('[data-cb-name]')) builder.name = e.target.value; });
 
 // a click outside a dropdown closes it
-document.addEventListener('click', (e) => { if (builder && builder.dd && !e.target.closest('.dd')) { builder.dd = null; renderCmp(); } });
+document.addEventListener('click', (e) => { if (builder && builder.dd && !e.target.closest('.dd')) ddSet(null); });
+// open one dropdown (or none) by class, so the list slides out and back in
+function ddSet(name) { builder.dd = name; $$('.dd', paneCmp).forEach((d) => { const f = d.querySelector('[data-dd-open]'); d.classList.toggle('is-open', !!f && f.dataset.ddOpen === name); }); }
+// inside a list, the hover glides from option to option like on the map
+paneCmp.addEventListener('pointerover', (e) => { const o = e.target.closest('.dd__o'); if (!o) return; const m = o.closest('.dd__menu'); let h = m.querySelector('.dd__hl');
+  if (!h) { h = document.createElement('i'); h.className = 'dd__hl'; m.prepend(h); }
+  const first = !h.classList.contains('is-on'); if (first) h.classList.add('no-anim');
+  h.style.transform = `translateY(${o.offsetTop}px)`; h.style.height = o.offsetHeight + 'px'; if (first) { void h.offsetWidth; h.classList.remove('no-anim'); } h.classList.add('is-on'); });
+paneCmp.addEventListener('pointerout', (e) => { const m = e.target.closest('.dd__menu'); if (m && !(e.relatedTarget && m.contains(e.relatedTarget))) { const h = m.querySelector('.dd__hl'); if (h) h.classList.remove('is-on'); } });
 
 /* ---------- the preview (Jarek, 10.12, like the tab thumbnails in the Comarch prototype): hover a variant in the builder, or a card
    in the chooser, and a small live phone shows that screen in that variant, beside what you point at ---------- */
@@ -333,3 +346,10 @@ chooser.addEventListener('click', () => hidePreview(true), true);
 paneScreen.addEventListener('mouseover', (e) => { const o = e.target.closest('[data-var-o]'); if (!o) return; const v = variantById(o.dataset.varO);
   showPreview(o, { ...phoneValues(), [v.id]: o.dataset.val }, v.shot(o.dataset.val), variantTitle(v, o.dataset.val)); });
 paneScreen.addEventListener('mouseout', (e) => { const o = e.target.closest('[data-var-o]'); if (o && !(e.relatedTarget && o.contains(e.relatedTarget))) hidePreview(); });
+
+/* while comparing (Jarek, 10.12): a bar on top of every tab says so, with a clear way out; the map moves both phones until then */
+const cbar = document.createElement('div'); cbar.className = 'cmp-bar'; cbar.hidden = true; $('.side__body').before(cbar);
+function syncCmpBar() { const c = cmp && CMP.find((x) => x.id === cmp.id); cbar.hidden = !c;
+  if (c) cbar.innerHTML = `<span class="cmp-bar__t"><small>Porównujesz</small><b>${c.title}</b></span><button type="button" class="cmp-bar__x" data-cmp-stop>Zakończ porównanie</button>`; }
+cbar.addEventListener('click', (e) => { if (e.target.closest('[data-cmp-stop]')) stopCmp(); });
+setInterval(syncCmpBar, 400); syncCmpBar();

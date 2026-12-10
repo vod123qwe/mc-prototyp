@@ -1305,3 +1305,6 @@ html.is-brand, html.is-brand body, html.is-brand .app { background: #FFFFFF; }
 .bgph__img { z-index: 0; }
 /* the orange overlap comes in as the yellow circle arrives, so yellow never sits over red */
 .intro.is-draw-b .intro__lens { opacity: 1; transition: opacity 420ms var(--ease-out) 260ms; }
+/* light look with video: 'Dołącz do programu' in the brand orange again (Jarek, 10.12) */
+.onb.v-brand .onb__actions .btn--primary { background: var(--color-action-brand-bg); color: var(--color-action-brand-text); }
+.onb.v-brand .onb__actions .btn--primary:active { background: var(--color-action-brand-bg-pressed); }

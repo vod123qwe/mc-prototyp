@@ -98,7 +98,7 @@ export function nudge(wrap) { const ic = $('.lg-banner__ic', wrap); if (!ic) ret
 export const cardThumb = (last4 = '0000') => `<span class="lg-cardthumb" aria-hidden="true"><span class="lg-cardthumb__chip"></span><span class="lg-cardthumb__num">•••• ${last4}</span><span class="lg-cardthumb__mark">${MARK}</span></span>`;
 export const noticeSheet = ({ id, visual = '', title, sub, cta, skip }) => `<div class="lg-sheet lg-notice" data-notice="${id}" aria-hidden="true" role="dialog" aria-label="${title}"><div class="lg-sheet__scrim"></div><div class="lg-sheet__in lg-dragpanel lg-handle"><div class="lg-wheel__grab"></div>
   <div class="lg-notice__visual">${visual}</div><h2>${title}</h2><p>${sub}</p>
-  <button class="btn btn--dark" type="button" data-notice-act="cta">${cta}</button><button class="lg-ghost" type="button" data-notice-act="skip">${skip}</button></div></div>`;
+  <button class="btn btn--dark" type="button" data-notice-act="cta">${cta}</button><button class="btn btn--line-dark lg-notice__2" type="button" data-notice-act="skip">${skip}</button></div></div>`;   // a real secondary button, not a link (Jarek, 10.12)
 
 /* ---------- Toast: confirmations ('ok', a tick) and small information ('info', an i); dark, from the bottom ---------- */
 const TOAST_IC = { ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>', info: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v5.5M12 7.6v.2"/></svg>' };
