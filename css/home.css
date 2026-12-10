@@ -613,18 +613,22 @@ html.on-home.on-home-light:not(.in-frame) .hd--h ~ * { }
 /* ---------- top variant I (Jarek's Figma 99:5475): round photos on the rim of a big wheel ---------- */
 .hd--i .hd-hero { position: sticky; top: 0; z-index: 0; overflow: hidden; padding: calc(var(--safe-top) + 10px) 34px 40px; }
 .hd--i .hd-goalsec > .hd-head, .hd--i .hd-goals { display: none; }
-.hd--i .hd-goalsec { margin-top: 15px; }
+.hd--i .hd-goalsec { margin-top: 13px; }
+.hd--i .hd-dotsbg { display: none; }   /* no brand dots on the wheel (Jarek, 10.12) */
 .hd--i .hd-drawer { margin-top: -28px; padding-top: 44px; }
 .hd--i .hd-bal__hist { background: none; padding: 8px 0 8px 8px; }
-.hd-ci { position: relative; height: 262px; margin: 0 -34px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
-.hd-ci .hd-gc { position: absolute; left: 0; top: 0; width: 246px; height: 246px; flex: none; will-change: transform; transform-origin: 50% 50%; }
+.hd-ci { position: relative; height: 290px; margin: 0 -34px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.hd-ci .hd-gc { position: absolute; left: 0; top: 0; width: 213px; height: 213px; flex: none; will-change: transform; transform-origin: 50% 50%; }
 .hd-ci .hd-gc img { border-radius: 50%; opacity: 1; filter: brightness(calc(1 - var(--d, 0) * 0.5)) saturate(calc(1 - var(--d, 0) * 0.3)); }
-.hd-ci .hd-gc__pct { left: 219px; top: 189px; right: auto; bottom: auto; transform: translate(-50%, -50%) scale(calc(1 - var(--d, 0) * 0.3)); opacity: calc(1 - var(--d, 0) * 2.4); transition: none; }
-.hd--i .hd-gi { margin: 18px 27px 0; }
-.hd--i .hd-dots { margin-top: 22px; gap: 5px; }
+.hd-ci .hd-gc__pct { left: 190px; top: 164px; right: auto; bottom: auto; transform: translate(-50%, -50%) scale(calc(1 - var(--d, 0) * 0.3)); opacity: calc(1 - var(--d, 0) * 2.4); transition: none; }
+.hd--i .hd-gi { margin: 0 27px 0; }
+.hd--i .hd-dots { margin-top: 26px; gap: 5px; }
 .hd--i .hd-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.24); cursor: pointer; }
 .hd--i .hd-dots i.is-on { width: 5px; background: #FFFFFF; }
 @supports (animation-timeline: scroll()) {
   .hd--i .hd-hero > :not(.hd-dotsbg) { animation: hd-recede linear both; animation-timeline: scroll(nearest block); animation-range: 0 520px; }
   .hd--i .hd-dotsbg { animation: hd-fade linear both; animation-timeline: scroll(nearest block); animation-range: 0 360px; }
 }
+
+/* the still outline around the front goal: 271 px, a hairline of white at 10% */
+.hd-ci__ring { position: absolute; left: 50%; top: 0; z-index: 1; width: 271px; height: 271px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); transform: translateX(-50%); transform-origin: 50% 50%; pointer-events: none; }

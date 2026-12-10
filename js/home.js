@@ -259,15 +259,18 @@ export function initHome({ root, chrome, toast }) {
      so the photos travel along the arc, not sideways; let go, a soft spring settles it on the nearest goal (the flick's speed counts).
      The sides dim and shrink a touch with their distance; the percent, the text and the dots follow the goal in front. */
   const ciEl = document.createElement('div'); ciEl.className = 'hd-ci'; ciEl.hidden = true; goalsEl.before(ciEl);
-  const CI_R = 860, CI_STEP = 17.5 * Math.PI / 180, CI_D = 246, CI_PX = CI_R * Math.sin(CI_STEP);
+  // measured from the frame (10.12, second take): photos 213 px, a wheel of ~950 px, a goal every 16 degrees; a still outline ring of 271 px around the front one
+  const CI_R = 950, CI_STEP = 16 * Math.PI / 180, CI_D = 213, CI_TOP = 29, CI_PX = CI_R * Math.sin(CI_STEP);
   let ciPos = 0, ciVel = 0, ciTarget = 0, ciRaf = 0, ciShown = -1;
   const ciCards = () => [...ciEl.querySelectorAll('.hd-gc')];
   function ciPaint() { const cs = ciCards(), n = cs.length; if (!n) return; const W = ciEl.clientWidth || 390;
     cs.forEach((c, i) => { let rel = i - ciPos; if (n > 2) { rel = ((rel % n) + n) % n; if (rel > n / 2) rel -= n; }
       const a = rel * CI_STEP, d = Math.min(1, Math.abs(rel));
-      const x = W / 2 + CI_R * Math.sin(a) - CI_D / 2, y = CI_R * (1 - Math.cos(a));
+      const x = W / 2 + CI_R * Math.sin(a) - CI_D / 2, y = CI_TOP + CI_R * (1 - Math.cos(a));
       c.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${(1 - d * 0.08).toFixed(3)})`;
       c.style.setProperty('--d', d.toFixed(3)); c.style.zIndex = String(10 - Math.round(d * 5)); c.classList.toggle('is-front', d < 0.5); });
+    const frac = Math.min(0.5, Math.abs(ciPos - Math.round(ciPos))) * 2, ring = ciEl.querySelector('.hd-ci__ring');
+    if (ring) { ring.style.transform = `translateX(-50%) scale(${(1 - frac * 0.045).toFixed(4)})`; ring.style.opacity = (1 - frac * 0.65).toFixed(3); }
     const idx = ((Math.round(ciPos) % n) + n) % n;
     if (idx !== ciShown) { const dir = ciShown < 0 ? 0 : 1; ciShown = idx; giIdx = -1; setInfo(idx, dir !== 0); [...dotsEl.children].forEach((dd, k) => dd.classList.toggle('is-on', k === idx)); } }
   function ciSpring(now) { // a gently damped spring: soft, no bounce to speak of
@@ -287,7 +290,7 @@ export function initHome({ root, chrome, toast }) {
       const cur = ((Math.round(ciPos) % n) + n) % n; let step = k - cur; if (n > 2 && Math.abs(step) > n / 2) step -= Math.sign(step) * n; ciGo(Math.round(ciPos) + step); }); }
   function renderGoals(animate, fresh) {
     ciEl.hidden = TOP() !== 'i';
-    if (TOP() === 'i') { geEl.hidden = true; ghEl.hidden = true; goalsEl.classList.remove('hd-goals--g'); const L = goalsNow(); ciEl.innerHTML = L.map(goalCard).join('');
+    if (TOP() === 'i') { geEl.hidden = true; ghEl.hidden = true; goalsEl.classList.remove('hd-goals--g'); const L = goalsNow(); ciEl.innerHTML = '<span class="hd-ci__ring" aria-hidden="true"></span>' + L.map(goalCard).join('');
       dotsEl.innerHTML = L.length > 1 ? L.map(() => '<i></i>').join('') : ''; if (giEl.previousElementSibling !== ciEl) ciEl.after(giEl); giEl.hidden = false;
       if (fresh) { const k = Math.max(0, S.goals.indexOf(fresh)); ciShown = -1; ciPaint(); ciGo(k); } else { ciPos = ciTarget = 0; ciVel = 0; ciShown = -1; }
       requestAnimationFrame(() => { ciPaint(); fillRings(ciEl, animate || !!fresh);
@@ -389,6 +392,22 @@ export function initHome({ root, chrome, toast }) {
   dragScroll(fastEl);
   // sticky tops: as the drawer slides over, the band's content recedes a little (slower, smaller, dimmer) - a light parallax (Jarek, 10.12)
   { let raf = 0; scroll.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; home.style.setProperty('--sy', Math.min(scroll.scrollTop, 700).toFixed(0)); }); }, { passive: true }); }
+  /* G with a mouse (the desktop presentation, Jarek 10.12): the browser's snap jumped on release. Here the drag is ours and so is the landing:
+     a soft spring that carries the hand's speed settles the nearest card in the centre (one card per throw at most). Touch keeps the native scroll. */
+  { let d = null, raf = 0; const stepW = () => (goalsEl.firstElementChild ? goalsEl.firstElementChild.offsetWidth + 12 : 1);
+    goalsEl.parentElement.addEventListener('pointerdown', (e) => { if (TOP() !== 'g' || e.pointerType !== 'mouse' || e.button !== 0 || !goalsEl.contains(e.target)) return;
+      e.stopImmediatePropagation(); cancelAnimationFrame(raf); goalsEl.style.scrollSnapType = 'none'; goalsEl.classList.add('is-dragging');
+      d = { x: e.clientX, left: goalsEl.scrollLeft, hist: [[performance.now(), e.clientX]], moved: false }; }, true);
+    addEventListener('pointermove', (e) => { if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) d.moved = true; goalsEl.scrollLeft = d.left - dx; d.hist.push([performance.now(), e.clientX]); if (d.hist.length > 6) d.hist.shift(); });
+    addEventListener('pointerup', () => { if (!d) return; const { hist, left, moved } = d; d = null; goalsEl.classList.remove('is-dragging');
+      const [t0, x0] = hist[0], [t1, x1] = hist[hist.length - 1], v = t1 > t0 ? (x1 - x0) / (t1 - t0) : 0, s = stepW(), n = goalsEl.children.length, from = Math.round(left / s);
+      let idx = Math.round((goalsEl.scrollLeft - v * 180) / s); idx = Math.max(0, Math.min(n - 1, Math.max(from - 1, Math.min(from + 1, idx)))); const to = idx * s;
+      if (moved) goalsEl.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
+      if (reduce) { goalsEl.scrollLeft = to; goalsEl.style.scrollSnapType = ''; return; }
+      let pos = goalsEl.scrollLeft, vel = -v * 1000, last = 0; const k = 140, c = 2 * Math.sqrt(k) * 0.9;
+      const tick = (now) => { const dt = last ? Math.min(0.032, (now - last) / 1000) : 0.016; last = now; vel += (-k * (pos - to) - c * vel) * dt; pos += vel * dt; goalsEl.scrollLeft = pos;
+        if (Math.abs(pos - to) < 0.5 && Math.abs(vel) < 8) { goalsEl.scrollLeft = to; goalsEl.style.scrollSnapType = ''; raf = 0; return; } raf = requestAnimationFrame(tick); };
+      raf = requestAnimationFrame(tick); }); }
   const BAL = () => localStorage.getItem('bc-home-bal') || 'a';
   function applyBal() { const v = BAL(); home.classList.toggle('hd-bal--line', v === 'b' || v === 'c'); home.classList.toggle('hd-bal--card', v === 'c'); }
   addEventListener('bc-home-bal', applyBal); applyBal();
