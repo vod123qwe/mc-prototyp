@@ -111,10 +111,9 @@ export function initHome({ root, chrome, toast }) {
         <div class="hd-rew" data-rew></div></section>
       <article class="hd-promo"><span class="hd-promo__tag">Tylko w promocji piątek lub weekend</span><b>Zgarnij voucher na kolejne zakupy</b><button type="button" class="hd-promo__go">Sprawdź</button>
         <span class="hd-promo__art" aria-hidden="true"><i class="hd-promo__disc"></i><img src="assets/rewards/promo.jpg" alt=""></span></article>
-      <section class="hd-sec" aria-label="Partnerzy"><div class="hd-head"><b>Partnerzy</b><button type="button" class="hd-link">Wszyscy</button></div>
-        <div class="hd-partners">${PARTNERS.map(([n, k, f]) => `<button type="button" class="hd-partner"><span class="hd-partner__logo"><img src="assets/partners/${f}.svg" alt="${n}"></span><span class="hd-partner__t"><b>${n}</b><small>${k}</small></span>`
-          + `<span class="hd-rate" aria-label="2 punkty za każde wydane 5 zł"><span class="hd-rate__zl">5 zł</span>${ARROW}<span class="hd-rate__pt">+2 pkt</span><small>za każde wydane</small></span></button>`).join('')}</div>
-        <button type="button" class="btn btn--secondary hd-all">Zobacz wszystkich Partnerów</button></section>
+      <section class="hd-sec hd-sec--partners" aria-label="Partnerzy"><div class="hd-head"><b>Partnerzy</b></div>
+        <div class="hd-partners" data-partners></div>
+        <button type="button" class="btn btn--secondary btn--sm hd-all">Zobacz wszystkich Partnerów</button></section>
       <section class="hd-sec" aria-label="Jak działa program"><div class="hd-head"><b>Jak działa program</b><button type="button" class="hd-link">Zasady</button></div>
         <ol class="hd-how">${HOW.map(([t, d], i) => `<li><span class="hd-how__n">${i + 1}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol></section>
       <section class="hd-sec" aria-label="Benefity Twojej karty"><div class="hd-head"><b>Benefity Twojej karty</b></div>
@@ -196,6 +195,21 @@ export function initHome({ root, chrome, toast }) {
   });
   const hide = () => { document.documentElement.classList.remove('on-home', 'on-home-light'); home.classList.add('is-out'); chrome && chrome(false); setTimeout(() => { home.hidden = true; home.classList.remove('is-out'); }, 320); };
   // the top of the dashboard has four variants (panel > Ekran): A dark band with the cards over the drawer, B dark band the drawer slides over, C light, D as B with the goals in a box
+  // partners in three ways (panel > Ekran, Jarek 10.12): A cards with the rate drawn as an exchange, B a wall of logos, C a list with the rate as a badge
+  const PV = () => localStorage.getItem('bc-home-partners') || 'a', partnersEl = $h('[data-partners]');
+  function renderPartners() { const v = PV(); home.dataset.partners = v;
+    partnersEl.innerHTML = v === 'b'
+      ? PARTNERS.map(([n, , f]) => `<button type="button" class="hd-pw"><span class="hd-pw__logo"><img src="assets/partners/${f}.svg" alt="${n}"></span><span class="hd-pw__rate"><b>2 pkt</b> za 5 zł</span></button>`).join('')
+        + `<button type="button" class="hd-pw hd-pw--all"><span>Wszyscy<br>Partnerzy</span>${CHEV}</button>`
+      : v === 'c'
+        ? PARTNERS.map(([n, k, f]) => `<button type="button" class="hd-pl"><span class="hd-pl__logo"><img src="assets/partners/${f}.svg" alt=""></span><span class="hd-pl__t"><b>${n}</b><small>${k}</small></span><span class="hd-pl__rate"><b>+2 pkt</b><small>za każde 5 zł</small></span></button>`).join('')
+        : PARTNERS.map(([n, k, f]) => `<button type="button" class="hd-partner"><span class="hd-partner__logo"><img src="assets/partners/${f}.svg" alt="${n}"></span><span class="hd-partner__t"><b>${n}</b><small>${k}</small></span>`
+          + `<span class="hd-rate" aria-label="2 punkty za każde wydane 5 zł"><span class="hd-rate__zl">5 zł</span>${ARROW}<span class="hd-rate__pt">+2 pkt</span><small>za każde wydane</small></span></button>`).join('');
+    partnersEl.className = `hd-partners${v === 'b' ? ' hd-partners--wall' : v === 'c' ? ' hd-partners--list' : ''}`; }
+  addEventListener('bc-home-partners', () => flip(partnersEl, renderPartners)); renderPartners();
+  // the promotion in two ways: A the signet's circles (photo + red-orange disc), B a photo pill from the right
+  const applyPromo = () => home.classList.toggle('hd-promo--pill', localStorage.getItem('bc-home-promo') === 'b');
+  addEventListener('bc-home-promo', applyPromo); applyPromo();
   const BAL = () => localStorage.getItem('bc-home-bal') || 'a';
   function applyBal() { const v = BAL(); home.classList.toggle('hd-bal--line', v === 'b' || v === 'c'); home.classList.toggle('hd-bal--card', v === 'c'); }
   addEventListener('bc-home-bal', applyBal); applyBal();

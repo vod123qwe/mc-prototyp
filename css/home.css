@@ -244,3 +244,34 @@ html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-fr
 .hd .hd-promo__art { right: 14px; top: 50%; width: 150px; height: 150px; border-radius: 0; overflow: visible; transform: translateY(-50%); }
 .hd .hd-promo__art img { position: relative; z-index: 1; width: 150px; height: 150px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 5px var(--hd-ink); }
 .hd-promo__disc { position: absolute; left: 82px; top: 0; width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(160deg, #EB001B 10%, #FF5F00 85%); }
+
+/* ---------- partners: the smaller button (the DS's small secondary), centred under the section ---------- */
+.hd .hd-all { justify-self: center; margin-top: 2px; }
+.hd[data-partners="b"] .hd-all { display: none; }   /* the wall's last tile does it */
+/* B: a wall of logos */
+.hd-partners--wall { display: grid; grid-template-columns: 1fr 1fr 0.8fr; gap: 10px; margin: 0; padding: 0; overflow: visible; cursor: auto; }
+.hd-pw { display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 112px; padding: 14px 8px; border-radius: 18px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(20, 20, 19, 0.1); text-align: center; }
+.hd-pw__logo { display: grid; place-items: center; height: 40px; width: 100%; }
+.hd-pw__logo img { max-height: 40px; max-width: 86%; object-fit: contain; }
+.hd-pw__rate { font: 600 0.6875rem/1.2 var(--font-sans); color: var(--hd-muted); }
+.hd-pw__rate b { color: #CF4500; font-weight: 800; }
+.hd-pw--all { background: var(--hd-surface); box-shadow: none; font: 700 0.75rem/1.3 var(--font-sans); }
+.hd-pw--all svg { width: 18px; height: 18px; }
+/* C: a list */
+.hd-partners--list { display: grid; gap: 0; margin: 0; padding: 0; overflow: visible; cursor: auto; }
+.hd-pl { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(20, 20, 19, 0.08); text-align: left; }
+.hd-pl:first-child { padding-top: 4px; }
+.hd-pl__logo { flex: none; box-sizing: border-box; width: 72px; height: 48px; border-radius: 12px; display: grid; place-items: center; padding: 8px 10px; background: var(--hd-surface); }
+.hd-pl__logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.hd-pl__t { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.hd-pl__t b { font: 700 0.9375rem/1.25 var(--font-sans); }
+.hd-pl__t small { font: 600 0.6875rem/1.2 var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--hd-muted); }
+.hd-pl__rate { display: grid; justify-items: end; gap: 3px; }
+.hd-pl__rate b { padding: 6px 10px; border-radius: 999px; background: var(--mc-orange, #FF5F00); color: #FFFFFF; font: 800 0.8125rem/1 var(--font-sans); white-space: nowrap; }
+.hd-pl__rate small { font: 600 0.6875rem/1.2 var(--font-sans); color: var(--hd-muted); white-space: nowrap; }
+
+/* ---------- the promotion, variant B: the photo pill from the right (the earlier take) ---------- */
+.hd-promo--pill .hd-promo__disc { display: none; }
+.hd-promo--pill .hd-promo { padding-right: 50%; }
+.hd-promo--pill .hd-promo__art { right: -64px; top: 15%; width: 66%; height: 70%; transform: none; border-radius: 999px; overflow: hidden; }
+.hd-promo--pill .hd-promo__art img { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
