@@ -322,9 +322,9 @@ function phoneValues() { const env = envOf(frame), o = {}; VARIANTS.forEach((v) 
 function sideValues(side) { const o = {}; VARIANTS.forEach((v) => { o[v.id] = bval(side, v); }); return o; }
 function pvFrame(vals, screen) { const ov = {}; VARIANTS.forEach((v) => { ov[v.key] = vals[v.id]; }); const key = JSON.stringify([ov, screen]);
   let e = pvCache.get(key); if (!e) { const f = document.createElement('iframe'); f.className = 'pv__frame'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); e = { f, ready: false };
-    f.addEventListener('load', () => whenReady(f, (a) => { a.go(screen); setTimeout(() => { e.ready = true; if (pvKey === key) pv.classList.add('is-ready'); }, 1100); }), { once: true });
+    f.addEventListener('load', () => whenReady(f, (a) => { a.go(screen); setTimeout(() => { e.ready = true; if (pvKey === key) pv.classList.add('is-ready'); }, 600); }), { once: true });
     f.src = srcOf(ov); pvScreen.appendChild(f); pvCache.set(key, e);
-    if (pvCache.size > 8) { const [k0, e0] = pvCache.entries().next().value; if (k0 !== key) { e0.f.remove(); pvCache.delete(k0); } } }
+    if (pvCache.size > 18) { const [k0, e0] = pvCache.entries().next().value; if (k0 !== key) { e0.f.remove(); pvCache.delete(k0); } } }
   return [key, e]; }
 function showPreview(anchor, vals, screen, label) { clearTimeout(pvHideT); clearTimeout(pvT); const visible = pv.classList.contains('is-on');
   pvT = setTimeout(() => { const [key, e] = pvFrame(vals, screen); pvKey = key;
@@ -333,7 +333,7 @@ function showPreview(anchor, vals, screen, label) { clearTimeout(pvHideT); clear
     let x = card ? card.getBoundingClientRect().right + 18 : side.getBoundingClientRect().left - W - 20, y = r.top + r.height / 2 - H / 2;
     y = Math.max(16, Math.min(innerHeight - H - 16, y));
     if (!pv.classList.contains('is-on')) { pv.classList.add('is-still'); void pv.offsetWidth; }   // appearing: no glide from the last place
-    pv.style.left = `${Math.round(x)}px`; pv.style.top = `${Math.round(y)}px`; void pv.offsetWidth; pv.classList.remove('is-still'); pv.classList.add('is-on'); }, visible ? 60 : 450); }
+    pv.style.left = `${Math.round(x)}px`; pv.style.top = `${Math.round(y)}px`; void pv.offsetWidth; pv.classList.remove('is-still'); pv.classList.add('is-on'); }, visible ? 60 : 320); }
 function hidePreview(now) { clearTimeout(pvT); clearTimeout(pvHideT); pvHideT = setTimeout(() => pv.classList.remove('is-on'), now ? 0 : 140); }
 paneCmp.addEventListener('mouseover', (e) => { const r = e.target.closest('[data-cb-var]'); if (!r || !builder) return; const v = variantById(r.dataset.cbVar), side = builder.side;
   showPreview(r, sideValues(side), v.shot(bval(side, v)), `Ścieżka ${side} · ${variantTitle(v, bval(side, v))}`); });
@@ -360,3 +360,13 @@ function setSide(off) { document.body.classList.toggle('side-off', off); localSt
 $('#side-hide').addEventListener('click', () => setSide(true));
 $('#side-show').addEventListener('click', () => setSide(false));
 if (localStorage.getItem('bc-side-off') === '1') setSide(true);
+
+/* previews load ahead (Jarek, 10.12: faster on hover): when a screen's variants or the builder show, their previews are built in the
+   background one after another, so a resting hover usually finds them ready */
+let warmQ = [], warmT = 0;
+function prewarm(list) { warmQ = list.slice(); clearTimeout(warmT); (function next() { const it = warmQ.shift(); if (!it) return; pvFrame(it[0], it[1]); warmT = setTimeout(next, 350); })(); }
+function warmScreen() { if (cmp || builder) return; const env = envOf(primary()), base = phoneValues();
+  prewarm(variantsAt(where, env).filter((v) => v.kind !== 'path').flatMap((v) => v.opts.map(([val]) => [{ ...base, [v.id]: val }, v.shot(val)]))); }
+function warmBuilder() { if (!builder) return; const side = builder.side, vals = sideValues(side); prewarm(scope().map((v) => [vals, v.shot(bval(side, v))])); }
+let lastWarm = '';
+setInterval(() => { const k = builder ? 'b' + builder.side + builder.areas.join() : 's' + where; if (k === lastWarm) return; lastWarm = k; if (builder) warmBuilder(); else if (where) setTimeout(warmScreen, 900); }, 500);

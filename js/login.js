@@ -59,7 +59,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
       <div class="pin__dots" data-pin-dots role="status" aria-label="Wpisane cyfry: 0 z 4">${'<span></span>'.repeat(4)}<span class="pin__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5L18.5 8"/></svg></span></div>
       <div class="lg-msg lg-msg--c" data-pin-msg><p></p></div>
       <p class="pin__hint" data-pin-hint>Bez powtórzeń i ciągów, jak 1111 czy 1234.</p>
-      <button class="lg-inline pin__show" type="button" data-act="pinshow">Pokaż cyfry</button></div>`,
+      <button class="lg-inline pin__show btn btn--secondary btn--sm" type="button" data-act="pinshow">Pokaż cyfry</button></div>`,
       `<div class="pin__pad" role="group" aria-label="Klawiatura PIN">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => `<button class="pin__key" type="button" data-k="${d}">${d}</button>`).join('')}<span class="pin__key pin__key--blank" aria-hidden="true"></span><button class="pin__key" type="button" data-k="0">0</button><button class="pin__key pin__key--del" type="button" data-k="del" aria-label="Usuń"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10a2 2 0 012 2v10a2 2 0 01-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button></div>`) +
     stepHTML('locked', `<div class="lg-art" data-art="lock"></div><h1 class="sheet__title">Wstrzymaliśmy logowanie kartą</h1><p class="sheet__lead">Przekroczono limit nieudanych prób logowania.</p>
       <div class="lock-note"><span class="lock-note__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="lock-note__t">Logowanie kartą wróci <b data-lock-at>o 14:35</b></span></div>`,

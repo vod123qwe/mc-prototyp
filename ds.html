@@ -134,7 +134,7 @@ document.getElementById('ds-back').addEventListener('click', function (e) { if (
       ${group('Code input', `<div data-s="code-live">${otp({ kind: 'code', name: 'ds-code', label: 'Kod' })}</div><div data-s="code-part">${otp({ kind: 'code', name: 'ds-code2', label: 'Kod' })}</div><div data-s="code-bad">${otp({ kind: 'code', name: 'ds-code3', label: 'Kod' })}</div><div data-s="code-good">${otp({ kind: 'code', name: 'ds-code4', label: 'Kod' })}</div>`)}
       ${group('PIN input', `<div data-s="pin">${otp({ kind: 'pin', name: 'ds-pin', label: 'PIN' })}</div>`)}
       ${group('Banner', `<div data-s="banner">${banner()}</div>`)}
-      ${group('Buttons', '<div style="display:grid;gap:10px"><button class="btn btn--dark" type="button">Zaloguj się</button><button class="btn btn--secondary" type="button">Gotowe</button><button class="lg-ghost" type="button">Nie teraz</button></div>')}
+      ${group('Buttons', '<div style="display:grid;gap:10px"><button class="btn btn--dark" type="button">Zaloguj się</button><button class="btn btn--secondary" type="button">Gotowe</button><div><button class="btn btn--secondary btn--sm" type="button">Pokaż cyfry</button></div><button class="lg-ghost" type="button">Nie teraz</button></div>')}
     </div>
     <div class="ds-cols">
       ${group('Date wheel sheet', `<div class="ds-phone ds-phone--dim" data-s="wheel">${wheelSheet()}</div>`)}

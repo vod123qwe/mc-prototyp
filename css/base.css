@@ -27,6 +27,10 @@ h1, h2, p, ol { margin: 0; }
 .btn:active { transform: scale(0.97); }
 .btn--primary { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
 .btn--secondary { border: 1.5px solid var(--color-action-secondary-line); color: var(--color-action-secondary-text); }
+/* small, inline secondary (Jarek, 10.12): a light grey 1 px frame, so it does not compete with the main actions */
+.btn--sm { display: inline-flex; width: auto; min-height: 38px; padding: 0 18px; font-size: 0.875rem; }
+.btn--secondary.btn--sm { border: 1px solid var(--l-line-strong); color: var(--l-text); background: transparent; }
+.btn--secondary.btn--sm:active { background: var(--l-surface, #F1F1F0); }
 
 .icon-btn {
   width: var(--size-touch); height: var(--size-touch);

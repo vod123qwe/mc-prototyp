@@ -1516,3 +1516,6 @@ input::-ms-reveal, input::-ms-clear { display: none; width: 0; height: 0; }
 .lg-notice .lg-notice__2 { margin-top: 0; }
 /* two actions in a sheet sit close together, like one group (Jarek, 10.12): 10 px instead of the sheet's 20 px gap */
 .lg-sheet__in > .btn + .btn { margin-top: -10px; }
+
+/* the inline pills follow the design system's small secondary: a light grey frame */
+.lg-resend.is-ready, .pin__show { border: 1px solid var(--l-line-strong); }
