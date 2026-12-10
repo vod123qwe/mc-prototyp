@@ -210,13 +210,15 @@ export function initHome({ root, chrome, toast }) {
       + `<span class="gt__img"><img src="${r.img}" alt="" loading="lazy"><span class="gt__add">${T_PLUS}${T_TICK}</span></span>`
       + `<span class="gt__pts"><b>${fmt(r.pts)}</b> pkt</span><b class="gt__name">${r.name}</b><small class="hd-state">${on ? `${TICK}W Twoich celach` : (r.desc || r.cat)}</small></button>`; };
   const rewHTML = () => REWARDS.filter((r) => !S.cat || r.cat === S.cat).slice(0, 6).map(tile).join('');
-  function renderRewards(animate) { if (animate) flip(rewEl, () => { rewEl.innerHTML = rewHTML(); }); else rewEl.innerHTML = rewHTML();
+  function renderRewards(animate) { if (animate) flip(rewEl, () => { rewEl.innerHTML = rewHTML(); }); else rewEl.innerHTML = rewHTML(); chipCounts(); }
+  function chipCounts() {
     $$('.cat-chip', chipsEl).forEach((x) => { const n = S.goals.filter((id) => REWARDS.find((r) => r.id === id).cat === x.dataset.cat).length, i = $('.cat-chip__n', x);
       x.classList.toggle('has-n', !!(x.dataset.cat && n)); i.textContent = x.dataset.cat && n ? n : ''; }); }
   function setTile(id) { const el = rewEl.querySelector(`[data-id="${id}"]`); if (!el) return; const on = S.goals.includes(id), r = REWARDS.find((x) => x.id === id);
     el.classList.toggle('is-selected', on); el.setAttribute('aria-pressed', String(on));
     const st = $('.hd-state', el); st.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE });
-    st.innerHTML = on ? `${TICK}W Twoich celach` : (r.desc || r.cat); renderRewards(false); }
+    st.innerHTML = on ? `${TICK}W Twoich celach` : (r.desc || r.cat); chipCounts();
+    if (on && !reduce) { el.classList.remove('is-just'); void el.offsetWidth; el.classList.add('is-just'); setTimeout(() => el.classList.remove('is-just'), 700); } }
   function render(animate) {
     const bal = $h('[data-bal]'); if (animate) countUp(bal, S.balance, 1200); else bal.textContent = fmt(S.balance);
     $h('[data-exp]').textContent = S.expiring ? `${fmt(S.expiring)} pkt wygasa 31.12` : S.balance ? 'Żadne punkty nie wygasają w tym roku' : 'Płać kartą u Partnerów, punkty dopiszą się same';

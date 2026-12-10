@@ -388,3 +388,18 @@ html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-fr
 .hd .hd-ge__step { white-space: nowrap; width: max-content; }
 .hd .hd-ge__step.is-done { padding: 5px 12px 5px 5px; gap: 8px; }
 .hd .hd-ge__step.is-done .hd-tick { width: 24px; height: 24px; margin: 0; }
+
+/* ---------- adding a reward: the button pops and the tick draws itself (Jarek, 10.12) ---------- */
+@keyframes hd-pop { 0% { transform: scale(1); } 35% { transform: scale(1.22); } 70% { transform: scale(0.94); } 100% { transform: scale(1); } }
+@keyframes hd-draw { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+@keyframes hd-ring { from { box-shadow: 0 0 0 0 rgba(255, 95, 0, 0.45); } to { box-shadow: 0 0 0 12px rgba(255, 95, 0, 0); } }
+.hd .gt.is-just .gt__add { animation: hd-pop 520ms cubic-bezier(0.3, 1.4, 0.5, 1), hd-ring 620ms ease-out; }
+.hd .gt.is-just .gt__add .t path { stroke-dasharray: 20; animation: hd-draw 380ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hd .gt.is-just .hd-state svg path { stroke-dasharray: 20; animation: hd-draw 380ms 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ---------- the circle's lines (Jarek, 10.12): the progress as thick as its track, the same air between photo, ring and disc ---------- */
+.hd--e .hd-ge__track, .hd--e .hd-ge__fill { stroke-width: 6; }
+.hd--e .hd-ge__pic { inset: 22px; }            /* photo to ring: 6 px, like the disc's band */
+.hd--f .hd-ge__track { stroke-width: 10; }
+.hd--f .hd-ge__fill { stroke-width: 10; stroke-linecap: round; }
+.hd .hd-ge__pct { box-shadow: 0 0 0 6px var(--hd-band); }
