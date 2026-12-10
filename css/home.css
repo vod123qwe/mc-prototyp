@@ -212,3 +212,35 @@ html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-fr
 .hd--c .hd-bal { margin-top: 18px; }
 .hd--c .hd-goalsec { margin-top: 32px; }
 .hd .hd-benefit__art svg.hd-sig { width: 72px; height: 45px; }
+
+/* ---------- the balance variants (Jarek, 10.12) ---------- */
+.hd .hd-bal__exp { display: inline-flex; align-items: center; gap: 2px; text-align: left; cursor: default; }
+.hd .hd-bal__go { display: none; font-style: normal; }
+.hd .hd-bal__go svg { width: 16px; height: 16px; }
+/* B: one line - the balance left, the expiry right with an arrow to the history */
+.hd-bal--line .hd-bal { grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 12px; }
+.hd-bal--line .hd-bal__pts { grid-column: 1; grid-row: 1 / span 2; }
+.hd-bal--line .hd-bal__row { grid-column: 2; grid-row: 2; margin: 0 0 6px; }
+.hd-bal--line .hd-bal__hist { display: none; }
+.hd-bal--line .hd-bal__exp { cursor: pointer; font-weight: 600; text-align: right; max-width: 150px; }
+.hd-bal--line .hd-bal__go { display: inline-grid; }
+/* C: the same line on an orange banner in the brand's gradient, the signet's circles quietly in the back */
+.hd-bal--card .hd-bal { position: relative; overflow: hidden; isolation: isolate; margin-top: 18px; padding: 20px 18px 20px 20px; border-radius: 22px; color: #FFFFFF;
+  background: linear-gradient(120deg, #FF5F00 0%, #F2400F 55%, #EB001B 100%); }
+.hd-bal--card .hd-bal::before, .hd-bal--card .hd-bal::after { content: ''; position: absolute; z-index: -1; top: 50%; width: 170px; height: 170px; border-radius: 50%; transform: translateY(-50%); }
+.hd-bal--card .hd-bal::before { right: -40px; background: rgba(247, 158, 27, 0.38); }
+.hd-bal--card .hd-bal::after { right: 50px; background: rgba(235, 0, 27, 0.22); }
+.hd-bal--card .hd-bal__pts, .hd-bal--card .hd-bal__pts small, .hd-bal--card .hd-bal__exp { color: #FFFFFF; }
+.hd-bal--card .hd-bal__pts small { opacity: 0.8; }
+.hd-bal--card .hd-bal__exp { font-weight: 700; }
+.hd--c.hd-bal--card .hd-bal__pts small { color: #FFFFFF; }
+
+/* ---------- the promotion, after their site (Jarek, 10.12): the photo in one circle of the signet, the other circle in red-orange behind it,
+   cut by the card's edge; a fine line texture on black; a white button with orange text ---------- */
+.hd .hd-promo { padding: 26px 49% 26px 22px; min-height: 206px;
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 7px), var(--hd-ink); }
+.hd .hd-promo__tag { color: rgba(255, 255, 255, 0.7); }
+.hd .hd-promo__go { color: #CF4500 !important; }
+.hd .hd-promo__art { right: 14px; top: 50%; width: 150px; height: 150px; border-radius: 0; overflow: visible; transform: translateY(-50%); }
+.hd .hd-promo__art img { position: relative; z-index: 1; width: 150px; height: 150px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 5px var(--hd-ink); }
+.hd-promo__disc { position: absolute; left: 82px; top: 0; width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(160deg, #EB001B 10%, #FF5F00 85%); }

@@ -101,7 +101,7 @@ export function initHome({ root, chrome, toast }) {
   root.insertAdjacentHTML('beforeend', `<section class="lg-home hd" hidden aria-label="Pulpit"><div class="lg-home__scroll hd-scroll">
       <div class="hd-hero"><header class="hd-top"><span class="hd-brand"><button type="button" class="hd-sigbtn" data-home="panel" aria-label="Bezcenne Chwile">${SIG}</button><span class="hd-hi">Cześć, Anna</span></span><button class="hd-icon" type="button" aria-label="Powiadomienia">${I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>')}</button></header>
         <div class="hd-bal"><span class="hd-bal__lbl">Twoje punkty</span><b class="hd-bal__pts"><span data-bal>0</span><small>pkt</small></b>
-          <span class="hd-bal__row"><span class="hd-bal__exp" data-exp></span><button class="hd-bal__hist" type="button" data-home="hist">Historia${CHEV}</button></span></div>
+          <span class="hd-bal__row"><button type="button" class="hd-bal__exp" data-home="hist"><span data-exp></span><i class="hd-bal__go">${CHEV}</i></button><button class="hd-bal__hist" type="button" data-home="hist">Historia${CHEV}</button></span></div>
         <section class="hd-goalsec" aria-label="Twoje cele"><div class="hd-head hd-head--dark"><b>Twoje cele<span class="hd-count" data-count></span></b><button type="button" class="hd-link" data-home="add">Dodaj cel</button></div>
           <div class="hd-goals" data-goals></div><div class="hd-dots" data-dots aria-hidden="true"></div></section></div>
       <div class="hd-drawer">
@@ -110,7 +110,7 @@ export function initHome({ root, chrome, toast }) {
         <div class="cat-chips hd-chips" role="tablist">${['Wszystkie', ...CATS].map((c, i) => `<button type="button" role="tab" class="cat-chip${i ? '' : ' is-on'}" data-cat="${i ? c : ''}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('')}</div>
         <div class="hd-rew" data-rew></div></section>
       <article class="hd-promo"><span class="hd-promo__tag">Tylko w promocji piątek lub weekend</span><b>Zgarnij voucher na kolejne zakupy</b><button type="button" class="hd-promo__go">Sprawdź</button>
-        <span class="hd-promo__art" aria-hidden="true"><img src="assets/rewards/promo.jpg" alt=""></span></article>
+        <span class="hd-promo__art" aria-hidden="true"><i class="hd-promo__disc"></i><img src="assets/rewards/promo.jpg" alt=""></span></article>
       <section class="hd-sec" aria-label="Partnerzy"><div class="hd-head"><b>Partnerzy</b><button type="button" class="hd-link">Wszyscy</button></div>
         <div class="hd-partners">${PARTNERS.map(([n, k, f]) => `<button type="button" class="hd-partner"><span class="hd-partner__logo"><img src="assets/partners/${f}.svg" alt="${n}"></span><span class="hd-partner__t"><b>${n}</b><small>${k}</small></span>`
           + `<span class="hd-rate" aria-label="2 punkty za każde wydane 5 zł"><span class="hd-rate__zl">5 zł</span>${ARROW}<span class="hd-rate__pt">+2 pkt</span><small>za każde wydane</small></span></button>`).join('')}</div>
@@ -196,6 +196,9 @@ export function initHome({ root, chrome, toast }) {
   });
   const hide = () => { document.documentElement.classList.remove('on-home', 'on-home-light'); home.classList.add('is-out'); chrome && chrome(false); setTimeout(() => { home.hidden = true; home.classList.remove('is-out'); }, 320); };
   // the top of the dashboard has four variants (panel > Ekran): A dark band with the cards over the drawer, B dark band the drawer slides over, C light, D as B with the goals in a box
+  const BAL = () => localStorage.getItem('bc-home-bal') || 'a';
+  function applyBal() { const v = BAL(); home.classList.toggle('hd-bal--line', v === 'b' || v === 'c'); home.classList.toggle('hd-bal--card', v === 'c'); }
+  addEventListener('bc-home-bal', applyBal); applyBal();
   function applyTop() { const t = TOP(), d = document.documentElement; home.classList.toggle('hd--b', t === 'b' || t === 'd'); home.classList.toggle('hd--d', t === 'd'); home.classList.toggle('hd--c', t === 'c');
     d.classList.toggle('on-home-light', t === 'c' && !home.hidden); if (!home.hidden) { if (chrome) chrome(t === 'c'); renderGoals(false); dots.size(); } }
   addEventListener('bc-home-top', applyTop); addEventListener('storage', (e) => { if (e.key === 'bc-home-top') applyTop(); });
