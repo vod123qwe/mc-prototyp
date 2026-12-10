@@ -173,7 +173,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
     // only the active tab is in the flow (plain auto layout): its height decides where Zaloguj się sits; the change glides
     const h1 = panesEl.offsetHeight; if (changed && h0 !== h1) panesEl.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: 360, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
     syncSwitch($('.lg-switch', slot), m); swap.textContent = m === 'card' ? 'Zaloguj się e-mailem' : 'Zaloguj się kartą'; if (S.headReady) setHead(); }
-  function renderSwitch() { const v = localStorage.getItem('bc-login-sw') || 'tabs'; block.dataset.sw = v; slot.innerHTML = modeSwitch(v); swap.hidden = v !== 'link';
+  function renderSwitch() { const v = localStorage.getItem('bc-login-sw') || 'segment'; /* segmented by default (Jarek, 10.12) */ block.dataset.sw = v; slot.innerHTML = modeSwitch(v); swap.hidden = v !== 'link';
     $$('[data-mode]', slot).forEach((b) => b.addEventListener('click', () => { if (S.mode !== b.dataset.mode) setMode(b.dataset.mode); })); setMode(S.mode); }
   window.addEventListener('bc-login-sw', () => { renderSwitch(); setMode('card'); });
   // swipe sideways anywhere on the Witaj ponownie screen: left goes to E-mail, right back to Karta.

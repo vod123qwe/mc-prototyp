@@ -23,7 +23,7 @@ export function initWaves({ onb, app }) {
     const v = mx.createLinearGradient(0, 0, 0, H); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(0.33, 'rgba(0,0,0,0.85)'); v.addColorStop(0.62, 'rgba(0,0,0,0)');   // lower than at first, but off the illustration (Jarek, 09.12)
     mx.globalCompositeOperation = 'destination-in'; mx.fillStyle = v; mx.fillRect(0, 0, W, H); mx.globalCompositeOperation = 'source-over'; draw(); }
 
-  function draw() { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
+  function draw() { if (!cv.width || !cv.height || !mask.width || !mask.height) return; /* a hidden copy (a preview) has no size: nothing to draw */ ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
     const light = onb.classList.contains('v-light');
     // colour: white (default) or the brand's red -> orange -> yellow across the top (Jarek, 09.12)
     let ink = light ? 'rgba(20,20,19,0.46)' : 'rgba(246,242,236,0.38)';

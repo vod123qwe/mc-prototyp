@@ -324,7 +324,7 @@ function pvFrame(vals, screen) { const ov = {}; VARIANTS.forEach((v) => { ov[v.k
   let e = pvCache.get(key); if (!e) { const f = document.createElement('iframe'); f.className = 'pv__frame'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); e = { f, ready: false };
     f.addEventListener('load', () => whenReady(f, (a) => { a.go(screen); setTimeout(() => { e.ready = true; if (pvKey === key) pv.classList.add('is-ready'); }, 600); }), { once: true });
     f.src = srcOf(ov); pvScreen.appendChild(f); pvCache.set(key, e);
-    if (pvCache.size > 18) { const [k0, e0] = pvCache.entries().next().value; if (k0 !== key) { e0.f.remove(); pvCache.delete(k0); } } }
+    if (pvCache.size > 6) { const [k0, e0] = pvCache.entries().next().value; if (k0 !== key) { e0.f.remove(); pvCache.delete(k0); } } }
   return [key, e]; }
 function showPreview(anchor, vals, screen, label) { clearTimeout(pvHideT); clearTimeout(pvT); const visible = pv.classList.contains('is-on');
   pvT = setTimeout(() => { const [key, e] = pvFrame(vals, screen); pvKey = key;
@@ -364,9 +364,12 @@ if (localStorage.getItem('bc-side-off') === '1') setSide(true);
 /* previews load ahead (Jarek, 10.12: faster on hover): when a screen's variants or the builder show, their previews are built in the
    background one after another, so a resting hover usually finds them ready */
 let warmQ = [], warmT = 0;
-function prewarm(list) { warmQ = list.slice(); clearTimeout(warmT); (function next() { const it = warmQ.shift(); if (!it) return; pvFrame(it[0], it[1]); warmT = setTimeout(next, 350); })(); }
+function prewarm(list) { warmQ = list.slice(0, 4);   // a few at most: each preview is a whole running app
+  clearTimeout(warmT); (function next() { const it = warmQ.shift(); if (!it) return; pvFrame(it[0], it[1]); warmT = setTimeout(next, 350); })(); }
 function warmScreen() { if (cmp || builder) return; const env = envOf(primary()), base = phoneValues();
   prewarm(variantsAt(where, env).filter((v) => v.kind !== 'path').flatMap((v) => v.opts.map(([val]) => [{ ...base, [v.id]: val }, v.shot(val)]))); }
 function warmBuilder() { if (!builder) return; const side = builder.side, vals = sideValues(side); prewarm(scope().map((v) => [vals, v.shot(bval(side, v))])); }
+// warm up only when the pointer comes to the variants, once per screen (or builder side), so the stage is not slowed for nothing
 let lastWarm = '';
-setInterval(() => { const k = builder ? 'b' + builder.side + builder.areas.join() : 's' + where; if (k === lastWarm) return; lastWarm = k; if (builder) warmBuilder(); else if (where) setTimeout(warmScreen, 900); }, 500);
+const warmNow = () => { const k = builder ? 'b' + builder.side + builder.areas.join() : 's' + where; if (k === lastWarm) return; lastWarm = k; if (builder) warmBuilder(); else if (where) warmScreen(); };
+paneScreen.addEventListener('pointerenter', warmNow); paneCmp.addEventListener('pointerenter', warmNow); paneCmp.addEventListener('pointerover', (e) => { if (e.target.closest('[data-cb-side]')) setTimeout(warmNow, 50); });

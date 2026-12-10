@@ -424,3 +424,7 @@ body.side-off .side-show { opacity: 1; transform: none; pointer-events: auto; }
 .side-show svg, #side-hide svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 body.stage-dark .side-show { background: #2A2826; color: #FFFFFF; }
 
+
+/* previews not on show are switched off entirely (no layout, no paint, no animation), and come back without reloading */
+.pv__frame { display: none; }
+.pv__frame.is-on { display: block; }
