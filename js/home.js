@@ -47,7 +47,7 @@ const PARTNERS = [['Circle K', 'Stacje paliw', 'circle-k'], ['Douglas', 'Perfume
 const HOW = [['Płać kartą u Partnerów', 'Kartą Mastercard zarejestrowaną w programie.'], ['Zbieraj punkty', 'Dopisują się same, widzisz je tutaj.'], ['Wymieniaj na nagrody', 'Wybierz cel i patrz, jak się do niego zbliżasz.']];
 const HOW_IC = [I('<rect x="3" y="6" width="18" height="12" rx="2.2"/><path d="M3 10h18M7 14.5h4"/>'), I('<circle cx="12" cy="12" r="8"/><path d="M12 15.5v-7M9 11.2l3-3 3 3"/>'), I('<rect x="4" y="9" width="16" height="11" rx="1.8"/><path d="M3 9h18v-2.2A1.8 1.8 0 0 0 19.2 5H4.8A1.8 1.8 0 0 0 3 6.8zM12 5v15M12 5c-1-2.5-4.5-2.8-4.5-.6C7.5 5.6 10 5 12 5zm0 0c1-2.5 4.5-2.8 4.5-.6 0 1.2-2.5.6-4.5.6z"/>')];
 const ARROW = I('<path d="M5 12h14M13 6l6 6-6 6"/>');
-const TOP = () => localStorage.getItem('bc-home-top') || 'a';
+const TOP = () => localStorage.getItem('bc-home-top') || 'e';
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)', ENTER = 'cubic-bezier(0.22, 1, 0.36, 1)', EXIT = 'cubic-bezier(0.4, 0, 0.2, 1)', reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* The lab's motion (Jarek, 10.12; lab-board's LabUI): children keyed with data-k glide from where they were to where they land,
@@ -106,7 +106,7 @@ export function initHome({ root, chrome, toast }) {
         <section class="hd-goalsec" aria-label="Twoje cele"><div class="hd-head hd-head--dark"><b>Twoje cele<span class="hd-count" data-count></span></b><button type="button" class="hd-link" data-home="add">Dodaj cel</button></div>
           <div class="hd-goals" data-goals></div><div class="hd-dots" data-dots aria-hidden="true"></div></section></div>
       <div class="hd-drawer">
-      <section class="hd-sec" aria-label="Przyspiesz odbiór nagród"><div class="hd-head"><b>Przyspiesz odbiór nagród!</b></div><p class="hd-sub">Korzystaj z ofert specjalnych! Za zakupy u Partnera wskazanego w ofercie otrzymasz więcej punktów.</p><small class="hd-kicker">Super Okazje</small><div class="hd-rows" data-fast></div><button type="button" class="btn btn--secondary btn--sm hd-all">Więcej super okazji</button></section>
+      <section class="hd-sec" aria-label="Zbieraj szybciej"><div class="hd-head"><b>Zbieraj szybciej</b><button type="button" class="hd-link">Wszystkie</button></div><div class="hd-rows" data-fast></div></section>
       <section class="hd-sec hd-sec--rew" aria-label="Może Ci się spodobać"><div class="hd-head"><b>Może Ci się spodobać</b><button type="button" class="hd-link">Wszystkie nagrody</button></div>
         <div class="cat-chips hd-chips" role="tablist">${['Wszystkie', ...CATS].map((c, i) => `<button type="button" role="tab" class="cat-chip${i ? '' : ' is-on'}" data-cat="${i ? c : ''}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('')}</div>
         <div class="hd-rew" data-rew></div></section>
@@ -163,8 +163,9 @@ export function initHome({ root, chrome, toast }) {
       <div class="hd-ge__pic"></div><b class="hd-ge__pct"><span>0</span><small>%</small></b></div>`;
   const geT = $('.hd-ge__t', geEl), gePic = $('.hd-ge__pic', geEl), geFill = $('.hd-ge__fill', geEl), gePct = $('.hd-ge__pct span', geEl), geDots = $('.hd-ge__dots', geEl), geDisc = $('.hd-ge__pct', geEl);
   // the quarter from 9 to 12 o'clock is all that shows: p (0..1) maps onto it; the disc sits where the progress ends
-  const setArc = (p) => { geFill.setAttribute('stroke-dasharray', `${(GR * Math.PI * 0.34 * p).toFixed(1)} ${GC.toFixed(1)}`);
-    const a = Math.PI * (1.08 + 0.34 * p), S2 = geEl.querySelector('.hd-ge__stage').offsetWidth / 320;
+  const ARC = () => (TOP() === 'f' ? [0.6, 0.25] : [1.08, 0.34]);   // [start, span] in half-turns, clockwise on screen
+  const setArc = (p) => { const [a0, sp] = ARC(); geFill.setAttribute('stroke-dasharray', `${(GR * Math.PI * sp * p).toFixed(1)} ${GC.toFixed(1)}`);
+    const a = Math.PI * (a0 + sp * p), S2 = geEl.querySelector('.hd-ge__stage').offsetWidth / 320;
     geDisc.style.left = `${(160 + GR * Math.cos(a)) * S2}px`; geDisc.style.top = `${(160 + GR * Math.sin(a)) * S2}px`; };
   let arcRaf = 0; function arcTo(from, to, dur) { cancelAnimationFrame(arcRaf); if (reduce || !dur) { setArc(to); return; } const t0 = performance.now();
     const tick = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); setArc(from + (to - from) * e); if (k < 1) arcRaf = requestAnimationFrame(tick); }; arcRaf = requestAnimationFrame(tick); }
@@ -175,7 +176,7 @@ export function initHome({ root, chrome, toast }) {
     const g = L[gi], have = Math.min(S.balance, g.pts), pct = Math.floor((have / g.pts) * 100), miss = g.pts - have, done = miss <= 0;
     const step = done ? 'Możesz odebrać nagrodę' : S.balance ? `Brakuje ${fmt(miss)} pkt` : `Pierwsze punkty: ${NEXT[g.cat]}`;
     const t = document.createElement('div'); t.className = 'hd-ge__txt';
-    t.innerHTML = `<small>${g.cat}</small><b>${g.name}</b><span class="hd-ge__pts">${fmt(have)} / ${fmt(g.pts)} pkt</span><button type="button" class="hd-ge__step${done ? ' is-done' : ''}">${done ? TICK : ''}<span>${step}</span>${CHEV}</button>`;
+    t.innerHTML = `<small>${g.cat}</small><b>${g.name}</b><span class="hd-ge__bar"><i style="width:${pct}%"></i></span><span class="hd-ge__pts">${fmt(have)} / ${fmt(g.pts)} pkt</span><button type="button" class="hd-ge__step${done ? ' is-done' : ''}">${done ? `<i class="hd-tick">${TICK}</i>` : ''}<span>${step}</span>${CHEV}</button>`;
     const oldT = geT.firstElementChild, oldP = gePic.firstElementChild, img = new Image(); img.src = g.img; img.alt = ''; img.draggable = false;
     geT.appendChild(t); gePic.appendChild(img);
     const moving = animate && !reduce && dir;
@@ -183,6 +184,7 @@ export function initHome({ root, chrome, toast }) {
     if (oldP) { if (moving) oldP.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `scale(0.92) rotate(${-10 * dir}deg)` }], { duration: 420, easing: EXIT, fill: 'forwards' }).onfinish = () => oldP.remove(); else oldP.remove(); }
     if (moving) { t.animate([{ opacity: 0, transform: `translateX(${18 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, easing: ENTER, delay: 120, fill: 'backwards' });
       img.animate([{ opacity: 0, transform: `scale(1.1) rotate(${12 * dir}deg)` }, { opacity: 1, transform: 'none' }], { duration: 620, easing: ENTER }); }
+    $('.hd-ge__track', geEl).setAttribute('stroke-dasharray', TOP() === 'f' ? `${GC.toFixed(1)} 0` : `${(GR * Math.PI * 0.34).toFixed(1)} ${GC.toFixed(1)}`);
     arcTo((animate ? gPct : 0) / 100, pct / 100, dir ? 800 : 1200);
     countFrom(gePct, animate ? gPct : pct, pct, dir ? 700 : 1100); gPct = pct;
     geDots.innerHTML = L.length > 1 ? L.map((_, i) => `<i class="${i === gi ? 'is-on' : ''}" data-gi="${i}"></i>`).join('') : '';
@@ -191,7 +193,7 @@ export function initHome({ root, chrome, toast }) {
     geEl.addEventListener('pointerup', (e) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 36) { gi += dx < 0 ? 1 : -1; renderGE(true, dx < 0 ? 1 : -1); } });
     geEl.addEventListener('click', (e) => { const d = e.target.closest('[data-gi]'); if (d) { const n = +d.dataset.gi; if (n !== gi) { const dir = n > gi ? 1 : -1; gi = n; renderGE(true, dir); } } }); }
   function renderGoals(animate, fresh) {
-    if (TOP() === 'e') { geEl.hidden = false; if (fresh) gi = S.goals.indexOf(fresh); renderGE(animate || !!fresh, fresh ? 1 : 0); $h('[data-count]').textContent = S.goals.length > 1 ? ` · ${S.goals.length}` : ''; return; }
+    if (TOP() === 'e' || TOP() === 'f') { geEl.hidden = false; if (fresh) gi = S.goals.indexOf(fresh); renderGE(animate || !!fresh, fresh ? 1 : 0); $h('[data-count]').textContent = S.goals.length > 1 ? ` · ${S.goals.length}` : ''; return; }
     geEl.hidden = true;
     const keep = new Map($$('.hd-goal', goalsEl).map((el) => [el.dataset.k, el]));
     if (fresh === undefined) { goalsEl.innerHTML = goalsHTML(); goalsEl.scrollLeft = 0; fillRings(goalsEl, animate); return; }
@@ -199,9 +201,9 @@ export function initHome({ root, chrome, toast }) {
     $$('.hd-goal', goalsEl).forEach((el) => fillRings(el, el.dataset.k === fresh && !keep.has(fresh)));
   }
   function renderFast() { const g = REWARDS.find((r) => r.id === S.goals[0]);
-    // their two special offers as today's app shows them (As-is 6:241); the points label is theirs, we do not interpret it
-    void g; fastEl.innerHTML = [['FRU', '1 pkt', '6-miesięczny bezpłatny dostęp do FRU Upgrade'], ['eventim', '5 pkt', '15 zł na zakupy z Eventim']]
-      .map(([n, p, d]) => `<button type="button" class="hd-row hd-offer"><span class="hd-offer__mark">${n}</span><span class="hd-row__t"><b>${d}</b><small>Zobacz szczegóły</small></span><span class="hd-offer__pts">${p}</span></button>`).join(''); }
+    // white rows with a hairline and a photo, quieter than grey blocks (Jarek, 10.12)
+    fastEl.innerHTML = [['Kawiarnia na Rynku', '2 pkt za każde 5 zł · 300 m stąd', 'kawa', ''], ['Punkty ×2 w Kinie Partnera', g ? `Do niedzieli · przybliża: ${g.name}` : 'Do niedzieli', 'kino2d', '×2']]
+      .map(([t, s, img, tag]) => `<button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/${img}.jpg" alt="">${tag ? `<i>${tag}</i>` : ''}</span><span class="hd-row__t"><b>${t}</b><small>${s}</small></span>${CHEV}</button>`).join(''); }
   // rewards stay put when chosen: they get a status instead of disappearing (Jarek, 10.12)
   const tile = (r) => { const on = S.goals.includes(r.id);
     return `<button class="gt${on ? ' is-selected' : ''}" type="button" aria-pressed="${on}" data-id="${r.id}" data-k="${r.id}" data-cat="${r.cat}" style="--rot:${ROT[REWARDS.indexOf(r) % ROT.length]}deg">`
@@ -260,10 +262,10 @@ export function initHome({ root, chrome, toast }) {
   const BAL = () => localStorage.getItem('bc-home-bal') || 'a';
   function applyBal() { const v = BAL(); home.classList.toggle('hd-bal--line', v === 'b' || v === 'c'); home.classList.toggle('hd-bal--card', v === 'c'); }
   addEventListener('bc-home-bal', applyBal); applyBal();
-  function applyTop() { const t = TOP(), d = document.documentElement; home.classList.toggle('hd--b', t === 'b' || t === 'd'); home.classList.toggle('hd--d', t === 'd'); home.classList.toggle('hd--c', t === 'c'); home.classList.toggle('hd--e', t === 'e');
+  function applyTop() { const t = TOP(), d = document.documentElement; home.classList.toggle('hd--b', t === 'b' || t === 'd'); home.classList.toggle('hd--d', t === 'd'); home.classList.toggle('hd--c', t === 'c'); home.classList.toggle('hd--e', t === 'e'); home.classList.toggle('hd--f', t === 'f');
     d.classList.toggle('on-home-light', t === 'c' && !home.hidden); if (!home.hidden) { if (chrome) chrome(t === 'c'); renderGoals(false); dots.size(); } }
   addEventListener('bc-home-top', applyTop); addEventListener('storage', (e) => { if (e.key === 'bc-home-top') applyTop(); });
-  const open = () => { document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
+  const open = () => { document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); home.classList.toggle('hd--f', TOP() === 'f'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
   const api = {
     // goals given = someone who just joined (0 points); none = someone who logs in and already collects
     show(goals) { if (goals && goals.length) S = { balance: 0, expiring: 0, goals: goals.map((g) => g.id), cat: '' }; else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };

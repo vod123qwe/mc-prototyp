@@ -340,3 +340,51 @@ html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-fr
 /* ---------- thin dividers between the drawer's sections (Jarek, 10.12), halfway through the gap ---------- */
 .hd-drawer > .hd-sec { position: relative; }
 .hd-drawer > .hd-sec + .hd-sec::before { content: ''; position: absolute; left: 0; right: 0; top: -38px; height: 1px; background: rgba(20, 20, 19, 0.09); }
+
+/* ---------- top variant F (Jarek's Figma, 89:3631): the goal first, the circle from the top-right corner, the balance under a line ---------- */
+.hd-ge__bar { display: none; }
+.hd--f .hd-hero { position: sticky; top: 0; z-index: 0; display: flex; flex-direction: column; padding-bottom: 40px; overflow: hidden; }
+.hd--f .hd-dotsbg { display: none; }
+.hd--f .hd-goalsec { order: 1; margin-top: 28px; z-index: auto; }
+.hd--f .hd-bal { order: 2; margin-top: 22px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.hd--f .hd-bal__hist { background: none; padding: 8px 0 8px 8px; }
+.hd--f .hd-goalsec > .hd-head, .hd--f .hd-goals, .hd--f .hd-dots { display: none; }
+.hd--f .hd-drawer { margin-top: -28px; padding-top: 44px; }
+.hd--f .hd-ge { height: auto; position: static; }
+.hd--f .hd-ge__t { width: 52%; height: 128px; margin-top: 26px; }
+.hd--f .hd-ge__bar { display: block; justify-self: stretch; height: 6px; margin-top: 10px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.hd--f .hd-ge__bar i { display: block; height: 100%; border-radius: inherit; background: var(--mc-orange, #FF5F00); transition: width 700ms cubic-bezier(0.22, 0.8, 0.2, 1); }
+.hd--f .hd-ge__step { display: none; }
+.hd--f .hd-ge__dots { justify-content: center; margin-top: 8px; }
+/* the stage hangs from the hero's top-right corner: only its lower-left part shows, behind the greeting and the bell */
+.hd--f .hd-ge__stage { right: -196px; top: -134px; width: 420px; height: 420px; }
+.hd--f .hd-ge__ring { transform: rotate(108deg); }   /* = the arc start, 0.6 half-turns */
+.hd--f .hd-ge__track { stroke: rgba(255, 255, 255, 0.1); }
+.hd--f .hd-top { position: relative; z-index: 3; }
+.hd--f .hd-ge__lbl, .hd--f .hd-ge__t, .hd--f .hd-ge__dots { position: relative; z-index: 2; }
+
+/* ---------- E and F refined (Jarek, 10.12) ---------- */
+/* the photo's middle lands in the part of the circle that shows (E: its top-left quarter, F: its bottom-left one) */
+.hd--e .hd-ge__pic img { width: 150%; height: 150%; left: -42%; top: -42%; inset: auto; }
+.hd--f .hd-ge__pic img { width: 150%; height: 150%; left: -42%; top: -8%; inset: auto; }
+/* the percent: one solid orange disc with a white number, the head of the progress arc; no stacked rings */
+.hd .hd-ge__pct { width: 62px; height: 62px; margin: -31px 0 0 -31px; padding-top: 0; align-items: center; background: var(--mc-orange, #FF5F00); color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--hd-band); font: 800 1.1875rem/1 var(--font-sans); letter-spacing: -0.02em; }
+.hd .hd-ge__pct small { align-self: flex-start; margin: 17px 0 0 1px; font-size: 0.625rem; color: #FFFFFF; opacity: 0.85; }
+/* a reached goal: the tick in an orange disc, the button white */
+.hd-tick { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; margin: -3px 2px -3px -5px; background: var(--mc-orange, #FF5F00); font-style: normal; }
+.hd .hd-tick svg { width: 13px; height: 13px; color: #FFFFFF; stroke-width: 2.8; }
+.hd-ge__step.is-done { padding-left: 9px; }
+/* F: the circle hangs from the hero's top-right corner (Jarek's Figma): a smaller photo, a wide dark ring around it */
+.hd--f .hd-goalsec, .hd--f .hd-ge { position: static; }
+.hd--f .hd-ge__stage { right: -224px; top: -204px; width: 437px; height: 437px; }   /* higher: the circle stays in the top-right corner, clear of the line and the balance */
+.hd--f .hd-ge__pic { inset: 53px; }
+.hd--f .hd-ge__track { stroke: rgba(255, 255, 255, 0.07); stroke-width: 14; }
+.hd--f .hd-ge__fill { stroke-width: 6; }
+.hd--f .hd-ge__t { width: 48%; }
+.hd--f .hd-top .hd-icon { background: rgba(26, 24, 22, 0.6); }
+.hd .hd-ge__step.is-done .hd-tick svg { color: #FFFFFF; }   /* beats the older 'first svg is orange' rule */
+/* the reached-goal button: one line, the tick's disc exactly as far from the top, the bottom and the left (Jarek, 10.12) */
+.hd .hd-ge__step { white-space: nowrap; width: max-content; }
+.hd .hd-ge__step.is-done { padding: 5px 12px 5px 5px; gap: 8px; }
+.hd .hd-ge__step.is-done .hd-tick { width: 24px; height: 24px; margin: 0; }
