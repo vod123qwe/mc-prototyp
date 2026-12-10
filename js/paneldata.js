@@ -57,19 +57,18 @@ export const VARIANTS = [
     opts: [['ours', 'A · Od razu cele', 'Po aktywacji od razu wybór celów, z filtrami i sortowaniem.'],
       ['theirs', 'B · Obecna: powitanie', 'Jak w obecnej aplikacji: powitanie, zainteresowania, potem katalog i jedna nagroda.']],
     after: (val, where, api) => { if (/^join-[3567]$/.test(where)) api.go(val === 'theirs' ? (where === 'join-3' ? 'join-7' : where) : 'join-3'); } },
-  { id: 'home-top', shot: () => 'home', kind: 'visual', area: 'home', title: 'Góra pulpitu', screens: ['home'], key: 'bc-home-top', def: 'e', event: 'bc-home-top',
-    opts: [['e', 'A · Duże koło z celem', 'Cel w dużym kole ze zdjęciem, pierścień to postęp; przesuwasz w lewo i w prawo, procent i tekst się podmieniają.'],
-      ['f', 'B · Najpierw cel, koło z góry', 'Cel na początku, koło wchodzi z prawego górnego rogu; saldo pod linią, Historia jako link.'],
-      ['a', 'C · Ciemne pasmo, karty na szufladzie', 'Saldo na grafitowym paśmie z kropkami marki; karty celów nachodzą na białą szufladę.'],
-      ['b', 'D · Ciemne pasmo, szuflada je zakrywa', 'Cel na paśmie: nazwa i pasek postępu, zdjęcie w kole z procentem; przy przewijaniu szuflada wjeżdża na pasmo.'],
-      ['c', 'E · Jasny', 'Ciepła jasna szarość zamiast grafitu, karty celów jak w A.'],
-      ['d', 'F · Cele w boksie na paśmie', 'Jak D, ale cały moduł celów z karuzelą siedzi w osobnym boksie na ciemnym paśmie.'],
-      ['g', 'G · Karuzela kart', 'Saldo u góry, pod nim duże karty-pigułki ze zdjęciem celu; przesuwasz palcem, karta dociąga się do środka, tekst pod nią się podmienia.']] },
+  { id: 'home-top', shot: () => 'home', kind: 'visual', area: 'home', title: 'Góra pulpitu', screens: ['home'], key: 'bc-home-top', def: 'g', event: 'bc-home-top',
+    // trimmed by Jarek (10.12): out went the goals in a box (d), the band the drawer covers (b) and the big circle (e)
+    opts: [['g', 'A · Karuzela kart', 'Saldo u góry, pod nim duże karty-pigułki ze zdjęciem celu; przesuwasz palcem, karta dociąga się do środka, tekst pod nią się podmienia.'],
+      ['h', 'B · Talia pigułek w ciemnej karcie', 'Jasna góra; cele jako pigułki ułożone w talię w ciemnej karcie: przednia jedzie za palcem, następna wysuwa się zza niej.'],
+      ['f', 'C · Najpierw cel, koło z góry', 'Cel na początku, koło wchodzi z prawego górnego rogu; saldo pod linią, Historia jako link.'],
+      ['a', 'D · Ciemne pasmo, karty na szufladzie', 'Saldo na grafitowym paśmie z kropkami marki; karty celów nachodzą na białą szufladę.'],
+      ['c', 'E · Jasny', 'Biel i przestrzeń, karty celów na szarym tle, pomarańcz tylko przy punktach i postępie.']] },
   { id: 'home-bal', shot: () => 'home', kind: 'visual', area: 'home', title: 'Saldo', screens: ['home'], key: 'bc-home-bal', def: 'a', event: 'bc-home-bal',
     opts: [['a', 'A · Z przyciskiem Historia', 'Duże saldo, pod nim data wygaśnięcia i osobny przycisk Historia.'],
       ['b', 'B · W jednej linii', 'Saldo po lewej, po prawej data wygaśnięcia ze strzałką do historii; bez osobnego przycisku.'],
       ['c', 'C · Na pomarańczowym banerze', 'Saldo w jednej linii na karcie w gradiencie marki, z kołami sygnetu w tle.']] },
-  { id: 'home-mark', shot: () => 'home', kind: 'visual', area: 'home', title: 'Oznaczenie postępu (karty)', screens: ['home'], key: 'bc-home-mark', def: 'a', event: 'bc-home-mark', when: ['bc-home-top', 'g', 'e'],
+  { id: 'home-mark', shot: () => 'home', kind: 'visual', area: 'home', title: 'Oznaczenie postępu (karty)', screens: ['home'], key: 'bc-home-mark', def: 'a', event: 'bc-home-mark', when: ['bc-home-top', ['g', 'h'], 'g'],
     opts: [['a', 'A · Pigułka z wypełnieniem', 'Szklana pigułka na zdjęciu wypełnia się pomarańczem do poziomu postępu; przy celu pomarańczowa z fajką i „Gotowe”.'],
       ['b', 'B · Mini pierścień', 'Biała pigułka z małym pierścieniem postępu i procentem; przy celu fajka w kółku i „Gotowe”.'],
       ['c', 'C · Pomarańczowa pigułka', 'Sam procent na pomarańczowej pigułce, jak w szkicu.']] },
@@ -102,7 +101,7 @@ export function variantValue(v, env) { const it = viaItem(v, env.api); if (it) r
 export function variantTitle(v, val) { const o = v.opts.find((x) => x[0] === val); return o ? o[1] : ''; }
 export function variantsAt(where, env) {
   return VARIANTS.filter((v) => (v.screens ? v.screens.includes(where) : (where || '').startsWith(v.area + '-'))
-    && (!v.when || ((env.store && env.store.getItem(v.when[0])) || v.when[2]) === v.when[1]));
+    && (!v.when || [].concat(v.when[1]).includes((env.store && env.store.getItem(v.when[0])) || v.when[2])));
 }
 export function applyVariant(v, val, env, where) {
   const it = viaItem(v, env.api);

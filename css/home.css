@@ -532,3 +532,44 @@ html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-fr
 .hd-fl__t b { font: 700 0.9375rem/1.25 var(--font-sans); }
 .hd-fl__t small { font: 500 0.75rem/1.35 var(--font-sans); color: var(--hd-muted); }
 .hd-fl > svg { flex: none; width: 18px; height: 18px; color: var(--hd-muted); }
+
+/* ---------- top variant H (Jarek's Figma 97:5090): a light top, the goals as a deck of pills inside a dark card ---------- */
+.hd--h { --hd-band: #FFFFFF; }
+.hd--h .hd-dotsbg, .hd--h .hd-goalsec > .hd-head, .hd--h .hd-goals, .hd--h .hd-goalsec > .hd-dots { display: none; }
+.hd--h .hd-hero { color: var(--hd-ink); padding: calc(var(--safe-top) + 10px) 34px 0; }
+.hd--h .hd-hi, .hd--h .hd-bal__pts small, .hd--h .hd-bal__exp { color: var(--hd-ink); }
+.hd--h .hd-icon, .hd--h .hd-bal__hist { background: #F4F4F3; box-shadow: none; color: var(--hd-ink); }
+.hd--h .hd-goalsec { margin: 27px -10px 0; }
+.hd--h .hd-drawer { margin-top: 0; padding-top: 48px; border-radius: 0; }
+.hd-gh { position: relative; height: 377px; border-radius: 48px; background: #1A1816; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.hd-gh__lbl { display: block; padding-top: 27px; text-align: center; font: 700 0.6875rem/1.25 var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+.hd-gh__stack { position: relative; height: 175px; margin-top: 26px; cursor: grab; }
+.hd-gh__stack.is-drag { cursor: grabbing; }
+.hd-gh__stack .hd-gc { position: absolute; left: 21px; top: 0; width: 300px; height: 175px; flex: none; transform-origin: 50% 60%;
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms; }
+.hd-gh__stack.is-drag .hd-gc { transition: none; }
+.hd-gh__stack .hd-gc img { opacity: 1; transition: filter 420ms; }
+.hd-gh__stack .hd-gc:not(.is-front) img { filter: brightness(0.42) saturate(0.7); }
+.hd-gh__stack .hd-gc.is-off { opacity: 0; }
+.hd-gh .hd-gc__pct { right: -10px; bottom: auto; top: 50%; transform: translateY(-50%); transition: opacity 260ms; }
+.hd-gh__stack .hd-gc:not(.is-front) .hd-gc__pct { opacity: 0; }
+.hd--h .hd-gi { margin: 33px 31px 0; }
+.hd-gh__dots { position: absolute; left: 0; right: 0; bottom: 29px; display: flex; justify-content: center; gap: 5px; }
+.hd-gh__dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); cursor: pointer; transition: background-color 260ms; }
+.hd-gh__dots i.is-on { background: #FFFFFF; }
+html.on-home.on-home-light:not(.in-frame) .hd--h ~ * { }
+
+/* ---------- the recede, driven by the scroll itself where the browser can (Jarek, 10.12: the fade under the drawer felt steppy) ----------
+   The scroll timeline runs on the compositor in step with the finger; the --sy script stays as the fallback for older browsers. */
+@keyframes hd-recede { to { transform: translateY(-114px) scale(0.9376); opacity: 0; } }
+@keyframes hd-recede-y { to { transform: translateY(-114px); opacity: 0; } }
+@keyframes hd-fade { to { opacity: 0; } }
+@supports (animation-timeline: scroll()) {
+  :is(.hd--b, .hd--e, .hd--f, .hd--g) .hd-hero > :not(.hd-dotsbg) { animation: hd-recede linear both; animation-timeline: scroll(nearest block); animation-range: 0 520px; }
+  .hd--e .hd-hero > .hd-goalsec { animation-name: hd-recede-y; }
+  .hd--f .hd-hero > .hd-goalsec { animation-name: hd-fade; }
+  :is(.hd--b, .hd--e, .hd--f, .hd--g) .hd-dotsbg { animation: hd-fade linear both; animation-timeline: scroll(nearest block); animation-range: 0 360px; }
+}
+@media (prefers-reduced-motion: reduce) { :is(.hd--b, .hd--e, .hd--f, .hd--g) .hd-hero > :not(.hd-dotsbg) { animation: none; } }
+/* G's side cards: follow the scroll frame by frame, no lagging transition */
+.hd-gc { transition: none; }
