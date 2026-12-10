@@ -566,7 +566,7 @@ html.is-light .app { background: var(--l-bg); }
 .onb.v-light { background: #F3EFE9; color: var(--l-text);
   --color-text: var(--l-text); --color-text-muted: var(--l-text-muted);
   --color-action-primary-bg: var(--l-text); --color-action-primary-text: #FBF9F6;
-  --color-action-secondary-line: rgba(26, 23, 20, 0.22); --color-action-secondary-text: var(--l-text); }
+  --color-action-secondary-line: var(--l-text); --color-action-secondary-text: var(--l-text); }   /* one secondary on light surfaces (Jarek, 10.12) */
 .onb.v-light .stories__bar i { background: rgba(26, 23, 20, 0.12); }
 .onb.v-light .stories__bar i::after { background: var(--mc-orange); }
 .onb.v-light::before { display: none; }

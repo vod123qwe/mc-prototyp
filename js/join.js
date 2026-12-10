@@ -160,7 +160,7 @@ export function initJoinRest({ sheet, go, toast, finish }) {
     <h2 class="j-sheet__t">Sortuj i filtruj</h2>
     <div class="j-sheet__g"><p class="j-sheet__h">Kolejność</p><div class="j-sorts">${SORTS.map(([v, l]) => `<button type="button" class="j-sort" data-sort="${v}"><span>${l}</span><i></i></button>`).join('')}</div></div>
     <div class="j-sheet__g"><p class="j-sheet__h">Ile punktów</p><div class="j-ranges">${RANGES.map(([v, l]) => `<button type="button" class="j-range" data-pts="${v}">${l}</button>`).join('')}</div></div>
-    <div class="j-sheet__foot"><button type="button" class="btn btn--line-dark" data-j="clear">Wyczyść</button><button type="button" class="btn btn--dark" data-j="apply">Pokaż</button></div></div></div>`);
+    <div class="j-sheet__foot"><button type="button" class="btn btn--secondary" data-j="clear">Wyczyść</button><button type="button" class="btn btn--dark" data-j="apply">Pokaż</button></div></div></div>`);
   const jsh = sheet.lastElementChild, jpanel = $('.lg-sheet__in', jsh), fbtn = $('.j-filter', sheet);
   const plural = (n) => (n === 1 ? 'nagrodę' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'nagrody' : 'nagród');
   function syncSheet() { $$('.j-sort', jsh).forEach((b) => b.classList.toggle('is-on', b.dataset.sort === D.sort)); $$('.j-range', jsh).forEach((b) => b.classList.toggle('is-on', b.dataset.pts === D.pts));

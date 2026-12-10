@@ -1430,8 +1430,6 @@
 .lock-note__t { display: block; font: 500 0.9375rem/1.3 var(--font-sans); color: var(--l-text); }
 .lock-note__t b { font-weight: 700; }
 /* the secondary button: the same size as the primary, an outline instead of the fill */
-.btn--line-dark { background: transparent; color: var(--l-text); box-shadow: inset 0 0 0 1.5px var(--l-text); }
-.btn--line-dark:active { background: var(--l-surface); }
 
 /* chips dragged with the mouse: no text selection, a grabbing hand */
 .cat-chips { cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -1509,3 +1507,12 @@ input::-ms-reveal, input::-ms-clear { display: none; width: 0; height: 0; }
 /* the notice sheet's second action is a full secondary button */
 .lg-notice .lg-notice__2 { width: 100%; margin-top: 10px; }
 .lg-notice h2 { text-wrap: balance; }
+
+/* the design system's secondary button, the same on every light surface (Jarek, 10.12): ink frame 1.5 px, a soft press */
+.btn--secondary { background: transparent; }
+.btn--secondary:active { background: var(--l-surface); }
+/* bottom sheets sit closer to the home bar; the second action is a full secondary button */
+.lg-sheet__in { padding-bottom: calc(var(--safe-bottom) + 8px); }
+.lg-notice .lg-notice__2 { margin-top: 0; }
+/* two actions in a sheet sit close together, like one group (Jarek, 10.12): 10 px instead of the sheet's 20 px gap */
+.lg-sheet__in > .btn + .btn { margin-top: -10px; }

@@ -21,8 +21,8 @@ const areaOf = (id) => (id || '').split('-')[0];
 let where = '', lastSections = '';
 
 /* ---------- the phone fits the window ---------- */
-function fit() { const two = cmp && cmp.layout === 'side', top = cmp ? 104 : 56;
-  const s = Math.min(1, (innerHeight - top) / 876, (innerWidth - 400) / (two ? 2 * 418 + 96 : 440)); [phone, phoneB].forEach((p) => p && p.style.setProperty('--s', s.toFixed(3))); }
+function fit() { const two = cmp && cmp.layout === 'side', top = cmp ? 104 : 56, panel = document.body.classList.contains('side-off') ? 40 : 400;
+  const s = Math.min(1, (innerHeight - top) / 876, (innerWidth - panel) / (two ? 2 * 418 + 96 : 440)); [phone, phoneB].forEach((p) => p && p.style.setProperty('--s', s.toFixed(3))); }
 addEventListener('resize', fit); fit();
 
 /* ---------- status bar and home bar follow the screen (dark or light) ---------- */
@@ -353,3 +353,10 @@ function syncCmpBar() { const c = cmp && CMP.find((x) => x.id === cmp.id); cbar.
   if (c) cbar.innerHTML = `<span class="cmp-bar__t"><small>Porównujesz</small><b>${c.title}</b></span><button type="button" class="cmp-bar__x" data-cmp-stop>Zakończ porównanie</button>`; }
 cbar.addEventListener('click', (e) => { if (e.target.closest('[data-cmp-stop]')) stopCmp(); });
 setInterval(syncCmpBar, 400); syncCmpBar();
+
+/* the panel folds away to test the screen alone, and comes back (Jarek, 10.12) */
+function setSide(off) { document.body.classList.toggle('side-off', off); localStorage.setItem('bc-side-off', off ? '1' : ''); hidePreview(true);
+  const t0 = performance.now(); (function f(now) { fit(); if (now - t0 < 520) requestAnimationFrame(f); })(t0); }
+$('#side-hide').addEventListener('click', () => setSide(true));
+$('#side-show').addEventListener('click', () => setSide(false));
+if (localStorage.getItem('bc-side-off') === '1') setSide(true);
