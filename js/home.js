@@ -110,7 +110,7 @@ export function initHome({ root, chrome, toast }) {
         <div class="cat-chips hd-chips" role="tablist">${['Wszystkie', ...CATS].map((c, i) => `<button type="button" role="tab" class="cat-chip${i ? '' : ' is-on'}" data-cat="${i ? c : ''}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('')}</div>
         <div class="hd-rew" data-rew></div></section>
       <article class="hd-promo"><span class="hd-promo__tag">Tylko w promocji piątek lub weekend</span><b>Zgarnij voucher na kolejne zakupy</b><button type="button" class="hd-promo__go">Sprawdź</button>
-        <span class="hd-promo__art" aria-hidden="true"><img src="assets/rewards/ksiegarnia.jpg" alt=""><i class="hd-promo__badge">${CAT_IC.Vouchery}</i></span></article>
+        <span class="hd-promo__art" aria-hidden="true"><img src="assets/rewards/ksiegarnia.jpg" alt=""></span></article>
       <section class="hd-sec" aria-label="Partnerzy"><div class="hd-head"><b>Partnerzy</b><button type="button" class="hd-link">Wszyscy</button></div>
         <div class="hd-partners">${PARTNERS.map(([n, k]) => `<button type="button" class="hd-partner"><span class="hd-partner__logo">${n}</span><span class="hd-partner__t"><b>${n}</b><small>${k}</small></span>`
           + `<span class="hd-rate" aria-label="2 punkty za każde wydane 5 zł"><span class="hd-rate__zl">5 zł</span>${ARROW}<span class="hd-rate__pt">+2 pkt</span><small>za każde wydane</small></span></button>`).join('')}</div>
