@@ -122,7 +122,7 @@ setStage(localStorage.getItem('bc-stage') || 'light');
 /* ---------- "Porównaj": two variants of one path, side by side or one phone with an A/B switch (Jarek, 09.12) ----------
    Each phone gets its own settings through ?ov= (index.html keeps those keys in memory), so the variants never mix. */
 const CMP_BASE = [
-  { id: 'join-flow', title: 'Rejestracja: nasza czy obecna', start: 'join-2', A: ['A · Od razu cele', { 'bc-join-flow': 'ours' }], B: ['B · Obecna: powitanie', { 'bc-join-flow': 'theirs' }],
+  { id: 'join-flow', title: 'Rejestracja: obecna czy nasza', start: 'join-2', A: ['B · Obecna: powitanie', { 'bc-join-flow': 'theirs' }], B: ['A · Od razu cele', { 'bc-join-flow': 'ours' }],   // today's app on the left, our answer on the right (Jarek, 10.12)
     bet: 'Jeśli zaraz po aktywacji pokażemy cele z filtrami, więcej osób wybierze cel i zrobi to szybciej niż po powitaniu i wyborze pasji.',
     goals: [['80%', 'nowych osób kończy rejestrację z wybranym celem'], ['< 1 min', 'od aktywacji do wybranego celu (mediana)'], ['bez wzrostu', 'zmian celu w pierwszym tygodniu', 'guard']],
     how: 'Test A/B na nowych kontach, ruch po równo. Liczymy zdarzenia: aktywacja, ekran celów, cel wybrany.',
