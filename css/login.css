@@ -1495,3 +1495,13 @@ input::-ms-reveal, input::-ms-clear { display: none; width: 0; height: 0; }
 #login[data-flow="pick"] .lv--options .option:first-child::after { align-self: end; }
 #login[data-flow="pick"] .lv--options .option b { margin-top: 0; }
 #login[data-flow="pick"] .lv--options .option::after, #login[data-flow="pick"] .lv--options .option:first-child::after { align-self: center; }
+
+/* the card / e-mail switch, variant 'segment' (Jarek, 10.12): not a full pill, softly rounded corners, icons like the tabs */
+.lg-switch--segment { border-radius: 14px; padding: 4px; background: var(--l-surface); margin: 4px 0 6px; }
+.lg-switch--segment button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 0; border-radius: 10px; font-size: 0.9375rem; }
+.lg-switch--segment .lg-switch__thumb { border-radius: 10px; box-shadow: 0 1px 4px rgba(20, 20, 19, 0.12); }
+.lg-switch--segment .lg-switch__ic { width: auto; height: auto; background: none; border-radius: 0; color: var(--l-text-muted); transition: color 250ms; }
+.lg-switch--segment [aria-selected="true"] .lg-switch__ic { color: var(--mc-orange); }
+.lg-switch--segment .lg-switch__ic svg { width: 18px; height: 18px; }
+.lg-switch--tiles { margin: 4px 0 6px; }
+.lg-switch--tiles .lg-switch__ic { color: var(--mc-orange); }

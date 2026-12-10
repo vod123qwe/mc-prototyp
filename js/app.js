@@ -4,7 +4,7 @@ const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // decided (Jarek, 09.12), so no longer switchable: tabs for card/e-mail, labels above, outline fields, dots on in brand colours, light sub screens
-['bc-login-sw', 'bc-login-fl', 'bc-login-fv', 'bc-waves', 'bc-waves-c', 'bc-subs'].forEach((k) => localStorage.removeItem(k));   // + state art: the pill with dots
+['bc-login-fl', 'bc-login-fv', 'bc-waves', 'bc-waves-c', 'bc-subs'].forEach((k) => localStorage.removeItem(k));   // bc-login-sw is a variant again (Jarek, 10.12)   // + state art: the pill with dots
 let darkSubs = new URLSearchParams(location.search).get('sub') === 'dark' || localStorage.getItem('bc-subs') === 'dark';
 
 const app = $('#app');

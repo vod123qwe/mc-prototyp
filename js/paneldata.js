@@ -2,14 +2,11 @@
    the map of screens, what can be switched on each screen, hints, and the states to play */
 export const MAP = [
   { area: 'onb', title: 'Onboarding', items: [['onb-0', 'Płać kartą, zbieraj punkty'], ['onb-1', 'Ponad 150 nagród'], ['onb-2', 'Oferty specjalne']] },
-  { area: 'login', title: 'Logowanie', flow: { key: 'bc-login-flow', def: 'tabs', opts: [['tabs', 'A · Zakładki'], ['pick', 'B · Wybór na start']], extra: { pick: [['login-pick', 'Wybór: karta albo e-mail']] } }, items: [['login-main', 'Karta i data urodzenia'], ['login-mail', 'E-mail i hasło'], ['login-complete', 'Uzupełnij dane konta'], ['login-code', 'Kod z poczty'], ['login-bio', 'Face ID albo PIN'], ['login-pin', 'Ustaw PIN'], ['login-reset', 'Nie pamiętasz hasła'], ['login-sent', 'Link wysłany'], ['login-locked', 'Konto zablokowane']] },
+  { area: 'login', title: 'Logowanie', flow: { vid: 'login-flow', key: 'bc-login-flow', def: 'tabs', opts: [['tabs', 'A · Zakładki'], ['pick', 'B · Wybór na start']], extra: { pick: [['login-pick', 'Wybór: karta albo e-mail']] } }, items: [['login-main', 'Karta i data urodzenia'], ['login-mail', 'E-mail i hasło'], ['login-complete', 'Uzupełnij dane konta'], ['login-code', 'Kod z poczty'], ['login-bio', 'Face ID albo PIN'], ['login-pin', 'Ustaw PIN'], ['login-reset', 'Nie pamiętasz hasła'], ['login-sent', 'Link wysłany'], ['login-locked', 'Konto zablokowane']] },
   { area: 'join', title: 'Rejestracja', items: [['join-1', 'Sprawdź swoją kartę'], ['join-2', 'Potwierdź w aplikacji banku'], ['join-data', 'Uzupełnij dane (karta z banku)'], ['join-3', 'Na co zbierasz?']] },
   { area: 'join', title: 'Rejestracja: obecna aplikacja', items: [['join-5', 'Jak zbierać punkty?'], ['join-6', 'Co Cię interesuje?'], ['join-7', 'Wybierz nagrodę']] },
   { area: 'home', title: 'Po zalogowaniu', items: [['home', 'Pulpit']] },
 ];
-// what can be switched on each screen: [panel section id, item label] (Jarek, 09.12: the "Ekran" tab follows the chosen screen)
-const ONB = [['onboarding', 'Wygląd']], ART = [['login', 'Ilustracja na ekranach stanu']];
-export const PROPS = { 'onb-0': ONB, 'onb-1': ONB, 'onb-2': ONB,  'join-1': [['join', 'Bank karty']], 'join-2': [['join', 'Po aktywacji'], ['join', 'Bank karty']], 'join-3': [['join', 'Po aktywacji', 'flow']], 'join-5': [['join', 'Po aktywacji', 'flow']], 'join-6': [['join', 'Po aktywacji', 'flow']], 'join-7': [['join', 'Po aktywacji', 'flow']], 'join-data': [['join', 'Bank karty']] };
 // states that follow from what you type on the screen
 export const HINTS = { 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1 nie rozpoznajemy, 2 bank spoza programu, 3 karta Mastercard spoza programu (propozycja zamówienia innej), 4 to nie jest karta Mastercard, 6 karta już w programie z banku (uzupełnij dane), 5 i 7–9 karta bierze udział.',
   'join-data': 'Pojawia się po karcie zaczynającej się od 6: bank dodał ją do programu, brakuje konta w aplikacji.',
@@ -30,3 +27,48 @@ export const STATES = {
   'join-3': [['some', 'Dwa cele wybrane'], ['none', 'Bez wybranego celu'], ['filter', 'Sortuj i filtruj']],
 };
 export const screenName = (id) => { for (const g of MAP) { const f = g.items.find(([k]) => k === id); if (f) return [g.title, f[1]]; } return ['', '']; };
+
+/* ---------- the register of variants (Jarek, 10.12): one place that says what can vary, where, and in one sentence how.
+   kind: 'path' a different path (other screens), 'visual' the same screen drawn differently, 'content' data to test with.
+   via: the app's own setting (its section and label), so the app keeps doing what it does on a change; otherwise a stored key */
+export const KINDS = [['path', 'Ścieżka'], ['visual', 'Warianty wizualne'], ['content', 'Dane do testu']];
+export const VARIANTS = [
+  { id: 'onb-look', kind: 'visual', area: 'onb', title: 'Wygląd onboardingu', screens: ['onb-0', 'onb-1', 'onb-2'], key: 'bc-preset-v2', def: 'poswiata', via: ['onboarding', 'Wygląd'],
+    opts: [['poswiata', 'Ciemny bez zdjęcia', 'Ciemne tło z kropkami w kolorach marki; nic nie odciąga od terminala i karty.'],
+      ['zdjecie', 'Ciemny ze zdjęciem', 'U góry przyciemnione zdjęcie miejsca: kawiarnia, kino, podróż.'],
+      ['jasny', 'Jasny', 'Kremowe tło, jasny terminal i białe pigułki z punktami.'],
+      ['marka-wideo', 'Jasny z wideo', 'Białe tło marki i wideo w pigułce; przy przesuwaniu scena zmienia kształt.']] },
+  { id: 'login-flow', kind: 'path', area: 'login', title: 'Ścieżka logowania', key: 'bc-login-flow', def: 'tabs',
+    opts: [['tabs', 'A · Zakładki', 'Karta i e-mail na jednym ekranie, przełączane zakładkami.'],
+      ['pick', 'B · Wybór na start', 'Najpierw dwa kafelki, kartą albo e-mailem, a dopiero potem pola.']],
+    after: (val, where, api) => api.go(val === 'pick' ? 'login-pick' : 'login-main') },
+  { id: 'login-sw', kind: 'visual', area: 'login', title: 'Przełącznik karta / e-mail', screens: ['login-main', 'login-mail'], when: ['bc-login-flow', 'tabs', 'tabs'], key: 'bc-login-sw', def: 'tabs', event: 'bc-login-sw',
+    opts: [['tabs', 'Zakładki', 'Podkreślenie pod wybraną zakładką i ikona w kolorze marki.'],
+      ['segment', 'Przełącznik segmentowy', 'Dwa przyciski w szarej ramce o lekko zaokrąglonych rogach; wybrany na białym tle.'],
+      ['tiles', 'Kafelki', 'Dwa małe kafelki z ikoną; wybrany w pomarańczowej ramce.']] },
+  { id: 'join-flow', kind: 'path', area: 'join', title: 'Po aktywacji', screens: ['join-2', 'join-3', 'join-5', 'join-6', 'join-7'], key: 'bc-join-flow', def: 'ours', via: ['join', 'Po aktywacji'],
+    opts: [['ours', 'Nasza: od razu cele', 'Po aktywacji od razu wybór celów, z filtrami i sortowaniem.'],
+      ['theirs', 'Obecna: powitanie', 'Jak w obecnej aplikacji: powitanie, zainteresowania, potem katalog i jedna nagroda.']],
+    after: (val, where, api) => { if (/^join-[3567]$/.test(where)) api.go(val === 'theirs' ? (where === 'join-3' ? 'join-7' : where) : 'join-3'); } },
+  { id: 'join-bank', kind: 'content', area: 'join', title: 'Bank karty', screens: ['join-1', 'join-2', 'join-data'], key: 'bc-join-bank', def: 'velo', via: ['join', 'Bank karty'],
+    opts: [['velo', 'VeloBank', 'Instrukcja z logo VeloBanku i jego trzema krokami.'],
+      ['generic', 'Inny bank', 'Ogólna instrukcja, bez logo banku.']] },
+];
+export const variantById = (id) => VARIANTS.find((v) => v.id === id);
+// env: { api: the app's window.__bc, store: its localStorage, win: its window }
+const viaItem = (v, api) => { if (!v.via || !api) return null; const sec = api.sections().find((x) => x.id === v.via[0]); return sec ? sec.items.find((x) => x.label === v.via[1]) : null; };
+export function variantValue(v, env) { const it = viaItem(v, env.api); if (it) return String(it.get()); return (env.store && env.store.getItem(v.key)) || v.def; }
+export function variantTitle(v, val) { const o = v.opts.find((x) => x[0] === val); return o ? o[1] : ''; }
+export function variantsAt(where, env) {
+  return VARIANTS.filter((v) => (v.screens ? v.screens.includes(where) : (where || '').startsWith(v.area + '-'))
+    && (!v.when || ((env.store && env.store.getItem(v.when[0])) || v.when[2]) === v.when[1]));
+}
+export function applyVariant(v, val, env, where) {
+  const it = viaItem(v, env.api);
+  if (it) it.set(val); else { env.store.setItem(v.key, val); if (v.event && env.win) env.win.dispatchEvent(new Event(v.event)); }
+  if (v.after && env.api) v.after(val, where, env.api);
+}
+// the chooser's cards: the same in the desktop overlay and the phone's sheet
+const KIND_OF = { path: 'Wariant ścieżki', visual: 'Wariant wizualny', content: 'Dane do testu' };
+export const chooserHTML = (v, cur, cls) => `<small class="${cls}__kind">${KIND_OF[v.kind]}</small><b class="${cls}__title">${v.title}</b>
+  <div class="${cls}__opts" role="radiogroup">${v.opts.map(([val, t, d]) => `<button type="button" role="radio" aria-checked="${val === cur}" class="${cls}__o${val === cur ? ' is-on' : ''}" data-val="${val}"><i></i><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`;

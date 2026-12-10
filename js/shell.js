@@ -1,4 +1,4 @@
-import { MAP, PROPS, HINTS, STATES, screenName } from './paneldata.js';
+import { MAP, HINTS, STATES, screenName, KINDS, variantById, variantValue, variantTitle, variantsAt, applyVariant, chooserHTML } from './paneldata.js';
 // The desktop view: the app in a phone on a light stage, a panel on the right with two pillars:
 // "Mapa" first (every screen, one click away; the design system below), then "Ekran" (the variants and states of that screen).
 // The app runs in the iframe and exposes window.__bc (sections, where, go); both are on the same origin.
@@ -34,44 +34,51 @@ function setTab(t) { $$('.side__tabs [data-tab]').forEach((b) => { const on = b.
 $$('.side__tabs [data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
 setTab(sessionStorage.getItem('bc-shell-tab2') || 'map');
 
-/* ---------- "Ekran": the variants and states of the screen on the phone ---------- */
-function screenItems(api) { return (PROPS[where] || []).map(([sid, label, demo]) => { const sec = api.sections().find((x) => x.id === sid); const i = sec ? sec.items.findIndex((x) => x.label === label) : -1; return i < 0 ? null : { sid, i, it: sec.items[i], demo }; }).filter(Boolean); }
+/* ---------- "Ekran": the variants (by kind) and the states of the screen on the phone ---------- */
+const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const envOf = (f) => { try { return { api: bcOf(f), store: f.contentWindow.localStorage, win: f.contentWindow }; } catch (e) { return { api: null, store: null, win: null }; } };
+const vrow = (v, env) => `<button type="button" class="vrow" data-var="${v.id}"><span><b>${v.title}</b><small>${variantTitle(v, variantValue(v, env))}</small></span>${CHEV}</button>`;
 function renderScreen() {
   const api = bc(); if (!api) { paneScreen.innerHTML = empty('phone', 'Ładuję prototyp…'); return; }
   if (cmp) { if (lastSections !== 'cmp') { lastSections = 'cmp'; paneScreen.innerHTML = empty('split', 'Porównujesz dwa warianty', 'Ustawienia ekranu są stałe dla A i B. Zakończ porównanie, żeby je zmieniać.'); const tn = $('[data-tab="screen"] .tab-n'); if (tn) tn.classList.remove('is-on'); } return; }
-  const items = screenItems(api), sig = JSON.stringify([where, items.map((x) => x.it.get())]); if (sig === lastSections) return; lastSections = sig;
+  const env = envOf(primary()), vs = variantsAt(where, env), sig = JSON.stringify([where, vs.map((v) => variantValue(v, env))]); if (sig === lastSections) return; lastSections = sig;
   const [group, name] = screenName(where), hint = HINTS[where], st = STATES[where] || [];
-  const n = items.length + st.length; const tn = $('[data-tab="screen"] .tab-n'); if (tn) { tn.textContent = n || ''; tn.classList.toggle('is-on', !!n); }
+  const n = vs.length + st.length; const tn = $('[data-tab="screen"] .tab-n'); if (tn) { tn.textContent = n || ''; tn.classList.toggle('is-on', !!n); }
   paneScreen.innerHTML = `<div class="scr"><small>${group}</small><b>${name}</b></div>`
-    + (items.length || (hint && !st.length) ? `<div class="grp">${items.map((x) => item(x.sid, x.i, x.it, x.demo)).join('')}${hint && !st.length ? `<p class="grp__hint">${hint}</p>` : ''}</div>` : '')
+    + KINDS.map(([k, label]) => { const g = vs.filter((v) => v.kind === k); return g.length ? `<div class="grp"><span class="row__label">${label}</span><div class="vrows">${g.map((v) => vrow(v, env)).join('')}</div></div>` : ''; }).join('')
+    + (hint && !st.length ? `<p class="grp__hint grp__hint--solo">${hint}</p>` : '')
     + (st.length ? `<div class="grp"><span class="row__label">Stany do przetestowania</span><div class="st-list">${st.map(([k, l]) => `<button type="button" class="st-btn" data-state="${k}"><i>${PLAY}</i>${l}</button>`).join('')}</div>${hint ? `<p class="grp__hint">${hint}</p>` : ''}</div>` : '')
     + (!n && !hint ? empty('sliders', 'Ten ekran nie ma wariantów', 'Wybierz inny ekran na mapie albo zajrzyj do zakładki Porównaj.') : '');
 }
-function item(sid, i, it, demo) {
-  const v = it.get(), key = `${sid}:${i}`, dm = demo ? ` data-demo="${demo}"` : '';
-  if (it.type === 'toggle') return `<label class="row row--toggle"><span>${it.label}</span><input type="checkbox" data-key="${key}" ${v ? 'checked' : ''}><i class="sw"></i></label>`;
-  const opts = it.opts.map(([val, lab]) => `<button type="button" class="opt${String(v) === String(val) ? ' is-on' : ''}" data-key="${key}" data-val="${val}"${dm}>${lab}</button>`).join('');
-  return `<div class="row"><span class="row__label">${it.label}</span><div class="${it.type === 'seg' && it.opts.length <= 3 ? 'seg' : 'list'}">${opts}</div></div>`;
-}
-function findItem(key) { const [sid, i] = key.split(':'); const s = bc().sections().find((x) => x.id === sid); return s && s.items[+i]; }
-paneScreen.addEventListener('click', (e) => { const sb = e.target.closest('[data-state]'); if (sb && bc()) { stOrigin = where; bc().state(where, sb.dataset.state); return; } });
-paneScreen.addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (!b) return; const it = findItem(b.dataset.key); if (!it) return; it.set(b.dataset.val); lastSections = ''; renderScreen(); if (b.dataset.demo === 'demo') bc().demo();
-  // ours <-> theirs after activation: the reward choice of one version is the reward choice of the other
-  if (b.dataset.demo === 'flow' && /^join-[3567]$/.test(where)) bc().go(b.dataset.val === 'theirs' ? (where === 'join-3' ? 'join-7' : where) : 'join-3'); });
-paneScreen.addEventListener('change', (e) => { const c = e.target.closest('input[data-key]'); if (!c) return; const it = findItem(c.dataset.key); if (it) it.set(c.checked); lastSections = ''; renderScreen(); });
+paneScreen.addEventListener('click', (e) => { const sb = e.target.closest('[data-state]'); if (sb && bc()) { stOrigin = where; bc().state(where, sb.dataset.state); return; }
+  const r = e.target.closest('[data-var]'); if (r) { const v = variantById(r.dataset.var), env = envOf(primary());
+    openChooser(v, variantValue(v, env), (val) => { applyVariant(v, val, env, where); lastSections = ''; setTimeout(() => { renderScreen(); renderMap(); }, 120); }); } });
+
+/* ---------- the chooser (Jarek, 10.12): the stage dims and blurs, the variants come up as cards with a sentence each.
+   The same chooser picks a variant for the phone and, in the comparison builder, for path A or B ---------- */
+const chooser = document.createElement('div'); chooser.className = 'vch'; chooser.hidden = true; $('.stage').appendChild(chooser);
+let chooserPick = null;
+function openChooser(v, cur, onPick, note) { chooserPick = onPick;
+  chooser.innerHTML = `<div class="vch__card" role="dialog" aria-modal="true">${note ? `<span class="vch__note">${note}</span>` : ''}${chooserHTML(v, cur, 'vch')}<button type="button" class="vch__x" data-vch-close>Anuluj</button></div>`;
+  chooser.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => chooser.classList.add('is-open'))); }
+function closeChooser() { chooser.classList.remove('is-open'); setTimeout(() => { chooser.hidden = true; }, 300); }
+chooser.addEventListener('click', (e) => { const o = e.target.closest('[data-val]');
+  if (o) { chooser.querySelectorAll('[data-val]').forEach((x) => { x.classList.toggle('is-on', x === o); x.setAttribute('aria-checked', String(x === o)); });
+    const fn = chooserPick; setTimeout(() => { closeChooser(); if (fn) fn(o.dataset.val); }, 160); return; }
+  if (e.target === chooser || e.target.closest('[data-vch-close]')) closeChooser(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !chooser.hidden) closeChooser(); });
 
 /* ---------- "Mapa": every screen; a click takes the phone there ---------- */
 /* a section can have whole-path variants (Jarek, 10.12): a switch at its head swaps the list of screens below and leads the phone that way */
 const flowOf = (g) => { if (!g.flow) return ''; let v = ''; try { v = frame.contentWindow.localStorage.getItem(g.flow.key) || ''; } catch (e) {} return g.flow.opts.some((o) => o[0] === v) ? v : g.flow.def; };
 const itemsOf = (g) => (g.flow ? [...((g.flow.extra || {})[flowOf(g)] || []), ...g.items] : g.items);
 function renderMap() {
-  paneMap.innerHTML = MAP.map((g, gi) => `<div class="map"><b class="map__head">${g.title}</b>${g.flow ? `<div class="map__flow" role="radiogroup" aria-label="Wariant ścieżki">${g.flow.opts.map(([v, t]) => `<button type="button" class="map__fv${flowOf(g) === v ? ' is-on' : ''}" data-flow-g="${gi}" data-flow-v="${v}">${t}</button>`).join('')}</div>` : ''}<ol>${itemsOf(g).map(([id, lab]) =>
+  paneMap.innerHTML = MAP.map((g, gi) => `<div class="map"><b class="map__head">${g.title}</b>${g.flow ? `<button type="button" class="vrow vrow--map" data-flow-g="${gi}"><span><small>Wariant ścieżki</small><b>${variantTitle(variantById(g.flow.vid), flowOf(g))}</b></span>${CHEV}</button>` : ''}<ol>${itemsOf(g).map(([id, lab]) =>
     `<li><button type="button" class="map__it${id === where ? ' is-on' : ''}" data-go="${id}"><i></i>${lab}</button></li>`).join('')}</ol></div>`).join('');
 }
 // while comparing, the map takes both phones to the same screen
-paneMap.addEventListener('click', (e) => { const fv = e.target.closest('[data-flow-v]'); if (fv) { const g = MAP[+fv.dataset.flowG];
-    (cmp ? [frame, frameB] : [frame]).forEach((f) => { try { f.contentWindow.localStorage.setItem(g.flow.key, fv.dataset.flowV); } catch (err) {} const a = bcOf(f); if (a) a.go(itemsOf(g)[0][0]); });
-    renderMap(); return; } });
+paneMap.addEventListener('click', (e) => { const fv = e.target.closest('[data-flow-g]'); if (!fv) return; const g = MAP[+fv.dataset.flowG], v = variantById(g.flow.vid);
+  openChooser(v, flowOf(g), (val) => { (cmp ? [frame, frameB] : [frame]).forEach((f) => applyVariant(v, val, envOf(f), where)); lastSections = ''; setTimeout(renderMap, 150); }); });
 paneMap.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; (cmp ? [frame, frameB] : [frame]).forEach((f) => { const a = bcOf(f); if (a) a.go(b.dataset.go); }); });
 
 /* ---------- follow the app ---------- */

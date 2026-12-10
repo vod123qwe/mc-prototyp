@@ -77,7 +77,7 @@ export function shake(el) { const f = [{ transform: 'translateX(0)' }]; for (let
 // segment: two halves in a pill · tabs: underline, as on Mastercard pages · tiles: two options with an icon · link: no control, a link under the button
 export const SWITCHES = [['segment', 'Przełącznik', 'Dwie połówki w pigułce'], ['tabs', 'Zakładki', 'Podkreślenie, jak na stronach Mastercard'], ['link', 'Link pod przyciskiem', 'Karta na start, e-mail jako druga droga'], ['tiles', 'Kafelki', 'Dwie opcje z ikoną']];
 export function modeSwitch(v = 'tabs') { if (v === 'link') return '';
-  const b = (m, t, ic) => `<button type="button" role="tab" data-mode="${m}" aria-selected="${m === 'card'}">${v === 'tiles' || v === 'tabs' ? `<span class="lg-switch__ic">${ic}</span>` : ''}<span>${t}</span></button>`;
+  const b = (m, t, ic) => `<button type="button" role="tab" data-mode="${m}" aria-selected="${m === 'card'}">${v === 'tiles' || v === 'tabs' || v === 'segment' ? `<span class="lg-switch__ic">${ic}</span>` : ''}<span>${t}</span></button>`;
   return `<div class="lg-switch lg-switch--${v}" role="tablist"><span class="lg-switch__thumb"></span>${b('card', v === 'tiles' ? 'Kartą' : 'Karta', IC.card)}${b('mail', v === 'tiles' ? 'E-mailem' : 'E-mail', IC.mail)}</div>`; }
 export function syncSwitch(el, mode) { if (!el) return; el.classList.toggle('is-mail', mode === 'mail'); $$('[data-mode]', el).forEach((x) => x.setAttribute('aria-selected', String(x.dataset.mode === mode))); }
 

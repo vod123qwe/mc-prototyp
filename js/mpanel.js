@@ -1,7 +1,7 @@
 /* The prototype panel on a phone (Jarek, 10.12): the same "Mapa" and "Ekran" as the desktop side panel, in a bottom sheet
    at 95% of the screen. It scrolls; at the bottom, always in reach: the design system and "Zamknij".
    It talks to the app through window.__bc, like the desktop panel does through the frame. */
-import { MAP, PROPS, HINTS, STATES, screenName } from './paneldata.js';
+import { MAP, HINTS, STATES, screenName, KINDS, variantById, variantValue, variantTitle, variantsAt, applyVariant, chooserHTML } from './paneldata.js';
 import { dragSheet } from './ui.js';
 
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5v9l7-4.5z"/></svg>';
@@ -31,27 +31,30 @@ export function createMobilePanel({ onOpen, onClose } = {}) {
     tabs.querySelectorAll('[data-mp-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mpTab === t)));
     paneMap.hidden = t !== 'map'; paneScr.hidden = t !== 'screen'; body.scrollTop = 0; }
 
+  const env = () => ({ api: bc(), store: localStorage, win: window });
+  const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   function renderMap() {
-    paneMap.innerHTML = MAP.map((g, gi) => `<div class="mp-map"><b class="mp-map__head">${g.title}</b>${g.flow ? `<div class="mp-seg" role="radiogroup" aria-label="Wariant ścieżki">${g.flow.opts.map(([v, t]) => `<button type="button" class="mp-seg__o${flowOf(g) === v ? ' is-on' : ''}" data-flow-g="${gi}" data-flow-v="${v}">${t}</button>`).join('')}</div>` : ''}
+    paneMap.innerHTML = MAP.map((g, gi) => `<div class="mp-map"><b class="mp-map__head">${g.title}</b>${g.flow ? `<button type="button" class="mp-vrow mp-vrow--map" data-var="${g.flow.vid}"><span><small>Wariant ścieżki</small><b>${variantTitle(variantById(g.flow.vid), flowOf(g))}</b></span>${CHEV}</button>` : ''}
       <ol>${itemsOf(g).map(([id, lab]) => `<li><button type="button" class="mp-it${id === where ? ' is-on' : ''}" data-go="${id}"><i></i>${lab}</button></li>`).join('')}</ol></div>`).join('');
   }
-  function screenItems() { const api = bc(); return (PROPS[where] || []).map(([sid, label, demo]) => { const sec = api.sections().find((x) => x.id === sid); const i = sec ? sec.items.findIndex((x) => x.label === label) : -1; return i < 0 ? null : { sid, i, it: sec.items[i], demo }; }).filter(Boolean); }
-  function item({ sid, i, it, demo }) {
-    const v = it.get(), key = `${sid}:${i}`, dm = demo ? ` data-demo="${demo}"` : '';
-    if (it.type === 'toggle') return `<label class="mp-row mp-row--toggle"><span>${it.label}</span><input type="checkbox" data-key="${key}" ${v ? 'checked' : ''}><i class="mp-sw"></i></label>`;
-    const seg = it.type === 'seg' && it.opts.length <= 3;
-    return `<div class="mp-row"><span class="mp-row__label">${it.label}</span><div class="${seg ? 'mp-seg' : 'mp-list'}">${it.opts.map(([val, lab]) => `<button type="button" class="${seg ? 'mp-seg__o' : 'mp-opt'}${String(v) === String(val) ? ' is-on' : ''}" data-key="${key}" data-val="${val}"${dm}>${lab}</button>`).join('')}</div></div>`;
-  }
   function renderScreen() {
-    const items = screenItems(), st = STATES[where] || [], hint = HINTS[where], [group, name] = nameOf(where), n = items.length + st.length;
+    const e = env(), vs = variantsAt(where, e), st = STATES[where] || [], hint = HINTS[where], [group, name] = nameOf(where), n = vs.length + st.length;
     const badge = root.querySelector('.mp__n'); badge.textContent = n || ''; badge.classList.toggle('is-on', !!n);
     paneScr.innerHTML = `<div class="mp-scr"><small>${group}</small><b>${name || 'Ten ekran'}</b></div>`
-      + (items.length || (hint && !st.length) ? `<div class="mp-grp">${items.map(item).join('')}${hint && !st.length ? `<p class="mp-hint">${hint}</p>` : ''}</div>` : '')
-      + (st.length ? `<div class="mp-grp"><span class="mp-row__label">Stany do przetestowania</span><div class="mp-st">${st.map(([k, l]) => `<button type="button" class="mp-st__b" data-state="${k}"><i>${PLAY}</i>${l}</button>`).join('')}</div>${hint ? `<p class="mp-hint">${hint}</p>` : ''}</div>` : '')
+      + KINDS.map(([k, label]) => { const g = vs.filter((v) => v.kind === k); return g.length ? `<div class="mp-grp"><span class="mp-row__label">${label}</span><div class="mp-vrows">${g.map((v) => `<button type="button" class="mp-vrow" data-var="${v.id}"><span><b>${v.title}</b><small>${variantTitle(v, variantValue(v, e))}</small></span>${CHEV}</button>`).join('')}</div></div>` : ''; }).join('')
+      + (st.length ? `<div class="mp-grp"><span class="mp-row__label">Stany do przetestowania</span><div class="mp-st">${st.map(([k, l]) => `<button type="button" class="mp-st__b" data-state="${k}"><i>${PLAY}</i>${l}</button>`).join('')}</div>${hint ? `<p class="mp-hint">${hint}</p>` : ''}</div>` : (hint ? `<p class="mp-hint">${hint}</p>` : ''))
       + (!n && !hint ? `<div class="mp-empty"><b>Ten ekran nie ma wariantów</b><span>Wybierz inny ekran na mapie.</span></div>` : '');
   }
-  const findItem = (key) => { const [sid, i] = key.split(':'); const s = bc().sections().find((x) => x.id === sid); return s && s.items[+i]; };
-
+  // the chooser inside the sheet: it slides over the list; a pick shows the result on the phone
+  const vch = document.createElement('div'); vch.className = 'mp-vch'; vch.hidden = true; card.appendChild(vch);
+  function openChooser(v) { const cur = variantValue(v, env());
+    vch.innerHTML = `<header class="mp-vch__top"><button type="button" class="mp-vch__back" data-vch-back>${CHEV}Wróć</button></header><div class="mp-vch__body">${chooserHTML(v, cur, 'mp-vch')}</div>`;
+    vch.dataset.var = v.id; vch.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => vch.classList.add('is-open'))); }
+  function closeChooser() { vch.classList.remove('is-open'); setTimeout(() => { vch.hidden = true; }, 320); }
+  vch.addEventListener('click', (e) => { if (e.target.closest('[data-vch-back]')) return closeChooser();
+    const o = e.target.closest('[data-val]'); if (!o) return; const v = variantById(vch.dataset.var), w = where;
+    vch.querySelectorAll('[data-val]').forEach((x) => x.classList.toggle('is-on', x === o));
+    setTimeout(() => { closeChooser(); closeThen(() => applyVariant(v, o.dataset.val, env(), w)); }, 180); });
   function open() { const api = bc(); if (!api) return; try { where = api.where(); } catch (e) { where = ''; }
     renderMap(); renderScreen(); setTab(tab); root.hidden = false; onOpen && onOpen();
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-open')));
@@ -63,15 +66,10 @@ export function createMobilePanel({ onOpen, onClose } = {}) {
   root.addEventListener('click', (e) => {
     if (e.target.closest('[data-mp-close]')) return close();
     const t = e.target.closest('[data-mp-tab]'); if (t) return setTab(t.dataset.mpTab);
-    const fv = e.target.closest('[data-flow-v]'); if (fv) { const g = MAP[+fv.dataset.flowG]; localStorage.setItem(g.flow.key, fv.dataset.flowV); renderMap(); return closeThen(() => bc().go(itemsOf(g)[0][0])); }
     const go = e.target.closest('[data-go]'); if (go) return closeThen(() => bc().go(go.dataset.go));
     const sb = e.target.closest('[data-state]'); if (sb) { const w = where; return closeThen(() => bc().state(w, sb.dataset.state)); }
-    const o = e.target.closest('[data-key][data-val]'); if (o) { const it = findItem(o.dataset.key); if (!it) return; it.set(o.dataset.val);
-      if (o.dataset.demo === 'demo') return closeThen(() => bc().demo());
-      if (o.dataset.demo === 'flow' && /^join-[3567]$/.test(where)) return closeThen(() => bc().go(o.dataset.val === 'theirs' ? (where === 'join-3' ? 'join-7' : where) : 'join-3'));
-      renderScreen(); }
+    const vr = e.target.closest('[data-var]'); if (vr && !vch.contains(vr)) return openChooser(variantById(vr.dataset.var));
   });
-  root.addEventListener('change', (e) => { const c = e.target.closest('input[data-key]'); if (!c) return; const it = findItem(c.dataset.key); if (it) it.set(c.checked); renderScreen(); });
   dragSheet(root, card, () => close(), { handle: '.mp__head' });
   return { open, close, get isOpen() { return !root.hidden; } };
 }

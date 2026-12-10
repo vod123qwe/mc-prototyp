@@ -1252,3 +1252,35 @@ html.is-brand, html.is-brand body, html.is-brand .app { background: #FFFFFF; }
 .mp-empty { display: grid; justify-items: center; gap: 4px; padding: 26px 20px; border-radius: 18px; background: var(--mp-surface); text-align: center; }
 .mp-empty b { font-size: 15px; font-weight: 700; }
 .mp-empty span { font-size: 13px; color: var(--mp-muted); }
+
+/* phone panel: variant rows and the chooser that slides over the list */
+.mp-vrows { display: grid; gap: 6px; }
+.mp-vrow { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 13px 12px 13px 14px; border-radius: 14px; background: var(--mp-surface); color: var(--mp-ink); }
+.mp-vrow span { display: grid; gap: 2px; min-width: 0; }
+.mp-vrow b { font-size: 14.5px; font-weight: 700; }
+.mp-vrow small { font-size: 13px; color: #B23F00; font-weight: 600; }
+.mp-vrow--map { margin: 2px 0 6px; }
+.mp-vrow--map small { color: var(--mp-muted); }
+.mp-vrow svg, .mp-vch__back svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--mp-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mp-vch { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #FFFFFF; transform: translateX(100%); transition: transform 360ms cubic-bezier(0.32, 0.72, 0, 1); }
+.mp-vch[hidden] { display: none; }
+.mp-vch.is-open { transform: none; }
+.mp-vch__top { flex: none; padding: 16px 16px 4px; }
+.mp-vch__back { display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px 8px 6px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--mp-ink); background: var(--mp-surface); }
+.mp-vch__back svg { transform: rotate(180deg); stroke: var(--mp-ink); }
+.mp-vch__body { flex: 1; overflow-y: auto; display: grid; align-content: start; gap: 4px; padding: 12px 20px calc(24px + var(--safe-bottom, 0px)); }
+.mp-vch__kind { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mp-muted); }
+.mp-vch__title { font-size: 22px; font-weight: 800; margin-bottom: 14px; }
+.mp-vch__opts { display: grid; gap: 10px; }
+.mp-vch__o { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; text-align: left; padding: 16px; border-radius: 18px; border: 1.5px solid var(--mp-line); background: #FFFFFF; color: var(--mp-ink); }
+.mp-vch__o i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(20, 20, 19, 0.28); }
+.mp-vch__o.is-on { border-color: var(--mp-orange); background: #FFF8F3; }
+.mp-vch__o.is-on i { box-shadow: inset 0 0 0 6.5px var(--mp-orange); }
+.mp-vch__o span { display: grid; gap: 4px; }
+.mp-vch__o b { font-size: 15.5px; font-weight: 800; }
+.mp-vch__o small { font-size: 13.5px; line-height: 1.45; color: var(--mp-muted); }
+/* dark onboarding looks: the Mastercard signet bigger and on its own, no wordmark for now (Jarek, 10.12) */
+.onb:not(.v-light) .brand span { display: none; }
+.onb:not(.v-light) .brand__signet { width: 48px; }
+/* every slide's words start at the same height as on the first one (Jarek, 10.12): a fixed text block, filled from the top */
+.onb .slide__text { min-height: 7.5rem; align-content: start; }

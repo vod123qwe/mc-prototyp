@@ -31,7 +31,7 @@ export function initWaves({ onb, app }) {
     const plain = !light && (localStorage.getItem('bc-preset-v2') || 'poswiata') === 'poswiata';
     if ((localStorage.getItem('bc-waves-c') || 'brand') === 'brand') { const g = ctx.createLinearGradient(0, 0, W, H * 0.45), a = light ? 0.85 : plain ? 1 : 0.75;
       g.addColorStop(0, `rgba(235,0,27,${a})`); g.addColorStop(0.5, `rgba(255,95,0,${a})`); g.addColorStop(1, `rgba(247,158,27,${a})`); ink = g; }
-    ctx.strokeStyle = ink; ctx.lineWidth = plain ? 2.5 : 2.1;   /* a touch clearer (Jarek, 09.12) */ ctx.lineCap = 'round'; ctx.setLineDash([0.01, 5]);
+    ctx.strokeStyle = ink; ctx.lineWidth = plain ? 3.2 : 2.1;   /* plain dark: stronger again (Jarek, 10.12) */ ctx.lineCap = 'round'; ctx.setLineDash([0.01, 5]);
     // lines over the whole screen, centred on it in the rotated frame; the mask decides where they show
     const R = Math.hypot(W, H) / 2 + 40, gap = 8, step = 18, ox = W / 2, oy = H / 2;
     for (let v = -R; v <= R; v += gap) {
