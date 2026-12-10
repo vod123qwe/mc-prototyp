@@ -14,26 +14,22 @@
   :root { --ink: #0F0E0D; --ink-2: #1A1816; --line: rgba(255, 255, 255, 0.12); --muted: rgba(255, 255, 255, 0.62); --orange: #FF5F00; --ease: cubic-bezier(0.22, 1, 0.36, 1); }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--ink); color: #FFFFFF; font: 500 16px/1.5 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; min-height: 100dvh; padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px); overflow-x: hidden; }
-  .visual { position: relative; height: 34vh; min-height: 220px; margin-bottom: 28px; border-radius: 24px; overflow: hidden; background: var(--ink-2); animation: show 900ms var(--ease) both; }
-  .visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 82% 62%; animation: settle 2.4s var(--ease) both; }
-  .visual::after { content: ""; position: absolute; inset: 0; background: linear-gradient(205deg, rgba(15, 14, 13, 0.78) 0%, rgba(15, 14, 13, 0.35) 34%, rgba(15, 14, 13, 0) 58%), linear-gradient(0deg, rgba(15, 14, 13, 0.35), rgba(15, 14, 13, 0) 30%); pointer-events: none; }
-  canvas.dots { position: absolute; top: 0; right: 0; z-index: 1; width: 100%; height: 72%; pointer-events: none; }
-  .visual__tag { position: absolute; left: 20px; bottom: 18px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 999px; background: rgba(15, 14, 13, 0.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font: 700 0.8125rem/1 Manrope, sans-serif; }
-  .visual__tag svg { width: 26px; height: 16px; }
+  canvas.dots { position: fixed; top: 0; right: 0; width: min(100vw, 860px); height: min(82vh, 660px); pointer-events: none; z-index: 0; }
+  body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; min-height: 100dvh; padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px); overflow-x: hidden; }
   header, main, footer { position: relative; z-index: 1; width: 100%; padding: 0 12px; }
-  header { padding-top: 6px; padding-bottom: 18px; }
+  header { padding-top: 6px; justify-content: center; }
+  footer { text-align: center; }
   .brands { display: flex; align-items: center; gap: 14px; font: 800 1rem/1 Manrope, sans-serif; letter-spacing: -0.01em; }
   .brands .x { color: var(--muted); font-weight: 600; }
   .brands svg { width: 38px; height: 24px; display: block; }
-  main { display: grid; align-content: center; padding: 40px 12px; }
-  .card { max-width: 460px; display: grid; gap: 18px; animation: rise 700ms var(--ease) both; }
+  main { display: grid; align-content: center; justify-items: center; padding: 40px 12px; }
+  .card { width: 100%; max-width: 440px; display: grid; justify-items: center; gap: 18px; text-align: center; animation: rise 700ms var(--ease) both; }
   .kicker { font: 700 0.75rem/1 Manrope, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange); }
   h1 { margin: 0; }
-  .logo { display: flex; align-items: center; gap: 18px; font: 800 clamp(2rem, 5vw, 3rem)/0.98 Manrope, sans-serif; letter-spacing: -0.035em; }
+  .logo { display: flex; align-items: center; justify-content: center; gap: 18px; text-align: left; font: 800 clamp(2rem, 5vw, 3rem)/0.98 Manrope, sans-serif; letter-spacing: -0.035em; }
   .logo svg { flex: none; width: clamp(64px, 8vw, 92px); height: auto; }
   p.lead { margin: 0; font-size: 1.0625rem; color: var(--muted); max-width: 40ch; }
-  form { display: grid; gap: 10px; margin-top: 10px; }
+  form { width: 100%; display: grid; gap: 10px; margin-top: 10px; text-align: left; }
   label { font: 700 0.8125rem/1 Manrope, sans-serif; color: var(--muted); }
   .field { position: relative; display: flex; align-items: center; height: 58px; border-radius: 16px; background: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 200ms; }
   .field:focus-within { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); }
@@ -51,28 +47,19 @@
   .msg.is-on { opacity: 1; max-height: 40px; }
   footer { font: 500 0.75rem/1.5 Manrope, sans-serif; color: rgba(255, 255, 255, 0.4); }
   body.is-in .card { animation: away 420ms var(--ease) forwards; }
-  @keyframes show { from { opacity: 0; transform: scale(0.98); } }
-  @keyframes settle { from { transform: scale(1.08); } }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   @keyframes away { to { opacity: 0; transform: translateY(-10px); } }
   @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
-  @media (prefers-reduced-motion: reduce) { .card, .visual, .visual img { animation: none; } }
-  @media (min-width: 900px) {
-    body { grid-template-columns: minmax(0, 1fr) 40vw; grid-template-rows: auto 1fr auto; column-gap: 56px; padding: 0 40px 0 56px; }
-    header { grid-column: 1; grid-row: 1; padding: 44px 0 0; }
-    main { grid-column: 1; grid-row: 2; padding: 0; }
-    footer { grid-column: 1; grid-row: 3; padding: 0 0 36px; }
-    .visual { grid-column: 2; grid-row: 1 / -1; height: auto; min-height: 0; margin: 40px 0; border-radius: 32px; }
-    .visual__tag { left: 28px; bottom: 26px; }
-  }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+  @media (min-width: 900px) { body { padding: 40px 56px 36px; } }
+  @media (max-width: 600px) { canvas.dots { height: 46vh; opacity: 0.6; } }
 </style>
 </head>
 <body>
+<canvas class="dots" aria-hidden="true"></canvas>
 <header class="brands" aria-label="Future Mind i Mastercard">
   <span>Future Mind</span><span class="x" aria-hidden="true">×</span><span>Mastercard</span>
 </header>
-<aside class="visual" aria-hidden="true"><img src="assets/rewards/benefit-podroze.jpg" alt=""><canvas class="dots"></canvas>
-  <span class="visual__tag"><svg viewBox="0 0 160 100"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg>Program Mastercard</span></aside>
 <main>
   <section class="card">
     <span class="kicker">Prototyp aplikacji</span>
