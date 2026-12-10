@@ -299,8 +299,10 @@
   </div>
 </div>
 
-<script>/* back where you came from (the screen and its state stay), or to the prototype's start */
-document.getElementById('back').addEventListener('click', function (e) { if (document.referrer && document.referrer.indexOf(location.origin) === 0 && document.referrer.indexOf('ds.html') < 0 && history.length > 1) { e.preventDefault(); history.back(); } });</script>
+<script>
+/* always to the prototype (Jarek, 10.12), never one design-system page back: the page that opened the docs, or the panel on a computer / the app on a phone */
+document.getElementById('back').addEventListener('click', function (e) { e.preventDefault(); var r = document.referrer;
+  location.href = r && r.indexOf(location.origin) === 0 && r.indexOf('ds.html') < 0 ? r : (matchMedia('(min-width: 821px) and (pointer: fine)').matches ? 'shell.html' : './'); });</script>
 <script type="module">
 import { $, $$, IC, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, modeSwitch, syncSwitch, fmtCard, fmtDate, wheelSheet, createWheel, choiceSheet, bindChoice, dragSheet, alertBox, hud, runHud, note, bindNote, showToast } from './js/ui.js';
 import { CAT_IC, CATS, REWARDS } from './js/home.js';
