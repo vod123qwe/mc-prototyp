@@ -662,3 +662,11 @@ html.on-home.on-home-light:not(.in-frame) .hd--h ~ * { }
 /* I (wheel): the pair on the circle's edge */
 .hd-mark--d .hd-ci .hd-gc__pct { top: 150px; }
 .hd-mark--d .hd-ci .hd-gc__sub { left: 190px; top: 186px; transform: translateX(-50%); opacity: calc(1 - var(--d, 0) * 2.4); }
+
+/* the wheel's mark A sits across the photo's edge: its unfilled part is solid, so the photo never shows through it (Jarek, 10.12) */
+.hd-mark--a .hd-ci .hd-gc__pct { background: #2A2724; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 0 4px var(--hd-band); }
+.hd-mark--a .hd-ci .hd-gc__pct.is-done { background: var(--mc-orange, #FF5F00); box-shadow: 0 0 0 4px var(--hd-band); }
+
+/* Konto in the tab bar is a real button (back to the start): it looks like its neighbours */
+.hd .hd-tabbar .hd-tab { display: grid; justify-items: center; gap: 4px; font: 600 0.6875rem/1 var(--font-sans); color: var(--l-text-muted); }
+.hd .hd-tabbar .hd-tab:active { transform: scale(0.94); }

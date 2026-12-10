@@ -48,7 +48,7 @@ const HOW = [['Płać kartą u Partnerów', 'Kartą Mastercard zarejestrowaną w
 const HOW_IC = [I('<rect x="3" y="6" width="18" height="12" rx="2.2"/><path d="M3 10h18M7 14.5h4"/>'), I('<circle cx="12" cy="12" r="8"/><path d="M12 15.5v-7M9 11.2l3-3 3 3"/>'), I('<rect x="4" y="9" width="16" height="11" rx="1.8"/><path d="M3 9h18v-2.2A1.8 1.8 0 0 0 19.2 5H4.8A1.8 1.8 0 0 0 3 6.8zM12 5v15M12 5c-1-2.5-4.5-2.8-4.5-.6C7.5 5.6 10 5 12 5zm0 0c1-2.5 4.5-2.8 4.5-.6 0 1.2-2.5.6-4.5.6z"/>')];
 const ARROW = I('<path d="M5 12h14M13 6l6 6-6 6"/>');
 // the card carousel (g) is the default; values of removed variants (b, d, e) fall back to it
-const TOP = () => { const v = localStorage.getItem('bc-home-top'); if (v === 'f') return 'i'; return ['g', 'h', 'i', 'a', 'c'].includes(v) ? v : 'g'; };   // f (the circle from the corner) was replaced by the wheel
+const TOP = () => { const v = localStorage.getItem('bc-home-top'); if (v === 'f') return 'i'; return ['g', 'h', 'i', 'a', 'c'].includes(v) ? v : 'i'; };   // the wheel is the default (Jarek, 10.12)   // f (the circle from the corner) was replaced by the wheel
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)', ENTER = 'cubic-bezier(0.22, 1, 0.36, 1)', EXIT = 'cubic-bezier(0.4, 0, 0.2, 1)', reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* The lab's motion (Jarek, 10.12; lab-board's LabUI): children keyed with data-k glide from where they were to where they land,
@@ -124,7 +124,10 @@ export function initHome({ root, chrome, toast }) {
           <div class="hd-benefit hd-benefit--dark"><span class="hd-benefit__art" aria-hidden="true">${SIG}</span><b>Strefa Premium</b><small>Fast Track na lotnisku</small></div></div></section>
       </div>
     </div>
-    <nav class="lg-tabbar hd-tabbar">${['Start', 'Nagrody', 'Partnerzy', 'Konto'].map((t, i) => `<span class="${i === 0 ? 'is-on' : ''}">${TAB_IC[i]}${t}</span>`).join('')}</nav></section>`);
+    <nav class="lg-tabbar hd-tabbar">${['Start', 'Nagrody', 'Partnerzy', 'Konto'].map((t, i) => (i === 3
+      // Konto takes the prototype back to its start (Jarek, 10.12; it replaces the removed "Wyloguj")
+      ? `<button type="button" class="hd-tab" data-home="start" aria-label="Konto: wróć na start prototypu">${TAB_IC[i]}${t}</button>`
+      : `<span class="${i === 0 ? 'is-on' : ''}">${TAB_IC[i]}${t}</span>`)).join('')}</nav></section>`);
   const home = root.lastElementChild, $h = (s) => $(s, home), scroll = $h('.hd-scroll');
   const goalsEl = $h('[data-goals]'), dotsEl = $h('[data-dots]'), rewEl = $h('[data-rew]'), fastEl = $h('[data-fast]'), chipsEl = $h('.hd-chips');
   let S = { balance: 0, expiring: 0, goals: [], cat: '' };
@@ -356,6 +359,7 @@ export function initHome({ root, chrome, toast }) {
       S.goals = on ? S.goals.filter((g) => g !== id) : [...S.goals, id]; setTile(id); renderFast(); renderGoals(false, on ? null : id);
       if (!on) setTimeout(() => goalsEl.scrollTo({ left: goalsEl.scrollWidth, behavior: 'smooth' }), 120);
       if (toast) toast(on ? `${r.name} nie jest już Twoim celem.` : `${r.name} jest teraz Twoim celem.`, on ? undefined : 'ok'); return; }
+    if (e.target.closest('[data-home="start"]')) { if (window.__bc) window.__bc.go('onb-0'); else hide(); return; }
     if (e.target.closest('[data-home="panel"]')) { dispatchEvent(new CustomEvent('bc-open-panel', { detail: 'screen' })); return; }
     if (e.target.closest('[data-home="add"]')) { const y = $h('.hd-sec--rew').offsetTop - 12; scroll.scrollTo({ top: y, behavior: 'smooth' }); return; }
   });
