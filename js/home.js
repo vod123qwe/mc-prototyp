@@ -3,7 +3,7 @@
 // rewards you may like (with category filters, a plus adds one to the goals), a promotion, partners, card benefits.
 // Points are one balance: a goal's percent is how much of the reward the balance already covers.
 // Rewards and their categories live here too, so joining (step 3) and the dashboard draw them the same way.
-import { $, $$ } from './ui.js';
+import { $, $$, dragScroll } from './ui.js';
 
 const I = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export const CAT_IC = {
@@ -33,17 +33,72 @@ const NEXT = { Kino: 'Kino Partnera, 600 m stąd', Podróże: 'Hotele i koleje P
 // someone who logs in already collects; someone who just joined starts at 0
 const RETURNING = { balance: 1240, expiring: 120, goals: ['kino2d', 'nocleg'] };
 const SIG = '<svg class="hd-sig" viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg>';
-const CHEV = I('<path d="M9 5l7 7-7 7"/>'), PLUS = I('<path d="M12 5v14M5 12h14"/>'), TICK = I('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+const CHEV = I('<path d="M9 5l7 7-7 7"/>'), TICK = I('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+// the same tile as step 3 of joining (Jarek, 10.12): a pill photo, a plus that turns into a tick, the points as a badge
+const T_PLUS = '<svg class="p" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>', T_TICK = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>';
+const ROT = [-16, 12, -8, 18, -12, 9];
 const TAB_IC = [I('<path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'),
   I('<rect x="4" y="9" width="16" height="11" rx="1.8"/><path d="M3 9h18v-2.2A1.8 1.8 0 0 0 19.2 5H4.8A1.8 1.8 0 0 0 3 6.8zM12 5v15"/>'),
   I('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
   I('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>')];
-const PARTNERS = [['Kawiarnia na Rynku', '2 pkt za każde 5 zł', 'K'], ['Kino Partnera', '3 pkt za każde 5 zł', 'K'], ['Stacja Partnera', '1 pkt za każde 5 zł', 'S'], ['Księgarnia Partnera', '2 pkt za każde 5 zł', 'K']];
+// partners and the promotion as they are in today's app (As-is, Pulpit 6:241)
+const PARTNERS = [['Circle K', 'Stacje paliw'], ['Douglas', 'Perfumerie']];
+// how the programme works, in the words of onboarding (Jarek, 10.12: a short section on the dashboard)
+const HOW = [['Płać kartą u Partnerów', 'Kartą Mastercard zarejestrowaną w programie.'], ['Zbieraj punkty', 'Dopisują się same, widzisz je tutaj.'], ['Wymieniaj na nagrody', 'Wybierz cel i patrz, jak się do niego zbliżasz.']];
+const ARROW = I('<path d="M5 12h14M13 6l6 6-6 6"/>');
+const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)', reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Lab-like motion (Jarek, 10.12): children keyed with data-k glide from where they were to where they land,
+   new ones grow in, leaving ones fade out where they stood, and the box's height follows instead of jumping. */
+function flip(box, mutate, dur = 480) {
+  if (reduce || box.offsetParent === null) { mutate(); return; }
+  const b0 = box.getBoundingClientRect(), h0 = box.offsetHeight, before = new Map();
+  [...box.children].forEach((el) => { if (el.dataset.k) before.set(el.dataset.k, { el, r: el.getBoundingClientRect() }); });
+  mutate();
+  const seen = new Set(), b1 = box.getBoundingClientRect(); let n = 0;
+  [...box.children].forEach((el) => { const k = el.dataset.k; if (!k) return; seen.add(k); const was = before.get(k), r = el.getBoundingClientRect();
+    if (was) { const dx = was.r.left - r.left, dy = was.r.top - r.top; if (Math.abs(dx) + Math.abs(dy) > 0.5) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: dur, easing: EASE }); }
+    else el.animate([{ opacity: 0, transform: 'scale(0.86)' }, { opacity: 1, transform: 'none' }], { duration: dur, easing: EASE, delay: 90 + 30 * Math.min(n++, 5), fill: 'backwards' }); });
+  before.forEach(({ el, r }, k) => { if (seen.has(k)) return;
+    Object.assign(el.style, { position: 'absolute', left: `${r.left - b1.left + box.scrollLeft}px`, top: `${r.top - b1.top + box.scrollTop}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', pointerEvents: 'none', zIndex: '0' });
+    el.removeAttribute('data-k'); box.appendChild(el);
+    el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.86)' }], { duration: dur * 0.55, easing: EASE, fill: 'forwards' }).onfinish = () => el.remove(); });
+  const h1 = box.offsetHeight; if (Math.abs(h1 - h0) > 1) box.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: dur, easing: EASE });
+  void b0;
+}
+// numbers count up when the screen opens (Jarek, 10.12)
+function countUp(el, to, dur = 1100, suffix = '') { if (reduce || !to) { el.textContent = fmt(to) + suffix; return; }
+  const t0 = performance.now(); const tick = (now) => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(to * e)) + suffix; if (p < 1) requestAnimationFrame(tick); };
+  el.textContent = '0' + suffix; requestAnimationFrame(tick); }
+
+/* the brand's dots from onboarding, quietly alive in the band's top right corner, cut off along a slant from the top left (Jarek, 10.12) */
+function bandDots(host, live) {
+  const cv = document.createElement('canvas'); cv.className = 'hd-dotsbg'; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv);
+  const ctx = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, t = 0, last = 0;
+  const A = -0.5, ux = Math.cos(A), uy = Math.sin(A), px = -uy, py = ux;
+  function size() { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; if (!W || !H) return; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); draw(); }
+  function draw() { if (!W || !H || !cv.width) return; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(W * 0.3, 0, W, H * 0.6); g.addColorStop(0, 'rgba(235,0,27,0.7)'); g.addColorStop(0.5, 'rgba(255,95,0,0.7)'); g.addColorStop(1, 'rgba(247,158,27,0.7)');
+    ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.setLineDash([0.01, 5]);
+    const R = Math.hypot(W, H) / 2 + 40, ox = W / 2, oy = H / 2;
+    for (let v = -R; v <= R; v += 8) { ctx.beginPath();
+      for (let u = -R; u <= R; u += 18) { const bend = 20 * Math.sin(u * 0.009 + v * 0.012 + t) * (0.55 + 0.45 * Math.sin(v * 0.006 + 0.8)) + 10 * Math.sin(u * 0.0035 - v * 0.004 - t * 0.6);
+        const x = ox + u * ux + (v + bend) * px, y = oy + u * uy + (v + bend) * py; if (u === -R) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+      ctx.stroke(); }
+    ctx.setLineDash([]);
+    // the slant: from the top left corner down to the right; dots only above it, fading towards it
+    const hd = H * 0.95, len = Math.hypot(W, hd), nx = hd / len, ny = -W / len, mx = W / 2, my = hd / 2, d = (W * hd) / len;
+    const m = ctx.createLinearGradient(mx - nx * 10, my - ny * 10, mx + nx * d, my + ny * d);
+    m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(0.35, 'rgba(0,0,0,0.35)'); m.addColorStop(1, 'rgba(0,0,0,1)');
+    ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = m; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }
+  function loop(now) { requestAnimationFrame(loop); if (!live() || document.hidden) return; if (now - last < 50) return; t += Math.min(0.1, (now - last) / 1000) * 0.18; last = now; draw(); }
+  addEventListener('resize', size); if (!reduce) requestAnimationFrame(loop);
+  return { size };
+}
 
 export function initHome({ root, chrome, toast }) {
   root.insertAdjacentHTML('beforeend', `<section class="lg-home hd" hidden aria-label="Pulpit"><div class="lg-home__scroll hd-scroll">
-      <div class="hd-hero"><header class="hd-top"><span class="hd-brand">${SIG}<span>Bezcenne Chwile</span></span><div class="hd-top__r"><button class="hd-icon" type="button" aria-label="Powiadomienia">${I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>')}</button>
-          <button class="hd-out" type="button" data-home="out">Wyloguj</button></div></header>
+      <div class="hd-hero"><header class="hd-top"><span class="hd-brand">${SIG}<span>Bezcenne Chwile</span></span><button class="hd-icon" type="button" aria-label="Powiadomienia">${I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>')}</button></header>
         <p class="hd-hi">Cześć, Anna</p>
         <div class="hd-bal"><span class="hd-bal__lbl">Twoje punkty</span><b class="hd-bal__pts"><span data-bal>0</span><small>pkt</small></b>
           <span class="hd-bal__row"><span class="hd-bal__exp" data-exp></span><button class="hd-bal__hist" type="button" data-home="hist">Historia${CHEV}</button></span></div>
@@ -51,65 +106,96 @@ export function initHome({ root, chrome, toast }) {
           <div class="hd-goals" data-goals></div><div class="hd-dots" data-dots aria-hidden="true"></div></section></div>
       <div class="hd-drawer">
       <section class="hd-sec" aria-label="Zbieraj szybciej"><div class="hd-head"><b>Zbieraj szybciej</b><button type="button" class="hd-link">Wszystkie</button></div><div class="hd-rows" data-fast></div></section>
-      <section class="hd-sec" aria-label="Może Ci się spodobać"><div class="hd-head"><b>Może Ci się spodobać</b></div>
-        <div class="hd-chips" role="tablist">${['Wszystkie', ...CATS].map((c, i) => `<button type="button" role="tab" class="hd-chip${i ? '' : ' is-on'}" data-cat="${i ? c : ''}">${c}</button>`).join('')}</div>
+      <section class="hd-sec hd-sec--rew" aria-label="Może Ci się spodobać"><div class="hd-head"><b>Może Ci się spodobać</b><button type="button" class="hd-link">Wszystkie nagrody</button></div>
+        <div class="cat-chips hd-chips" role="tablist">${['Wszystkie', ...CATS].map((c, i) => `<button type="button" role="tab" class="cat-chip${i ? '' : ' is-on'}" data-cat="${i ? c : ''}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('')}</div>
         <div class="hd-rew" data-rew></div></section>
-      <article class="hd-promo"><small>Tylko w piątek i weekend</small><b>Zgarnij voucher na kolejne zakupy</b><span>Zapłać kartą u Partnera i odbierz kod rabatowy.</span><button type="button" class="hd-promo__go">Sprawdź</button><img src="assets/rewards/ksiegarnia.jpg" alt=""></article>
+      <article class="hd-promo"><small>Tylko w promocji piątek lub weekend</small><b>Zgarnij voucher na kolejne zakupy</b><button type="button" class="hd-promo__go">Sprawdź</button><img src="assets/rewards/ksiegarnia.jpg" alt=""></article>
       <section class="hd-sec" aria-label="Partnerzy"><div class="hd-head"><b>Partnerzy</b><button type="button" class="hd-link">Wszyscy</button></div>
-        <div class="hd-partners">${PARTNERS.map(([n, s, l]) => `<div class="hd-partner"><span class="hd-partner__logo">${l}</span><b>${n}</b><small>${s}</small></div>`).join('')}</div></section>
+        <div class="hd-partners">${PARTNERS.map(([n, k]) => `<button type="button" class="hd-partner"><span class="hd-partner__logo">${n}</span><span class="hd-partner__t"><b>${n}</b><small>${k}</small></span>`
+          + `<span class="hd-rate" aria-label="2 punkty za każde wydane 5 zł"><span class="hd-rate__zl">5 zł</span>${ARROW}<span class="hd-rate__pt">+2 pkt</span><small>za każde wydane</small></span></button>`).join('')}</div>
+        <button type="button" class="btn btn--secondary hd-all">Zobacz wszystkich Partnerów</button></section>
+      <section class="hd-sec" aria-label="Jak działa program"><div class="hd-head"><b>Jak działa program</b><button type="button" class="hd-link">Zasady</button></div>
+        <ol class="hd-how">${HOW.map(([t, d], i) => `<li><span class="hd-how__n">${i + 1}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol></section>
       <section class="hd-sec" aria-label="Benefity Twojej karty"><div class="hd-head"><b>Benefity Twojej karty</b></div>
         <div class="hd-benefits"><div class="hd-benefit"><img src="assets/rewards/pociag.jpg" alt=""><b>Podróże za punkty</b><small>Loty, hotele i koleje</small></div>
           <div class="hd-benefit hd-benefit--dark"><span class="hd-benefit__art" aria-hidden="true">${SIG}</span><b>Strefa Premium</b><small>Fast Track na lotnisku</small></div></div></section>
       </div>
     </div>
     <nav class="lg-tabbar hd-tabbar">${['Start', 'Nagrody', 'Partnerzy', 'Konto'].map((t, i) => `<span class="${i === 0 ? 'is-on' : ''}">${TAB_IC[i]}${t}</span>`).join('')}</nav></section>`);
-  const home = root.lastElementChild, $h = (s) => $(s, home);
-  const goalsEl = $h('[data-goals]'), dotsEl = $h('[data-dots]'), rewEl = $h('[data-rew]'), fastEl = $h('[data-fast]');
+  const home = root.lastElementChild, $h = (s) => $(s, home), scroll = $h('.hd-scroll');
+  const goalsEl = $h('[data-goals]'), dotsEl = $h('[data-dots]'), rewEl = $h('[data-rew]'), fastEl = $h('[data-fast]'), chipsEl = $h('.hd-chips');
   let S = { balance: 0, expiring: 0, goals: [], cat: '' };
+  // a mouse can drag every carousel, like a finger (Jarek, 10.12)
+  [goalsEl, chipsEl, $h('.hd-partners'), $h('.hd-benefits')].forEach(dragScroll);
+  const dots = bandDots($h('.hd-hero'), () => !home.hidden && scroll.scrollTop < 420);
 
-  const ring = (pct) => { const r = 27, c = 2 * Math.PI * r; return `<span class="hd-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="hd-ring__bg"/><circle cx="32" cy="32" r="${r}" class="hd-ring__fg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct / 100)).toFixed(1)}"/></svg><b>${pct}%</b></span>`; };
+  const RR = 27, RC = 2 * Math.PI * RR;
+  const ring = (pct) => `<span class="hd-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${RR}" class="hd-ring__bg"/><circle cx="32" cy="32" r="${RR}" class="hd-ring__fg" stroke-dasharray="${RC.toFixed(1)}" stroke-dashoffset="${RC.toFixed(1)}" data-to="${(RC * (1 - pct / 100)).toFixed(1)}"/></svg><b data-pct="${pct}">0%</b></span>`;
   function goalCard(g) {
     const have = Math.min(S.balance, g.pts), pct = Math.floor((have / g.pts) * 100), miss = g.pts - have, done = miss <= 0;
     const step = done ? 'Możesz odebrać nagrodę' : S.balance ? `Brakuje ${fmt(miss)} pkt · ${NEXT[g.cat]}` : `Pierwsze punkty: ${NEXT[g.cat]}`;
-    return `<article class="hd-goal${done ? ' is-done' : ''}"><img class="hd-goal__img" src="${g.img}" alt=""><div class="hd-goal__row">${ring(pct)}<span class="hd-goal__t"><small>${g.cat}</small><b>${g.name}</b><span>${fmt(have)} / ${fmt(g.pts)} pkt</span></span></div>
+    return `<article class="hd-goal${done ? ' is-done' : ''}" data-k="${g.id}"><img class="hd-goal__img" src="${g.img}" alt=""><div class="hd-goal__row">${ring(pct)}<span class="hd-goal__t"><small>${g.cat}</small><b>${g.name}</b><span>${fmt(have)} / ${fmt(g.pts)} pkt</span></span></div>
       <button type="button" class="hd-goal__next">${done ? TICK : ''}<span>${step}</span>${CHEV}</button></article>`;
   }
-  function renderGoals() {
-    const goals = S.goals.map((id) => REWARDS.find((r) => r.id === id)).filter(Boolean);
-    goalsEl.innerHTML = goals.map(goalCard).join(''); goalsEl.scrollLeft = 0; goalsEl.classList.toggle('is-one', goals.length < 2);
-    $h('[data-count]').textContent = goals.length > 1 ? ` · ${goals.length}` : '';
+  // rings fill and their percent counts up: all on entering, only a new card's when one is added
+  function fillRings(scope, animate) {
+    $$('.hd-ring__fg', scope).forEach((c) => { const to = c.dataset.to; if (!animate || reduce) { c.style.transition = 'none'; c.style.strokeDashoffset = to; return; } c.getBoundingClientRect(); requestAnimationFrame(() => { c.style.strokeDashoffset = to; }); });
+    $$('[data-pct]', scope).forEach((b) => { if (!animate) b.textContent = `${b.dataset.pct}%`; else countUp(b, +b.dataset.pct, 900, '%'); });
+  }
+  function goalsHTML() { const goals = S.goals.map((id) => REWARDS.find((r) => r.id === id)).filter(Boolean);
+    goalsEl.classList.toggle('is-one', goals.length < 2); $h('[data-count]').textContent = goals.length > 1 ? ` · ${goals.length}` : '';
     dotsEl.innerHTML = goals.length > 1 ? goals.map((_, i) => `<i class="${i ? '' : 'is-on'}"></i>`).join('') : '';
+    return goals.map(goalCard).join(''); }
+  function renderGoals(animate, fresh) {
+    const keep = new Map($$('.hd-goal', goalsEl).map((el) => [el.dataset.k, el]));
+    if (fresh === undefined) { goalsEl.innerHTML = goalsHTML(); goalsEl.scrollLeft = 0; fillRings(goalsEl, animate); return; }
+    flip(goalsEl, () => { goalsEl.innerHTML = goalsHTML(); });
+    $$('.hd-goal', goalsEl).forEach((el) => fillRings(el, el.dataset.k === fresh && !keep.has(fresh)));
   }
   function renderFast() { const g = REWARDS.find((r) => r.id === S.goals[0]);
-    fastEl.innerHTML = [['Kawiarnia na Rynku', '2 pkt za każde 5 zł · 300 m stąd', CAT_IC.Vouchery], ['×2 punkty w Kinie Partnera', g ? `Do niedzieli · przybliża: ${g.name}` : 'Do niedzieli', CAT_IC.Kino]]
-      .map(([t, s, ic]) => `<button type="button" class="hd-row"><span class="hd-row__ic">${ic}</span><span class="hd-row__t"><b>${t}</b><small>${s}</small></span>${CHEV}</button>`).join(''); }
-  function renderRewards() {
-    const list = REWARDS.filter((r) => !S.goals.includes(r.id) && (!S.cat || r.cat === S.cat));
-    rewEl.innerHTML = list.map((r) => `<div class="hd-tile"><span class="hd-tile__img"><img src="${r.img}" alt=""><button type="button" class="hd-tile__add" data-add="${r.id}" aria-label="Dodaj do celów: ${r.name}">${PLUS}</button></span><b>${fmt(r.pts)} pkt</b><span>${r.name}</span></div>`).join('')
-      || '<p class="hd-empty">Wszystkie nagrody z tej kategorii są już Twoimi celami.</p>';
-    rewEl.scrollLeft = 0;
-  }
-  function render() {
-    $h('[data-bal]').textContent = fmt(S.balance); $h('[data-exp]').textContent = S.expiring ? `${fmt(S.expiring)} pkt wygasa 31.12` : S.balance ? 'Żadne punkty nie wygasają w tym roku' : 'Płać kartą u Partnerów, punkty dopiszą się same';
-    renderGoals(); renderFast(); renderRewards();
+    // white rows with a hairline and a photo, quieter than grey blocks (Jarek, 10.12)
+    fastEl.innerHTML = [['Kawiarnia na Rynku', '2 pkt za każde 5 zł · 300 m stąd', 'kawa', ''], ['Punkty ×2 w Kinie Partnera', g ? `Do niedzieli · przybliża: ${g.name}` : 'Do niedzieli', 'kino2d', '×2']]
+      .map(([t, s, img, tag]) => `<button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/${img}.jpg" alt="">${tag ? `<i>${tag}</i>` : ''}</span><span class="hd-row__t"><b>${t}</b><small>${s}</small></span>${CHEV}</button>`).join(''); }
+  // rewards stay put when chosen: they get a status instead of disappearing (Jarek, 10.12)
+  const tile = (r) => { const on = S.goals.includes(r.id);
+    return `<button class="gt${on ? ' is-selected' : ''}" type="button" aria-pressed="${on}" data-id="${r.id}" data-k="${r.id}" data-cat="${r.cat}" style="--rot:${ROT[REWARDS.indexOf(r) % ROT.length]}deg">`
+      + `<span class="gt__img"><img src="${r.img}" alt="" loading="lazy"><span class="gt__add">${T_PLUS}${T_TICK}</span></span>`
+      + `<span class="gt__pts"><b>${fmt(r.pts)}</b> pkt</span><b class="gt__name">${r.name}</b><small class="hd-state">${on ? `${TICK}W Twoich celach` : (r.desc || r.cat)}</small></button>`; };
+  const rewHTML = () => REWARDS.filter((r) => !S.cat || r.cat === S.cat).slice(0, 6).map(tile).join('');
+  function renderRewards(animate) { if (animate) flip(rewEl, () => { rewEl.innerHTML = rewHTML(); }); else rewEl.innerHTML = rewHTML();
+    $$('.cat-chip', chipsEl).forEach((x) => { const n = S.goals.filter((id) => REWARDS.find((r) => r.id === id).cat === x.dataset.cat).length, i = $('.cat-chip__n', x);
+      x.classList.toggle('has-n', !!(x.dataset.cat && n)); i.textContent = x.dataset.cat && n ? n : ''; }); }
+  function setTile(id) { const el = rewEl.querySelector(`[data-id="${id}"]`); if (!el) return; const on = S.goals.includes(id), r = REWARDS.find((x) => x.id === id);
+    el.classList.toggle('is-selected', on); el.setAttribute('aria-pressed', String(on));
+    const st = $('.hd-state', el); st.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE });
+    st.innerHTML = on ? `${TICK}W Twoich celach` : (r.desc || r.cat); renderRewards(false); }
+  function render(animate) {
+    const bal = $h('[data-bal]'); if (animate) countUp(bal, S.balance, 1200); else bal.textContent = fmt(S.balance);
+    $h('[data-exp]').textContent = S.expiring ? `${fmt(S.expiring)} pkt wygasa 31.12` : S.balance ? 'Żadne punkty nie wygasają w tym roku' : 'Płać kartą u Partnerów, punkty dopiszą się same';
+    $$('.cat-chip', chipsEl).forEach((x, i) => x.classList.toggle('is-on', i === 0)); chipsEl.scrollLeft = 0;
+    renderGoals(animate); renderFast(); renderRewards(false);
   }
   goalsEl.addEventListener('scroll', () => { const w = goalsEl.firstElementChild ? goalsEl.firstElementChild.offsetWidth + 12 : 1, i = Math.round(goalsEl.scrollLeft / w); [...dotsEl.children].forEach((d, k) => d.classList.toggle('is-on', k === i)); }, { passive: true });
   home.addEventListener('click', (e) => {
-    const c = e.target.closest('[data-cat]'); if (c) { S.cat = c.dataset.cat; $$('.hd-chip', home).forEach((x) => x.classList.toggle('is-on', x === c)); renderRewards(); return; }
-    const a = e.target.closest('[data-add]'); if (a) { const r = REWARDS.find((x) => x.id === a.dataset.add); S.goals = [...S.goals, r.id]; const tile = a.closest('.hd-tile'); tile.classList.add('is-going');
-      setTimeout(() => { renderGoals(); renderFast(); renderRewards(); goalsEl.scrollTo({ left: goalsEl.scrollWidth, behavior: 'smooth' }); if (toast) toast(`${r.name} jest teraz Twoim celem.`, 'ok'); }, 260); return; }
-    if (e.target.closest('[data-home="add"]')) { home.querySelector('.hd-chips').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const c = e.target.closest('.cat-chip'); if (c) { if (c.classList.contains('is-on')) return; S.cat = c.dataset.cat; $$('.cat-chip', chipsEl).forEach((x) => x.classList.toggle('is-on', x === c));
+      c.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); renderRewards(true); return; }
+    const t = e.target.closest('.gt'); if (t) { const id = t.dataset.id, r = REWARDS.find((x) => x.id === id), on = S.goals.includes(id);
+      if (on && S.goals.length < 2) { if (toast) toast('To Twój jedyny cel. Dodaj inny, zanim go usuniesz.'); return; }
+      S.goals = on ? S.goals.filter((g) => g !== id) : [...S.goals, id]; setTile(id); renderFast(); renderGoals(false, on ? null : id);
+      if (!on) setTimeout(() => goalsEl.scrollTo({ left: goalsEl.scrollWidth, behavior: 'smooth' }), 120);
+      if (toast) toast(on ? `${r.name} nie jest już Twoim celem.` : `${r.name} jest teraz Twoim celem.`, on ? undefined : 'ok'); return; }
+    if (e.target.closest('[data-home="add"]')) { const y = $h('.hd-sec--rew').offsetTop - 12; scroll.scrollTo({ top: y, behavior: 'smooth' }); return; }
   });
   const hide = () => { home.classList.add('is-out'); chrome && chrome(false); setTimeout(() => { home.hidden = true; home.classList.remove('is-out'); }, 320); };
-  $h('[data-home="out"]').addEventListener('click', hide);
+  const open = () => { home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
   const api = {
     // goals given = someone who just joined (0 points); none = someone who logs in and already collects
     show(goals) { if (goals && goals.length) S = { balance: 0, expiring: 0, goals: goals.map((g) => g.id), cat: '' }; else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };
-      $$('.hd-chip', home).forEach((x, i) => x.classList.toggle('is-on', i === 0)); render(); $h('.hd-scroll').scrollTop = 0; home.hidden = false; home.classList.remove('is-out'); },
+      open(); render(true); },
     hide,
     // states for the desktop panel
     state(k) { if (k === 'fresh') S = { balance: 0, expiring: 0, goals: ['kino2d'], cat: '' }; else if (k === 'reached') S = { balance: 1240, expiring: 0, goals: ['kino2d', 'popcorn', 'nocleg'], cat: '' }; else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };
-      render(); $h('.hd-scroll').scrollTop = 0; home.hidden = false; },
+      open(); render(true); },
   };
   return api;
 }
