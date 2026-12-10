@@ -336,9 +336,9 @@ function setSubs(v) { darkSubs = v === 'dark'; localStorage.setItem('bc-subs', v
 let mpanel = null;
 const mpanelP = document.documentElement.classList.contains('in-frame') ? null
   : import('./mpanel.js').then(({ createMobilePanel }) => (mpanel = createMobilePanel({ onOpen: () => { paused = true; }, onClose: () => { paused = false; } }))).catch((e) => console.warn('mobile panel', e));
-function openPanel() {
+function openPanel(tab) {
   if (navigator.vibrate) navigator.vibrate(10);
-  if (mpanelP) { mpanelP.then((m) => m && !m.isOpen && m.open()); return; }
+  if (mpanelP) { mpanelP.then((m) => m && !m.isOpen && m.open(tab)); return; }
   renderPanel(); panel.hidden = false; paused = true;
   requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open')));
 }
@@ -523,7 +523,9 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
 /* ---------------- Login with the Karta / E-mail switch (js/login.js): demo keypad, date wheel, scan, code, Face ID or PIN ---------------- */
 // on the dashboard the bar takes the band's exact colour: iOS tints the strip under the status bar with it (Jarek, 10.12: a gradient showed there)
 const chromeLight = (l) => { const d = document.documentElement, home = d.classList.contains('on-home'), hl = d.classList.contains('on-home-light'); if (home) l = hl;   // the dashboard decides by its top variant
-  d.classList.toggle('is-light', l); setThemeColor(home ? (hl ? '#F3F0EB' : '#1A1816') : l ? '#FFFFFF' : '#141413'); };
+  d.classList.toggle('is-light', l); setThemeColor(home ? (hl ? '#FFFFFF' : '#1A1816') : l ? '#FFFFFF' : '#141413'); };
+// on the phone, tapping the dashboard's signet opens the panel on its "Ekran" tab (Jarek, 10.12); the desktop has its own side panel
+addEventListener('bc-open-panel', (e) => { if (mpanelP) openPanel(e.detail || 'screen'); });
 const homeP = import('./home.js').then(({ initHome }) => initHome({ root: $('#login').parentElement, chrome: chromeLight, toast }));
 import('./join.js').then(({ initJoin, initJoinRest, initWelcome }) => { initJoin({ sheet: $('#join'), next: () => showStep(2), toast });
   initWelcome({ sheet: $('#join'), go: showStep, finish: (goals) => homeP.then((h) => { h.show(goals); dismissSheet(); setTimeout(() => { chromeLight(false); toast('Gotowe. Twój cel jest na pulpicie.'); }, 40); }) });

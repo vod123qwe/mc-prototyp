@@ -42,7 +42,7 @@ const TAB_IC = [I('<path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 
   I('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
   I('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>')];
 // partners and the promotion as they are in today's app (As-is, Pulpit 6:241)
-const PARTNERS = [['Circle K', 'Stacje paliw'], ['Douglas', 'Perfumerie']];
+const PARTNERS = [['Circle K', 'Stacje paliw', 'circle-k'], ['Douglas', 'Perfumerie', 'douglas']];   // real logos (Wikimedia Commons, assets/partners/SOURCES.txt)
 // how the programme works, in the words of onboarding (Jarek, 10.12: a short section on the dashboard)
 const HOW = [['Płać kartą u Partnerów', 'Kartą Mastercard zarejestrowaną w programie.'], ['Zbieraj punkty', 'Dopisują się same, widzisz je tutaj.'], ['Wymieniaj na nagrody', 'Wybierz cel i patrz, jak się do niego zbliżasz.']];
 const ARROW = I('<path d="M5 12h14M13 6l6 6-6 6"/>');
@@ -99,8 +99,7 @@ function bandDots(host, live) {
 
 export function initHome({ root, chrome, toast }) {
   root.insertAdjacentHTML('beforeend', `<section class="lg-home hd" hidden aria-label="Pulpit"><div class="lg-home__scroll hd-scroll">
-      <div class="hd-hero"><header class="hd-top"><span class="hd-brand">${SIG}<span>Bezcenne Chwile</span></span><button class="hd-icon" type="button" aria-label="Powiadomienia">${I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>')}</button></header>
-        <p class="hd-hi">Cześć, Anna</p>
+      <div class="hd-hero"><header class="hd-top"><span class="hd-brand"><button type="button" class="hd-sigbtn" data-home="panel" aria-label="Bezcenne Chwile">${SIG}</button><span class="hd-hi">Cześć, Anna</span></span><button class="hd-icon" type="button" aria-label="Powiadomienia">${I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>')}</button></header>
         <div class="hd-bal"><span class="hd-bal__lbl">Twoje punkty</span><b class="hd-bal__pts"><span data-bal>0</span><small>pkt</small></b>
           <span class="hd-bal__row"><span class="hd-bal__exp" data-exp></span><button class="hd-bal__hist" type="button" data-home="hist">Historia${CHEV}</button></span></div>
         <section class="hd-goalsec" aria-label="Twoje cele"><div class="hd-head hd-head--dark"><b>Twoje cele<span class="hd-count" data-count></span></b><button type="button" class="hd-link" data-home="add">Dodaj cel</button></div>
@@ -111,15 +110,15 @@ export function initHome({ root, chrome, toast }) {
         <div class="cat-chips hd-chips" role="tablist">${['Wszystkie', ...CATS].map((c, i) => `<button type="button" role="tab" class="cat-chip${i ? '' : ' is-on'}" data-cat="${i ? c : ''}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('')}</div>
         <div class="hd-rew" data-rew></div></section>
       <article class="hd-promo"><span class="hd-promo__tag">Tylko w promocji piątek lub weekend</span><b>Zgarnij voucher na kolejne zakupy</b><button type="button" class="hd-promo__go">Sprawdź</button>
-        <span class="hd-promo__art" aria-hidden="true"><img src="assets/rewards/ksiegarnia.jpg" alt=""></span></article>
+        <span class="hd-promo__art" aria-hidden="true"><img src="assets/rewards/promo.jpg" alt=""></span></article>
       <section class="hd-sec" aria-label="Partnerzy"><div class="hd-head"><b>Partnerzy</b><button type="button" class="hd-link">Wszyscy</button></div>
-        <div class="hd-partners">${PARTNERS.map(([n, k]) => `<button type="button" class="hd-partner"><span class="hd-partner__logo">${n}</span><span class="hd-partner__t"><b>${n}</b><small>${k}</small></span>`
+        <div class="hd-partners">${PARTNERS.map(([n, k, f]) => `<button type="button" class="hd-partner"><span class="hd-partner__logo"><img src="assets/partners/${f}.svg" alt="${n}"></span><span class="hd-partner__t"><b>${n}</b><small>${k}</small></span>`
           + `<span class="hd-rate" aria-label="2 punkty za każde wydane 5 zł"><span class="hd-rate__zl">5 zł</span>${ARROW}<span class="hd-rate__pt">+2 pkt</span><small>za każde wydane</small></span></button>`).join('')}</div>
         <button type="button" class="btn btn--secondary hd-all">Zobacz wszystkich Partnerów</button></section>
       <section class="hd-sec" aria-label="Jak działa program"><div class="hd-head"><b>Jak działa program</b><button type="button" class="hd-link">Zasady</button></div>
         <ol class="hd-how">${HOW.map(([t, d], i) => `<li><span class="hd-how__n">${i + 1}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol></section>
       <section class="hd-sec" aria-label="Benefity Twojej karty"><div class="hd-head"><b>Benefity Twojej karty</b></div>
-        <div class="hd-benefits"><div class="hd-benefit"><img src="assets/rewards/pociag.jpg" alt=""><b>Podróże za punkty</b><small>Loty, hotele i koleje</small></div>
+        <div class="hd-benefits"><div class="hd-benefit"><img src="assets/rewards/benefit-podroze.jpg" alt=""><b>Podróże za punkty</b><small>Loty, hotele i koleje</small></div>
           <div class="hd-benefit hd-benefit--dark"><span class="hd-benefit__art" aria-hidden="true">${SIG}</span><b>Strefa Premium</b><small>Fast Track na lotnisku</small></div></div></section>
       </div>
     </div>
@@ -192,6 +191,7 @@ export function initHome({ root, chrome, toast }) {
       S.goals = on ? S.goals.filter((g) => g !== id) : [...S.goals, id]; setTile(id); renderFast(); renderGoals(false, on ? null : id);
       if (!on) setTimeout(() => goalsEl.scrollTo({ left: goalsEl.scrollWidth, behavior: 'smooth' }), 120);
       if (toast) toast(on ? `${r.name} nie jest już Twoim celem.` : `${r.name} jest teraz Twoim celem.`, on ? undefined : 'ok'); return; }
+    if (e.target.closest('[data-home="panel"]')) { dispatchEvent(new CustomEvent('bc-open-panel', { detail: 'screen' })); return; }
     if (e.target.closest('[data-home="add"]')) { const y = $h('.hd-sec--rew').offsetTop - 12; scroll.scrollTo({ top: y, behavior: 'smooth' }); return; }
   });
   const hide = () => { document.documentElement.classList.remove('on-home', 'on-home-light'); home.classList.add('is-out'); chrome && chrome(false); setTimeout(() => { home.hidden = true; home.classList.remove('is-out'); }, 320); };

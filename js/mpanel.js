@@ -55,7 +55,7 @@ export function createMobilePanel({ onOpen, onClose } = {}) {
     const o = e.target.closest('[data-val]'); if (!o) return; const v = variantById(vch.dataset.var), w = where;
     vch.querySelectorAll('[data-val]').forEach((x) => x.classList.toggle('is-on', x === o));
     setTimeout(() => { closeChooser(); closeThen(() => applyVariant(v, o.dataset.val, env(), w)); }, 180); });
-  function open() { const api = bc(); if (!api) return; try { where = api.where(); } catch (e) { where = ''; }
+  function open(t) { if (t) tab = t; const api = bc(); if (!api) return; try { where = api.where(); } catch (e) { where = ''; }
     renderMap(); renderScreen(); setTab(tab); root.hidden = false; onOpen && onOpen();
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-open')));
     const on = paneMap.querySelector('.mp-it.is-on'); if (on && tab === 'map') setTimeout(() => on.scrollIntoView({ block: 'center' }), 60); }

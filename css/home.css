@@ -15,12 +15,13 @@
 .hd-hero > :not(.hd-dotsbg) { position: relative; z-index: 1; }
 .hd-dotsbg { position: absolute; top: 0; left: 0; width: 100%; height: 340px; pointer-events: none; z-index: 0; }
 .hd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
-.hd-brand { display: inline-flex; align-items: center; gap: 10px; font: 600 0.8125rem/1 var(--font-sans); color: rgba(255, 255, 255, 0.72); }
+.hd-brand { display: inline-flex; align-items: center; gap: 12px; }
 .hd svg.hd-sig { width: 34px; height: 21px; stroke: none; }
 .hd-icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(26, 24, 22, 0.55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); color: #FFFFFF; }
 .hd-icon svg { width: 20px; height: 20px; }
-.hd-hi { margin: 28px 0 0; font: 600 0.9375rem/1.3 var(--font-sans); color: rgba(255, 255, 255, 0.72); }
-.hd-bal { display: grid; gap: 6px; margin-top: 4px; }
+/* no wordmark at the top (Jarek, 10.12): the signet and the greeting share the row with the bell, one row less */
+.hd-hi { margin: 0; font: 600 0.9375rem/1.3 var(--font-sans); color: rgba(255, 255, 255, 0.8); }
+.hd-bal { display: grid; gap: 6px; margin-top: 22px; }
 .hd-bal__lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .hd-bal__pts { display: flex; align-items: baseline; gap: 8px; font: 800 3.5rem/1 var(--font-sans); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
 .hd-bal__pts small { font: 700 1.25rem/1 var(--font-sans); letter-spacing: 0; color: rgba(255, 255, 255, 0.6); }
@@ -90,7 +91,7 @@
 .hd-partners::-webkit-scrollbar { display: none; }
 .hd .hd-partners.is-dragging { scroll-snap-type: none; cursor: grabbing; }
 .hd-partner { flex: 0 0 74%; scroll-snap-align: start; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px 12px; padding: 16px; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(20, 20, 19, 0.1); text-align: left; }
-.hd-partner__logo { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; padding: 6px; background: var(--hd-surface); font: 800 0.625rem/1.1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; text-align: center; overflow: hidden; }
+.hd-partner__logo { box-sizing: border-box; width: 92px; height: 60px; border-radius: 14px; display: grid; place-items: center; padding: 10px 12px; background: var(--hd-surface); font: 800 0.625rem/1.1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; text-align: center; overflow: hidden; }
 .hd-partner__logo img { width: 100%; height: 100%; object-fit: contain; }
 .hd-partner__t { display: grid; gap: 3px; min-width: 0; }
 .hd-partner__t b { font: 800 1rem/1.2 var(--font-sans); }
@@ -165,17 +166,26 @@ html.on-home:not(.in-frame), html.on-home:not(.in-frame) body, html.on-home:not(
 .hd-gb__pic img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; -webkit-user-drag: none; }
 .hd-gb__pct { position: absolute; left: -14px; bottom: -4px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: #FFFFFF; color: var(--hd-ink); box-shadow: 0 0 0 4px var(--hd-band); font: 800 0.9375rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
 
-/* ---------- top variant C: light. Warm light grey instead of graphite, dark type, the cards as in A ---------- */
-.hd--c { --hd-band: #F3F0EB; }
-.hd--c .hd-hero { color: var(--hd-ink); }
-.hd--c .hd-brand, .hd--c .hd-hi { color: var(--hd-muted); }
-.hd--c .hd-icon { background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(20, 20, 19, 0.1); color: var(--hd-ink); }
-.hd--c .hd-bal__pts small, .hd--c .hd-bal__exp { color: var(--hd-muted); }
-.hd--c .hd-bal__hist { background: #FFFFFF; color: var(--hd-ink); box-shadow: inset 0 0 0 1px rgba(20, 20, 19, 0.1); }
+/* ---------- top variant C (Jarek, 10.12, second take): light the way Mastercard's own pages are - white and space, subtle warm greys,
+   orange only for progress and points; no dots, no cream, no band: the goals sit on white and the sections simply follow ---------- */
+.hd--c { --hd-band: #FFFFFF; }
+.hd--c .hd-dotsbg { display: none; }
+.hd--c .hd-hero { color: var(--hd-ink); padding-bottom: 8px; }
+.hd--c .hd-hi { color: var(--hd-ink); }
+.hd--c .hd-icon { background: var(--hd-surface); box-shadow: none; color: var(--hd-ink); }
+.hd--c .hd-bal { margin-top: 30px; }
+.hd--c .hd-bal__pts small { color: #CF4500; }
+.hd--c .hd-bal__exp { color: var(--hd-muted); }
+.hd--c .hd-bal__hist { background: var(--hd-surface); color: var(--hd-ink); box-shadow: none; }
 .hd--c .hd-head--dark b { color: var(--hd-ink); }
 .hd--c .hd-head--dark .hd-link { color: var(--hd-muted); }
-.hd--c .hd-goal { box-shadow: 0 0 0 1px rgba(20, 20, 19, 0.08); }
-html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-frame) body, html.on-home.on-home-light:not(.in-frame) .app { background: #F3F0EB; }
+.hd--c .hd-goalsec { margin-top: 40px; }
+.hd--c .hd-goal { background: var(--hd-surface); box-shadow: none; }
+.hd--c .hd-goal__next { background: #FFFFFF; }
+.hd--c .hd-goal.is-done .hd-goal__next { background: var(--hd-ink); }
+.hd--c .hd-ring__bg { stroke: #E4E1DC; }
+.hd--c .hd-drawer { margin-top: 0; padding-top: 56px; border-radius: 0; }
+html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-frame) body, html.on-home.on-home-light:not(.in-frame) .app { background: #FFFFFF; }
 
 /* ---------- top variant D (Jarek, 10.12): as B, the whole goals module (head, carousel, dots) in a box on the band ---------- */
 .hd--d { --hd-box: #262321; }
@@ -185,3 +195,20 @@ html.on-home.on-home-light:not(.in-frame), html.on-home.on-home-light:not(.in-fr
 .hd--d .hd-gb__pct { width: 52px; height: 52px; font-size: 0.875rem; box-shadow: 0 0 0 4px var(--hd-box); }
 .hd--d .hd-gb__t b { font-size: 1.125rem; }
 .hd--d .hd-dots { margin-top: 12px; }
+
+/* the signet is a quiet button: on the phone it opens the panel's "Ekran" tab */
+.hd .hd-sigbtn { display: grid; place-items: center; margin: -6px; padding: 6px; border-radius: 12px; }
+.hd .hd-sigbtn:active { transform: scale(0.94); }
+
+/* the top, tighter (Jarek, 10.12): the signet is a small mark woven into the greeting, the balance a size down, everything moves up */
+.hd .hd-brand { gap: 8px; }
+.hd svg.hd-sig { width: 24px; height: 15px; }
+.hd .hd-hi { font: 700 1.0625rem/1.3 var(--font-sans); }
+.hd .hd-bal { margin-top: 14px; gap: 4px; }
+.hd .hd-bal__pts { font-size: 2.75rem; }
+.hd .hd-bal__pts small { font-size: 1.0625rem; }
+.hd .hd-bal__row { margin-top: 4px; }
+.hd .hd-goalsec { margin-top: 28px; }
+.hd--c .hd-bal { margin-top: 18px; }
+.hd--c .hd-goalsec { margin-top: 32px; }
+.hd .hd-benefit__art svg.hd-sig { width: 72px; height: 45px; }

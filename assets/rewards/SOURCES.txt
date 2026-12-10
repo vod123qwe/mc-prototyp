@@ -1,0 +1,12 @@
+Reward photos (Unsplash, free licence, https://unsplash.com/license), cropped to 2:1 at 1200 px:
+kino2d.jpg      images.unsplash.com/photo-1598899134739-24c46f58b8c0
+kino3d.jpg      images.unsplash.com/photo-1604257206125-c0d204cb1493
+popcorn.jpg     images.unsplash.com/photo-1566496875470-68ada46a38c5
+nocleg.jpg      images.unsplash.com/photo-1576354302919-96748cb8299e
+ksiegarnia.jpg  images.unsplash.com/photo-1770393985997-06479d624614
+kawa.jpg        images.unsplash.com/photo-1706425458035-da98b5b7378f
+gry.jpg         images.unsplash.com/photo-1641672203200-90c052bd67cf
+audiobook.jpg   images.unsplash.com/photo-1637780852590-8ab27248ec41
+promo.jpg       images.unsplash.com/photo-1643808889846-f8c08346d358
+benefit-podroze.jpg images.unsplash.com/photo-1670888616036-ed6e723c07e6
+pociag.jpg      (earlier photo, unchanged)
