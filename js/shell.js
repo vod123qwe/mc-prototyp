@@ -341,12 +341,13 @@ function hidePreview(now) { clearTimeout(pvT); clearTimeout(pvHideT); pvHideT = 
 paneCmp.addEventListener('mouseover', (e) => { const r = e.target.closest('[data-cb-var]'); if (!r || !builder) return; const v = variantById(r.dataset.cbVar), side = builder.side;
   showPreview(r, sideValues(side), v.shot(bval(side, v)), `Ścieżka ${side} · ${variantTitle(v, bval(side, v))}`); });
 paneCmp.addEventListener('mouseout', (e) => { if (e.target.closest('[data-cb-var]') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-cb-var]') === e.target.closest('[data-cb-var]'))) hidePreview(); });
-chooser.addEventListener('mouseover', (e) => { const o = e.target.closest('[data-val]'); if (!o || !chooserBase) return; const { v, base } = chooserBase;
+// hover previews live only in Porównaj now (Jarek, 10.12): the chooser previews when the builder opened it, the Map and the Screen tab do not
+chooser.addEventListener('mouseover', (e) => { const o = e.target.closest('[data-val]'); if (!o || !chooserBase || !builder) return; const { v, base } = chooserBase;
   showPreview(o, { ...base, [v.id]: o.dataset.val }, v.shot(o.dataset.val), variantTitle(v, o.dataset.val)); });
 chooser.addEventListener('mouseout', (e) => { const o = e.target.closest('[data-val]'); if (o && !(e.relatedTarget && o.contains(e.relatedTarget))) hidePreview(); });
 chooser.addEventListener('click', () => hidePreview(true), true);
 
-paneScreen.addEventListener('mouseover', (e) => { const o = e.target.closest('[data-var-o]'); if (!o) return; const v = variantById(o.dataset.varO);
+paneScreen.addEventListener('mouseover', (e) => { const o = e.target.closest('[data-var-o]'); if (!o || !builder) return; const v = variantById(o.dataset.varO);
   showPreview(o, { ...phoneValues(), [v.id]: o.dataset.val }, v.shot(o.dataset.val), variantTitle(v, o.dataset.val)); });
 paneScreen.addEventListener('mouseout', (e) => { const o = e.target.closest('[data-var-o]'); if (o && !(e.relatedTarget && o.contains(e.relatedTarget))) hidePreview(); });
 
@@ -374,5 +375,5 @@ function warmScreen() { if (cmp || builder) return; const env = envOf(primary())
 function warmBuilder() { if (!builder) return; const side = builder.side, vals = sideValues(side); prewarm(scope().map((v) => [vals, v.shot(bval(side, v))])); }
 // warm up only when the pointer comes to the variants, once per screen (or builder side), so the stage is not slowed for nothing
 let lastWarm = '';
-const warmNow = () => { const k = builder ? 'b' + builder.side + builder.areas.join() : 's' + where; if (k === lastWarm) return; lastWarm = k; if (builder) warmBuilder(); else if (where) warmScreen(); };
-paneScreen.addEventListener('pointerenter', warmNow); paneCmp.addEventListener('pointerenter', warmNow); paneCmp.addEventListener('pointerover', (e) => { if (e.target.closest('[data-cb-side]')) setTimeout(warmNow, 50); });
+const warmNow = () => { const k = builder ? 'b' + builder.side + builder.areas.join() : 's' + where; if (k === lastWarm) return; lastWarm = k; if (builder) warmBuilder(); };   // no warming for the Screen tab: it has no previews any more
+paneCmp.addEventListener('pointerenter', warmNow); paneCmp.addEventListener('pointerover', (e) => { if (e.target.closest('[data-cb-side]')) setTimeout(warmNow, 50); });
