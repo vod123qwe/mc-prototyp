@@ -143,6 +143,7 @@ const saveCustom = (list) => localStorage.setItem('bc-cmp-custom', JSON.stringif
 const CMP = [...CMP_BASE, ...loadCustom()];
 const DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var builder = null;   // the comparison being built (var: the list renders before the builder code below runs)
+const bare = (t) => String(t).replace(/^[A-Z] · /, '').replace(/ \/ [A-Z] · /g, ' / ');
 const srcOf = (ov) => `index.html?app=1&ov=${encodeURIComponent(JSON.stringify(ov))}&r=${Date.now()}`;
 function whenReady(f, fn, tries = 80) { const a = bcOf(f); if (a) return setTimeout(() => fn(a), 500); if (tries) setTimeout(() => whenReady(f, fn, tries - 1), 150); }
 function applyCmpLayout() {
@@ -151,8 +152,9 @@ function applyCmpLayout() {
   document.body.classList.toggle('cmp-ab', !!cmp && cmp.layout === 'ab');
   document.body.classList.toggle('show-B', !!cmp && cmp.layout === 'ab' && cmp.show === 'B');
   const c = cmp && CMP.find((x) => x.id === cmp.id);
-  $('.phone__tag', phone).textContent = c ? `A · ${c.A[0]}` : ''; $('.phone__tag', phoneB).textContent = c ? `B · ${c.B[0]}` : '';
-  const sw = $$('.ab-switch [data-show]'); if (c) { sw[0].textContent = `A · ${c.A[0]}`; sw[1].textContent = `B · ${c.B[0]}`; }
+  // the sides are A and B already: the variant's own letter goes, or it reads "A · A · ..." (Jarek, 10.12)
+  $('.phone__tag', phone).textContent = c ? `A · ${bare(c.A[0])}` : ''; $('.phone__tag', phoneB).textContent = c ? `B · ${bare(c.B[0])}` : '';
+  const sw = $$('.ab-switch [data-show]'); if (c) { sw[0].textContent = `A · ${bare(c.A[0])}`; sw[1].textContent = `B · ${bare(c.B[0])}`; }
   sw.forEach((b) => b.classList.toggle('is-on', !!cmp && b.dataset.show === cmp.show)); $('.ab-switch').dataset.on = cmp ? cmp.show : 'A';
   sessionStorage.setItem('bc-shell-cmp', cmp ? JSON.stringify(cmp) : ''); fit(); where = ''; lastSections = ''; renderCmp();
 }
@@ -172,7 +174,7 @@ function renderCmp() {
       <button type="button" class="opt${ly === 'ab' ? ' is-on' : ''}" data-layout="ab">Jeden telefon A/B</button></div></div></div>
     <button type="button" class="cmp__new" data-cmp-new><span>+</span>Nowe porównanie</button>
     <div class="cmp"><b class="map__head">Ścieżki do porównania</b>${CMP.map((c) => `<div class="cmp__wrap"><button type="button" class="cmp__card${cmp && cmp.id === c.id ? ' is-on' : ''}" data-cmp="${c.id}">
-      <b>${c.title}${c.custom ? '<em>Twoje</em>' : ''}</b><span class="cmp__ab"><span><i>A</i>${c.A[0]}</span><span><i>B</i>${c.B[0]}</span></span></button>${c.custom ? `<button type="button" class="cmp__del" data-cmp-del="${c.id}" aria-label="Usuń porównanie">${DEL}</button>` : ''}</div>`).join('')}</div>
+      <b>${c.title}${c.custom ? '<em>Twoje</em>' : ''}</b><span class="cmp__ab"><span><i>A</i>${bare(c.A[0])}</span><span><i>B</i>${bare(c.B[0])}</span></span></button>${c.custom ? `<button type="button" class="cmp__del" data-cmp-del="${c.id}" aria-label="Usuń porównanie">${DEL}</button>` : ''}</div>`).join('')}</div>
     ${testCard()}
     `;
 }
