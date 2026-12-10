@@ -1,4 +1,4 @@
-import { MAP, HINTS, STATES, screenName, KINDS, variantById, variantValue, variantTitle, variantsAt, applyVariant, chooserHTML } from './paneldata.js';
+import { MAP, HINTS, STATES, screenName, KINDS, VARIANTS, variantById, variantValue, variantTitle, variantsAt, applyVariant, chooserHTML } from './paneldata.js';
 // The desktop view: the app in a phone on a light stage, a panel on the right with two pillars:
 // "Mapa" first (every screen, one click away; the design system below), then "Ekran" (the variants and states of that screen).
 // The app runs in the iframe and exposes window.__bc (sections, where, go); both are on the same origin.
@@ -115,7 +115,7 @@ setStage(localStorage.getItem('bc-stage') || 'light');
 
 /* ---------- "Porównaj": two variants of one path, side by side or one phone with an A/B switch (Jarek, 09.12) ----------
    Each phone gets its own settings through ?ov= (index.html keeps those keys in memory), so the variants never mix. */
-const CMP = [
+const CMP_BASE = [
   { id: 'join-flow', title: 'Rejestracja: nasza czy obecna', start: 'join-2', A: ['Nasza: od razu cele', { 'bc-join-flow': 'ours' }], B: ['Obecna: powitanie', { 'bc-join-flow': 'theirs' }],
     bet: 'Jeśli zaraz po aktywacji pokażemy cele z filtrami, więcej osób wybierze cel i zrobi to szybciej niż po powitaniu i wyborze pasji.',
     goals: [['80%', 'nowych osób kończy rejestrację z wybranym celem'], ['< 1 min', 'od aktywacji do wybranego celu (mediana)'], ['bez wzrostu', 'zmian celu w pierwszym tygodniu', 'guard']],
@@ -132,6 +132,12 @@ const CMP = [
     how: 'Test A/B na nowych instalacjach, ruch po równo. Liczymy zdarzenia: slajd 1, 2 i 3, wybór „Dołącz” albo „Zaloguj się”.',
     run: ['od dotknięcia do „Dołącz” lub „Zaloguj się”', 'tap', (w) => /^(join|login)/.test(w)] },
 ];
+// your own comparisons (Jarek, 10.12), built in the panel and kept in this browser
+function loadCustom() { try { return JSON.parse(localStorage.getItem('bc-cmp-custom') || '[]'); } catch (e) { return []; } }
+const saveCustom = (list) => localStorage.setItem('bc-cmp-custom', JSON.stringify(list));
+const CMP = [...CMP_BASE, ...loadCustom()];
+const DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+var builder = null;   // the comparison being built (var: the list renders before the builder code below runs)
 const srcOf = (ov) => `index.html?app=1&ov=${encodeURIComponent(JSON.stringify(ov))}&r=${Date.now()}`;
 function whenReady(f, fn, tries = 80) { const a = bcOf(f); if (a) return setTimeout(() => fn(a), 500); if (tries) setTimeout(() => whenReady(f, fn, tries - 1), 150); }
 function applyCmpLayout() {
@@ -154,16 +160,19 @@ function startCmp(id, layout) {
 }
 function stopCmp() { cmp = null; frameB.src = 'about:blank'; frame.src = 'index.html?app=1&r=' + Date.now(); applyCmpLayout(); }
 function renderCmp() {
+  if (builder) { paneCmp.innerHTML = builderHTML(); return; }
   const ly = cmp ? cmp.layout : (sessionStorage.getItem('bc-shell-layout') || 'side');
   paneCmp.innerHTML = `<div class="grp"><div class="row"><span class="row__label">Układ</span><div class="seg">
       <button type="button" class="opt${ly === 'side' ? ' is-on' : ''}" data-layout="side">Obok siebie</button>
       <button type="button" class="opt${ly === 'ab' ? ' is-on' : ''}" data-layout="ab">Jeden telefon A/B</button></div></div></div>
-    <div class="cmp"><b class="map__head">Ścieżki do porównania</b>${CMP.map((c) => `<button type="button" class="cmp__card${cmp && cmp.id === c.id ? ' is-on' : ''}" data-cmp="${c.id}">
-      <b>${c.title}</b><span class="cmp__ab"><span><i>A</i>${c.A[0]}</span><span><i>B</i>${c.B[0]}</span></span></button>`).join('')}</div>
+    <div class="cmp"><b class="map__head">Ścieżki do porównania</b>${CMP.map((c) => `<div class="cmp__wrap"><button type="button" class="cmp__card${cmp && cmp.id === c.id ? ' is-on' : ''}" data-cmp="${c.id}">
+      <b>${c.title}${c.custom ? '<em>Twoje</em>' : ''}</b><span class="cmp__ab"><span><i>A</i>${c.A[0]}</span><span><i>B</i>${c.B[0]}</span></span></button>${c.custom ? `<button type="button" class="cmp__del" data-cmp-del="${c.id}" aria-label="Usuń porównanie">${DEL}</button>` : ''}</div>`).join('')}
+      <button type="button" class="cmp__new" data-cmp-new><span>+</span>Nowe porównanie</button></div>
     ${testCard()}
     ${cmp ? '<button type="button" class="cmp__stop" data-cmp-stop>Zakończ porównanie</button>' : empty('split', 'Wybierz ścieżkę do porównania', 'Obok pojawi się wariant B. Mapa prowadzi oba telefony na ten sam ekran.')}`;
 }
 paneCmp.addEventListener('click', (e) => {
+  if (builderClick(e)) return;
   const ms = e.target.closest('[data-measure]'); if (ms) return toggleMeasure(ms);
   const it = e.target.closest('[data-cmp]'); if (it) return startCmp(it.dataset.cmp);
   const ly = e.target.closest('[data-layout]'); if (ly) { sessionStorage.setItem('bc-shell-layout', ly.dataset.layout); if (cmp) { cmp.layout = ly.dataset.layout; cmp.show = 'A'; applyCmpLayout(); } else renderCmp(); return; }
@@ -204,13 +213,13 @@ function testCard() {
 }
 // counting taps inside each phone; the run starts once the card is activated (the phone leaves the start screen)
 function hookTaps(f, k) { f.addEventListener('load', () => { try { f.contentDocument.addEventListener('pointerdown', () => { const r = runs[k]; if (!r) return; const c = cmp && CMP.find((x) => x.id === cmp.id);
-      if (!r.t0 && r.atStart && c && c.run[1] === 'tap') r.t0 = Date.now();   // a run that starts with the first touch
+      if (!r.t0 && r.atStart && c && c.run && c.run[1] === 'tap') r.t0 = Date.now();   // a run that starts with the first touch
       if (r.t0 && !r.t1) r.taps++; }, true); } catch (e) {} }); }
 hookTaps(frame, 'A'); hookTaps(frameB, 'B');
 setInterval(() => { if (!cmp) return; const c = CMP.find((x) => x.id === cmp.id); if (!c || !c.bet) return;
   [['A', frame], ['B', frameB]].forEach(([k, f]) => { const r = runs[k]; if (!r) return; const a = bcOf(f); let w = ''; try { w = a ? a.where() : ''; } catch (e) {}
     if (w === c.start || w === c.startB) r.atStart = true;   // the phone first settles on the start screen, so screens passed while it loads never count
-    if (r.atStart && w && w !== c.start && !r.t0 && c.run[1] === 'leave') r.t0 = Date.now();
+    if (r.atStart && w && w !== c.start && !r.t0 && c.run && c.run[1] === 'leave') r.t0 = Date.now();
     if (r.t0 && !r.t1 && w && w !== r.last) { r.screens.add(w); r.last = w; }
     if (r.t0 && !r.t1 && c.run[2](w)) { r.t1 = Date.now(); r.screens.delete(w); }
     const el = paneCmp.querySelector(`[data-run="${k}"]`); if (!el) return;
@@ -229,3 +238,47 @@ function toggleMeasure(btn) {
   frame.src = srcOf(c.A[1]); frameB.src = srcOf(c.B[1]);
   [frame, frameB].forEach((f) => f.addEventListener('load', () => whenReady(f, (a) => a.go(f === frameB && c.startB ? c.startB : c.start)), { once: true }));
 }
+
+/* ---------- the comparison builder (Jarek, 10.12): pick what the test covers and where it starts, set path A and path B
+   variant by variant with the same chooser as the Ekran tab, save, and it runs. A path is just a set of chosen variants ---------- */
+const AREAS = [['onb', 'Onboarding'], ['login', 'Logowanie'], ['join', 'Rejestracja']];
+const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const bval = (side, v) => (builder[side][v.id] !== undefined ? builder[side][v.id] : v.def);
+const scope = () => VARIANTS.filter((v) => builder.areas.includes(v.area));
+const startsIn = () => MAP.filter((g) => builder.areas.includes(g.area) && g.title !== 'Rejestracja: obecna aplikacja').flatMap((g) => g.items);
+function startFor(side) { let st = builder.start; const lf = builder[side]['login-flow'], jf = builder[side]['join-flow'];
+  if (/^login-(main|mail)$/.test(st) && lf === 'pick') st = 'login-pick'; if (st === 'login-pick' && lf !== 'pick') st = 'login-main';
+  if (st === 'join-3' && jf === 'theirs') st = 'join-5'; if (/^join-[567]$/.test(st) && jf !== 'theirs') st = 'join-3'; return st; }
+function newBuilder() { const env = envOf(frame), cur = {}; VARIANTS.forEach((v) => { cur[v.id] = variantValue(v, env); });
+  builder = { name: `Moje porównanie ${loadCustom().length + 1}`, areas: ['login'], start: 'login-main', side: 'A', A: { ...cur }, B: { ...cur } }; renderCmp(); }
+function builderHTML() {
+  const vs = scope(), starts = startsIn(); if (!starts.some((x) => x[0] === builder.start)) builder.start = starts.length ? starts[0][0] : '';
+  const diff = vs.filter((v) => bval('A', v) !== bval('B', v)), side = builder.side, ok = diff.length && builder.areas.length;
+  return `<div class="cb"><div class="cb__head"><b>Nowe porównanie</b><button type="button" class="cb__cancel" data-cb-cancel>Anuluj</button></div>
+    <label class="cb__f"><span class="row__label">Nazwa</span><input class="cb__in" data-cb-name value="${esc(builder.name)}" maxlength="48"></label>
+    <div class="cb__f"><span class="row__label">Co obejmuje test</span><div class="cb__checks">${AREAS.map(([a, t]) => `<label class="cb__chk"><input type="checkbox" data-cb-area="${a}" ${builder.areas.includes(a) ? 'checked' : ''}><i></i>${t}</label>`).join('')}</div></div>
+    ${starts.length ? `<label class="cb__f"><span class="row__label">Start od ekranu</span><span class="cb__sel"><select data-cb-start>${starts.map(([id, l]) => `<option value="${id}"${id === builder.start ? ' selected' : ''}>${l}</option>`).join('')}</select></span></label>` : ''}
+    <div class="cb__f"><span class="row__label">Warianty</span><div class="seg cb__ab">${['A', 'B'].map((x) => `<button type="button" class="opt${side === x ? ' is-on' : ''}" data-cb-side="${x}">Ścieżka ${x}</button>`).join('')}</div>
+      ${vs.length ? `<div class="vrows">${vs.map((v) => `<button type="button" class="vrow${bval('A', v) !== bval('B', v) ? ' is-diff' : ''}" data-cb-var="${v.id}"><span><b>${v.title}</b><small>${variantTitle(v, bval(side, v))}</small></span>${CHEV}</button>`).join('')}</div>` : '<p class="grp__hint">Zaznacz, co obejmuje test.</p>'}</div>
+    <p class="cb__sum${ok ? '' : ' is-warn'}">${ok ? `Różnią się: <b>${diff.map((v) => v.title).join(', ')}</b>` : 'Ścieżki A i B są na razie takie same. Zmień przynajmniej jeden wariant w A albo B.'}</p>
+    <button type="button" class="cb__go" data-cb-save${ok ? '' : ' disabled'}>Zapisz i porównaj</button></div>`;
+}
+function builderClick(e) {
+  if (e.target.closest('[data-cmp-new]')) { newBuilder(); return true; }
+  const del = e.target.closest('[data-cmp-del]'); if (del) { const id = del.dataset.cmpDel; saveCustom(loadCustom().filter((c) => c.id !== id));
+    const k = CMP.findIndex((c) => c.id === id); if (k >= 0) CMP.splice(k, 1); if (cmp && cmp.id === id) stopCmp(); else renderCmp(); return true; }
+  if (!builder) return false;
+  if (e.target.closest('[data-cb-cancel]')) { builder = null; renderCmp(); return true; }
+  const sd = e.target.closest('[data-cb-side]'); if (sd) { builder.side = sd.dataset.cbSide; renderCmp(); return true; }
+  const vr = e.target.closest('[data-cb-var]'); if (vr) { const v = variantById(vr.dataset.cbVar), side = builder.side;
+    openChooser(v, bval(side, v), (val) => { if (!builder) return; builder[side][v.id] = val; renderCmp(); }, `Ścieżka ${side}`); return true; }
+  if (e.target.closest('[data-cb-save]')) { const vs = scope(), diff = vs.filter((v) => bval('A', v) !== bval('B', v)); if (!diff.length) return true;
+    const ov = (x) => Object.fromEntries(vs.map((v) => [v.key, bval(x, v)])), lab = (x) => diff.map((v) => variantTitle(v, bval(x, v))).join(' · ');
+    const c = { id: 'c' + Date.now(), custom: true, title: builder.name.trim() || 'Moje porównanie', start: startFor('A'), startB: startFor('B'), A: [lab('A'), ov('A')], B: [lab('B'), ov('B')] };
+    saveCustom([...loadCustom(), c]); CMP.push(c); builder = null; startCmp(c.id); return true; }
+  return !!e.target.closest('.cb');
+}
+paneCmp.addEventListener('input', (e) => { if (builder && e.target.matches('[data-cb-name]')) builder.name = e.target.value; });
+paneCmp.addEventListener('change', (e) => { if (!builder) return;
+  const a = e.target.closest('[data-cb-area]'); if (a) { const set = new Set(builder.areas); if (a.checked) set.add(a.dataset.cbArea); else set.delete(a.dataset.cbArea); builder.areas = AREAS.map((x) => x[0]).filter((x) => set.has(x)); renderCmp(); return; }
+  if (e.target.matches('[data-cb-start]')) builder.start = e.target.value; });
