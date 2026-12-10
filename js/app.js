@@ -295,9 +295,9 @@ const scn = (k, d) => localStorage.getItem(k) || d;
 const fire = (k, v, ev) => { localStorage.setItem(k, v); window.dispatchEvent(new Event(ev)); };
 const SECTIONS = () => [
   { id: 'onboarding', title: 'Onboarding', items: [
-    { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['poswiata', 'Bez zdjęcia'], ['zdjecie', 'Ze zdjęciem'], ['jasny', 'Jasny'], ['marka-wideo', 'Jasny z wideo (marka)']] }] },
+    { type: 'list', label: 'Wygląd', get: () => preset, set: setPreset, opts: [['zdjecie', 'A · Ze zdjęciem'], ['poswiata', 'B · Bez zdjęcia'], ['jasny', 'C · Jasny'], ['marka-wideo', 'D · Jasny z wideo']] }] },
   { id: 'join', title: 'Rejestracja', items: [
-    { type: 'seg', label: 'Po aktywacji', get: () => scn('bc-join-flow', 'ours'), set: (v) => fire('bc-join-flow', v, 'bc-join-flow'), opts: [['ours', 'Nasza: od razu cele'], ['theirs', 'Obecna: powitanie']] },
+    { type: 'seg', label: 'Po aktywacji', get: () => scn('bc-join-flow', 'ours'), set: (v) => fire('bc-join-flow', v, 'bc-join-flow'), opts: [['ours', 'A · Od razu cele'], ['theirs', 'B · Obecna: powitanie']] },
     { type: 'seg', label: 'Bank karty', get: () => scn('bc-join-bank', 'velo'), set: (v) => fire('bc-join-bank', v, 'bc-join-bank'), opts: [['velo', 'VeloBank'], ['generic', 'Inny bank']] }] },
   { id: 'login', title: 'Logowanie', items: [
     { type: 'list', label: 'Odpowiedź po „Zaloguj się”', get: () => scn('bc-login-sc', 'auto'), set: (v) => localStorage.setItem('bc-login-sc', v), opts: [['auto', 'Według pierwszej cyfry (1 spoza, 2 zgodność, 3 próby, 6 karta z banku, reszta ok)'], ['ok', 'Zawsze poprawne'], ['badnum', 'Zły numer karty'], ['notin', 'Karta spoza programu'], ['mismatch', 'Dane się nie zgadzają'], ['locked', 'Za dużo prób'], ['factory', 'Karta z banku, bez konta']] }] },

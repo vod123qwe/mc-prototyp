@@ -121,17 +121,17 @@ setStage(localStorage.getItem('bc-stage') || 'light');
 /* ---------- "Porównaj": two variants of one path, side by side or one phone with an A/B switch (Jarek, 09.12) ----------
    Each phone gets its own settings through ?ov= (index.html keeps those keys in memory), so the variants never mix. */
 const CMP_BASE = [
-  { id: 'join-flow', title: 'Rejestracja: nasza czy obecna', start: 'join-2', A: ['Nasza: od razu cele', { 'bc-join-flow': 'ours' }], B: ['Obecna: powitanie', { 'bc-join-flow': 'theirs' }],
+  { id: 'join-flow', title: 'Rejestracja: nasza czy obecna', start: 'join-2', A: ['A · Od razu cele', { 'bc-join-flow': 'ours' }], B: ['B · Obecna: powitanie', { 'bc-join-flow': 'theirs' }],
     bet: 'Jeśli zaraz po aktywacji pokażemy cele z filtrami, więcej osób wybierze cel i zrobi to szybciej niż po powitaniu i wyborze pasji.',
     goals: [['80%', 'nowych osób kończy rejestrację z wybranym celem'], ['< 1 min', 'od aktywacji do wybranego celu (mediana)'], ['bez wzrostu', 'zmian celu w pierwszym tygodniu', 'guard']],
     how: 'Test A/B na nowych kontach, ruch po równo. Liczymy zdarzenia: aktywacja, ekran celów, cel wybrany.',
     run: ['od aktywacji do wybranego celu', 'leave', (w) => w === 'home'] },
-  { id: 'login-flow', title: 'Logowanie: zakładki czy wybór', start: 'login-main', startB: 'login-pick', A: ['Zakładki karta i e-mail', { 'bc-login-flow': 'tabs' }], B: ['Najpierw wybór, potem pola', { 'bc-login-flow': 'pick' }],
+  { id: 'login-flow', title: 'Logowanie: zakładki czy wybór', start: 'login-main', startB: 'login-pick', A: ['A · Zakładki', { 'bc-login-flow': 'tabs' }], B: ['B · Wybór na start', { 'bc-login-flow': 'pick' }],
     bet: 'Jeśli najpierw zapytamy, czym ktoś się loguje, mniej osób wpisze kartę tam, gdzie trzeba e-mail, i rzadziej zobaczy błąd przy pierwszej próbie.',
     goals: [['−30%', 'błędów przy pierwszej próbie logowania'], ['80%', 'loguje się za pierwszym razem'], ['bez wzrostu', 'czasu do zalogowania', 'guard']],
     how: 'Test A/B na powracających użytkownikach, ruch po równo. Liczymy zdarzenia: wejście do logowania, błąd, zalogowanie.',
     run: ['od dotknięcia do wysłania danych', 'tap', (w) => !/^login-(pick|main|mail)$/.test(w)] },
-  { id: 'onb-look', title: 'Onboarding: ciemny czy jasny', start: 'onb-0', A: ['Ciemny ze zdjęciem', { 'bc-preset-v2': 'zdjecie' }], B: ['Jasny z wideo', { 'bc-preset-v2': 'marka-wideo' }],
+  { id: 'onb-look', title: 'Onboarding: ciemny czy jasny', start: 'onb-0', A: ['A · Ciemny ze zdjęciem', { 'bc-preset-v2': 'zdjecie' }], B: ['D · Jasny z wideo', { 'bc-preset-v2': 'marka-wideo' }],
     bet: 'Jeśli zamiast ciemnego ekranu ze zdjęciem pokażemy jasny ekran marki z nagrodami w ruchu, więcej osób zacznie rejestrację, bo od razu widzą, na co zbierają.',
     goals: [['+10%', 'osób, które z onboardingu wybierają „Dołącz do programu”'], ['70%', 'ogląda wszystkie trzy slajdy'], ['bez spadku', 'ukończonych rejestracji', 'guard']],
     how: 'Test A/B na nowych instalacjach, ruch po równo. Liczymy zdarzenia: slajd 1, 2 i 3, wybór „Dołącz” albo „Zaloguj się”.',
