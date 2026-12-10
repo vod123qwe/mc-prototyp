@@ -315,7 +315,7 @@
 .lg-wheel__col .lg-wheel__scroll li { height: 36px; }
 
 /* the card placeholder fits next to Skanuj (17 px still avoids the iOS zoom on focus) */
-.lg-in--num { font-size: 1.0625rem; letter-spacing: 0.02em; }
+.lg-in--num { font-size: 1rem; letter-spacing: 0.02em; }
 
 /* ---------- v5 (Jarek, 09.12): forms on white, fields keep the light warm grey; CTAs in brand orange ---------- */
 .sheet, .lg-home, .ds-light { --l-bg: #FFFFFF; }
@@ -584,8 +584,8 @@
   font: 600 1.125rem/1.2 var(--font-sans); color: var(--l-placeholder); }
 .lg-mask i { font-style: normal; color: transparent; }
 .lg-mask b { font-weight: inherit; }
-.lg-in--num + .lg-mask { font-size: 1.0625rem; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
-.lg-fl .lg-mask { font-size: 1.0625rem; line-height: 20px; }
+.lg-in--num + .lg-mask { font-size: 1rem; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.lg-fl .lg-mask { font-size: 1rem; line-height: 20px; }
 
 /* date sheet: the title and Anuluj 20 px lower (Jarek, 09.12) */
 .lg-wheel__top { padding-top: 30px; }
