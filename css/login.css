@@ -1474,3 +1474,5 @@
 #login[data-flow="pick"] .lv--options .option small { font-size: 0.8125rem; }
 #login[data-flow="pick"] .lv--options .option__tag { top: -9px; right: 16px; padding: 4px 8px; box-shadow: 0 0 0 3px #FFFFFF; }
 #login[data-flow="pick"][data-pick="1"] .sheet__lead { margin-bottom: 6px; }
+/* Edge and old IE add their own eye and clear buttons to fields; we have our own 'Pokaż' (Jarek, 10.12) */
+input::-ms-reveal, input::-ms-clear { display: none; width: 0; height: 0; }
