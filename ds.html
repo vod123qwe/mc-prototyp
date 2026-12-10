@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0E0D0C">
+<meta name="theme-color" content="#F7F5F2">
 <title>Bezcenne Chwile • design system</title>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,176 +14,302 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/login.css">
+<link rel="stylesheet" href="css/home.css">
+<!-- The design system, rebuilt (Jarek, 10.12): only what the prototype really uses, drawn by the same code as the screens.
+     Left: the contents. Foundations first (assets, colour, type, spacing, radii, motion), then the components, screen by screen. -->
 <style>
-  body { overflow: auto; }
-  /* the design system on the left, the live prototype pinned on the right: one implementation, seen twice */
-  .ds-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--space-8); max-width: 1320px; margin: 0 auto; padding: 0 var(--space-6); }
-  .ds-proto { position: sticky; top: var(--space-6); align-self: start; margin-top: var(--space-8); }
-  .ds-proto__phone { width: 330px; height: 714px; border-radius: 44px; overflow: hidden; border: 6px solid #2A2724; background: #000; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
-  .ds-proto iframe { width: 390px; height: 844px; border: 0; transform: scale(0.8154); transform-origin: 0 0; }
-  .ds-proto p { margin-top: var(--space-3); font: var(--text-caption); color: var(--color-text-muted); text-align: center; }
-  @media (max-width: 1000px) { .ds-wrap { grid-template-columns: 1fr; } .ds-proto { position: static; justify-self: center; } }
-  .ds-light { background: #fff; color: var(--l-text); border-radius: var(--radius-l); padding: var(--space-6); display: grid; gap: var(--space-8); }
-  .ds-light h3 { font: 700 0.8125rem/1 var(--font-sans); letter-spacing: 0.04em; color: var(--l-text-muted); margin-bottom: var(--space-3); }
-  .ds-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-5); align-items: start; }
-  .ds-cols > div { display: grid; gap: var(--space-3); }
-  .ds-phone { position: relative; height: 560px; border-radius: 28px; overflow: hidden; background: #fff; border: 1px solid var(--l-line); }
-  .ds-phone--dim { background: #F4F1ED; }
-  .ds-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 28px 20px; }
-  .ds-look { display: grid; gap: 12px; align-content: start; }
-  .ds { margin: 0 auto; padding: calc(var(--safe-top) + var(--space-8)) var(--space-6) var(--space-12); display: grid; gap: var(--space-12); }
-  .ds h1 { font: var(--text-display); letter-spacing: var(--tracking-tight); }
-  .ds h2 { font: var(--text-title); margin-bottom: var(--space-5); }
-  .ds p.lead { color: var(--color-text-muted); margin-top: var(--space-3); max-width: 60ch; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-4); }
-  .sw { border-radius: var(--radius-m); overflow: hidden; background: var(--color-surface-1); border: 1px solid var(--color-line); }
-  .sw__c { height: 72px; }
-  .sw__t { padding: var(--space-3); display: grid; gap: 2px; font: 500 0.75rem/1.3 var(--font-sans); color: var(--color-text-muted); }
-  .sw__t b { color: var(--color-text); font-size: 0.8125rem; }
-  .row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
-  .type > div { display: grid; grid-template-columns: 160px 1fr; gap: var(--space-4); align-items: baseline; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-line); }
-  .type small { color: var(--color-text-muted); font: var(--text-caption); }
-  .sp { display: flex; align-items: center; gap: var(--space-3); font: var(--text-caption); color: var(--color-text-muted); }
-  .sp i { display: block; height: 12px; background: var(--color-accent); border-radius: 3px; }
-  .rad { width: 88px; height: 64px; background: var(--color-surface-3); border: 1px solid var(--color-line-strong); display: grid; place-items: end start; padding: 8px; font: var(--text-caption); color: var(--color-text-muted); }
-  .demo { width: 320px; display: grid; gap: var(--space-3); }
-  .stage { position: relative; width: 320px; height: 220px; border-radius: var(--radius-l); background: var(--color-surface-1); overflow: hidden; }
-  .stage .slide { position: absolute; inset: 0; opacity: 1; transform: none; padding: 0; }
-  a { color: var(--color-accent); }
-</style>
-<style>
-  .ds-back { position: fixed; z-index: 50; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
-    padding: 14px 22px 14px 16px; border-radius: 999px; background: #FFFFFF; color: #141413; font: 800 15px/1 Manrope, system-ui, sans-serif; text-decoration: none; white-space: nowrap; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35); }
-  .ds-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  @media (min-width: 900px) { .ds-back { left: auto; right: 24px; top: 20px; bottom: auto; transform: none; } }
+  html, body { height: auto; overflow: auto; }
+  body { margin: 0; background: #F7F5F2; color: #141413; font: 500 15px/1.5 var(--font-sans); }
+  .dsx { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+  /* the contents */
+  .dsx-nav { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 28px 18px 40px 28px; border-right: 1px solid rgba(20, 20, 19, 0.07); background: #F7F5F2; }
+  .dsx-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; font: 800 15px/1.2 var(--font-sans); }
+  .dsx-brand svg { width: 34px; height: 22px; }
+  .dsx-brand small { display: block; font: 600 12px/1.2 var(--font-sans); color: #6E6A65; }
+  .dsx-nav h4 { margin: 22px 0 6px; font: 700 11px/1 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: #8C8781; }
+  .dsx-nav a { display: block; padding: 7px 10px; margin: 1px -10px; border-radius: 10px; color: #3A3734; font: 600 14px/1.25 var(--font-sans); text-decoration: none; transition: background-color 200ms, color 200ms; }
+  .dsx-nav a:hover { background: rgba(20, 20, 19, 0.05); }
+  .dsx-nav a.is-on { background: #FFFFFF; color: #141413; box-shadow: 0 1px 2px rgba(20, 20, 19, 0.06), 0 0 0 1px rgba(20, 20, 19, 0.05); }
+  .dsx-back { display: inline-flex; align-items: center; gap: 6px; margin-top: 26px; padding: 10px 14px 10px 11px; border-radius: 999px; background: #141413; color: #FFFFFF; font: 700 13px/1 var(--font-sans); text-decoration: none; }
+  .dsx .dsx-back, .dsx .dsx-back:visited { color: #FFFFFF; }
+  .dsx-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  /* the content */
+  .dsx-main { padding: 44px 48px 120px; max-width: 1080px; }
+  .dsx-main > header h1 { margin: 0; font: 800 40px/1.05 var(--font-sans); letter-spacing: -0.03em; }
+  .dsx-main > header p { margin: 12px 0 0; max-width: 64ch; color: #6E6A65; }
+  .dsx-sec { padding-top: 56px; scroll-margin-top: 12px; }
+  .dsx-sec > h2 { margin: 0 0 6px; font: 800 24px/1.2 var(--font-sans); letter-spacing: -0.015em; }
+  .dsx-sec > p { margin: 0 0 20px; max-width: 70ch; color: #6E6A65; }
+  .dsx-card { padding: 24px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(20, 20, 19, 0.05); }
+  .dsx-card + .dsx-card { margin-top: 14px; }
+  .dsx-card--dark { background: #1A1816; color: #FFFFFF; box-shadow: none; }
+  .dsx-card h3 { margin: 0 0 14px; font: 700 12px/1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: #8C8781; }
+  .dsx-card--dark h3 { color: rgba(255, 255, 255, 0.5); }
+  .dsx-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .dsx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; align-items: start; }
+  .dsx-note { margin-top: 12px; font: 500 12.5px/1.5 var(--font-sans); color: #8C8781; }
+  .dsx-note code, .dsx-sec code { font: 600 12px/1 ui-monospace, Menlo, monospace; color: #3A3734; background: #F1EEEA; padding: 2px 6px; border-radius: 6px; }
+  /* swatches */
+  .sw { border-radius: 16px; overflow: hidden; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(20, 20, 19, 0.07); }
+  .sw__c { height: 64px; }
+  .sw__t { padding: 10px 12px; display: grid; gap: 2px; font: 600 12px/1.3 var(--font-sans); color: #6E6A65; }
+  .sw__t b { font: 700 13px/1.3 var(--font-sans); color: #141413; }
+  .sw__t code { background: none !important; padding: 0 !important; }
+  /* type, spacing, radii, motion */
+  .ty { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid rgba(20, 20, 19, 0.07); }
+  .ty:last-child { border-bottom: 0; }
+  .ty small { font: 600 12px/1.4 var(--font-sans); color: #8C8781; }
+  .sp { display: grid; grid-template-columns: 110px 60px 1fr; align-items: center; gap: 12px; padding: 6px 0; font: 600 12.5px/1 var(--font-sans); color: #6E6A65; }
+  .sp i { display: block; height: 12px; border-radius: 3px; background: var(--mc-orange); }
+  .rd { display: grid; place-items: end start; width: 108px; height: 76px; padding: 10px; background: #F4F3F0; box-shadow: inset 0 0 0 1px rgba(20, 20, 19, 0.1); font: 700 12px/1.2 var(--font-sans); color: #6E6A65; }
+  .mo { display: grid; grid-template-columns: 200px 1fr 120px; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(20, 20, 19, 0.07); font-size: 14px; }
+  .mo:last-child { border-bottom: 0; }
+  .mo__dot { width: 18px; height: 18px; border-radius: 50%; background: var(--mc-orange); animation: mo 1.8s infinite alternate var(--e); }
+  .mo__track { position: relative; height: 18px; }
+  @keyframes mo { from { transform: translateX(0); } to { transform: translateX(96px); } }
+  /* assets */
+  .as-logo { display: grid; place-items: center; height: 96px; border-radius: 16px; background: #F4F3F0; padding: 16px; }
+  .as-logo img, .as-logo svg { max-width: 100%; max-height: 52px; }
+  .as-photo { display: grid; gap: 6px; font: 600 12.5px/1.3 var(--font-sans); color: #3A3734; }
+  .as-photo img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 14px; }
+  .as-ic { display: grid; justify-items: center; gap: 8px; padding: 14px 8px; border-radius: 14px; background: #F4F3F0; font: 600 12px/1.2 var(--font-sans); color: #3A3734; }
+  .as-ic svg { width: 26px; height: 26px; fill: none; stroke: #141413; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  /* demos that need a phone-sized frame */
+  .dsx-ph { position: relative; flex: none; width: 340px; height: 560px; border-radius: 32px; overflow: hidden; background: #F4F1ED; box-shadow: 0 0 0 1px rgba(20, 20, 19, 0.06); }
+  .dsx-ph--white { background: #FFFFFF; }
+  .dsx-ph--dark { background: #141413; }
+  .dsx .ds-light { background: #FFFFFF; color: var(--l-text); }
+  .pin-demo { width: 340px; padding: 26px 20px 20px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(20, 20, 19, 0.06); }
+  .pin-demo .sheet__title { font-size: 24px; }
+  /* dashboard demos sit on a 390 px strip, like the phone */
+  .dash { width: 390px; max-width: 100%; border-radius: 28px; overflow: hidden; }
+  .dash--dark { background: #1A1816; }
+  .dash--white { background: #FFFFFF; padding: 24px; }
+  .dash .hd-ci { margin: 0; }
+  @media (max-width: 860px) { .dsx { grid-template-columns: 1fr; } .dsx-nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid rgba(20, 20, 19, 0.07); } .dsx-main { padding: 28px 20px 80px; } .ty, .mo { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<a class="ds-back" href="./" id="ds-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Wróć do prototypu</a>
+<div class="dsx">
+<nav class="dsx-nav" aria-label="Spis design systemu">
+  <div class="dsx-brand"><svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg><span>Bezcenne Chwile<small>Design system prototypu</small></span></div>
+  <h4>Podstawy</h4>
+  <a href="#zasoby">Zasoby</a><a href="#kolory">Kolory</a><a href="#typografia">Typografia</a><a href="#odstepy">Odstępy</a><a href="#promienie">Promienie</a><a href="#ruch">Ruch</a>
+  <h4>Komponenty</h4>
+  <a href="#przyciski">Przyciski</a><a href="#pola">Pola formularza</a><a href="#przelacznik">Przełącznik karta / e-mail</a><a href="#kod">Kod i PIN</a><a href="#systemowe">Arkusze i systemowe</a>
+  <a href="#onboarding">Onboarding</a><a href="#cele">Wybór celów</a><a href="#pulpit-kolo">Pulpit · koło celów</a><a href="#pulpit-postep">Pulpit · oznaczenie postępu</a><a href="#pulpit-sekcje">Pulpit · sekcje</a><a href="#pulpit-pasek">Pulpit · pasek zakładek</a>
+  <a class="dsx-back" href="./" id="ds-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Wróć do prototypu</a>
+</nav>
+
+<main class="dsx-main">
+  <header><h1>Design system</h1>
+    <p>Mały system, z którego zbudowany jest prototyp Bezcennych Chwil: tylko to, czego ekrany naprawdę używają, narysowane tym samym kodem. Tokeny żyją w <code>css/tokens.css</code>, komponenty w <code>css/login.css</code> i <code>css/home.css</code>.</p></header>
+
+  <!-- ===================== Foundations ===================== -->
+  <section class="dsx-sec" id="zasoby"><h2>Zasoby</h2><p>Znaki, zdjęcia nagród i ikony. Zdjęcia i logotypy mają źródła w <code>assets/rewards/SOURCES.txt</code> i <code>assets/partners/SOURCES.txt</code>.</p>
+    <div class="dsx-card"><h3>Znaki</h3><div class="dsx-grid">
+      <div><div class="as-logo"><svg viewBox="0 0 160 100" aria-label="Mastercard"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg></div><p class="dsx-note">Sygnet Mastercard. Bez obrysów i modyfikacji.</p></div>
+      <div><div class="as-logo"><img src="assets/partners/circle-k.svg" alt="Circle K"></div><p class="dsx-note">Partner: Circle K</p></div>
+      <div><div class="as-logo"><img src="assets/partners/douglas.svg" alt="Douglas"></div><p class="dsx-note">Partner: Douglas</p></div>
+      <div><div class="as-logo"><img src="assets/banks/velobank.svg" alt="VeloBank"></div><p class="dsx-note">Bank: VeloBank (instrukcja aktywacji)</p></div>
+    </div></div>
+    <div class="dsx-card"><h3>Zdjęcia nagród</h3><div class="dsx-grid" id="as-photos"></div></div>
+    <div class="dsx-card"><h3>Ikony kategorii</h3><div class="dsx-grid" id="as-icons" style="grid-template-columns: repeat(auto-fill, minmax(110px, 1fr))"></div></div>
+  </section>
+
+  <section class="dsx-sec" id="kolory"><h2>Kolory</h2><p>Marka daje trzy kolory; pomarańcz to jedyny akcent interfejsu. Ciemne ekrany stoją na grafitach, jasne na bieli i ciepłej szarości.</p>
+    <div class="dsx-card"><h3>Marka</h3><div class="dsx-grid" data-sw="--mc-red:Czerwień|--mc-orange:Pomarańcz (akcent)|--mc-yellow:Żółć|#CF4500:Pomarańcz tekstowy"></div></div>
+    <div class="dsx-card"><h3>Ciemne: onboarding i pasmo pulpitu</h3><div class="dsx-grid" data-sw="--color-bg:Tło|--color-surface-1:Powierzchnia 1|--color-surface-2:Powierzchnia 2|#1A1816:Pasmo pulpitu|--color-text:Tekst|--color-text-muted:Tekst drugorzędny"></div></div>
+    <div class="dsx-card ds-light"><h3>Jasne: logowanie, rejestracja, szuflada</h3><div class="dsx-grid" data-sw="--l-bg:Tło|--l-surface:Powierzchnia|--l-surface-2:Powierzchnia 2|#F4F3F0:Szarość sekcji|--l-text:Tekst|--l-text-muted:Tekst drugorzędny|--l-line-strong:Linia|--l-error:Błąd"></div></div>
+  </section>
+
+  <section class="dsx-sec" id="typografia"><h2>Typografia</h2><p>Manrope w czterech grubościach (500, 600, 700, 800). Liczby zawsze tabelaryczne.</p>
+    <div class="dsx-card">
+      <div class="ty"><small>display · 30/1.1 · 700</small><span style="font:var(--text-display);letter-spacing:var(--tracking-tight)">Płać kartą. Zbieraj punkty.</span></div>
+      <div class="ty"><small>title · 24/1.15 · 700</small><span style="font:var(--text-title)">Zaloguj się</span></div>
+      <div class="ty"><small>headline · 18/1.3 · 600</small><span style="font:var(--text-headline)">Kartą i datą urodzenia</span></div>
+      <div class="ty"><small>body · 16/1.45 · 500</small><span style="font:var(--text-body);color:#6E6A65">Wybierz cel i patrz, jak się do niego zbliżasz.</span></div>
+      <div class="ty"><small>caption · 13/1.35 · 600</small><span style="font:var(--text-caption)">Bezcenne Chwile</span></div>
+      <div class="ty"><small>saldo pulpitu · 44 · 800</small><span style="font:800 44px/1 var(--font-sans);letter-spacing:-0.035em;font-variant-numeric:tabular-nums">1240 <span style="font:700 17px/1 var(--font-sans);color:#6E6A65;letter-spacing:0">pkt</span></span></div>
+      <div class="ty"><small>nagłówek sekcji · 18 · 800</small><span style="font:800 18px/1.2 var(--font-sans)">Może Ci się spodobać</span></div>
+      <div class="ty"><small>etykieta · 11 · 700 · wersaliki</small><span style="font:700 11px/1.2 var(--font-sans);letter-spacing:0.04em;text-transform:uppercase;color:#6E6A65">Twoje cele</span></div>
+    </div>
+  </section>
+
+  <section class="dsx-sec" id="odstepy"><h2>Odstępy</h2><p>Skala co 4 px. Ekrany mają 24 px marginesu bocznego (pasmo pulpitu 34 px), sekcje szuflady 76 px odstępu.</p>
+    <div class="dsx-card" id="spacing"></div></section>
+
+  <section class="dsx-sec" id="promienie"><h2>Promienie</h2><p>Trzy promienie i pigułka. Zdjęcia nagród są pigułkami albo kołami, nie prostokątami.</p>
+    <div class="dsx-card"><div class="dsx-row">
+      <div class="rd" style="border-radius:var(--radius-s)">s · 12</div><div class="rd" style="border-radius:16px">pole · 16</div><div class="rd" style="border-radius:var(--radius-m)">m · 20</div>
+      <div class="rd" style="border-radius:var(--radius-l)">l · 28</div><div class="rd" style="border-radius:999px;width:150px">pigułka</div><div class="rd" style="border-radius:50%;width:76px">koło</div></div></div></section>
+
+  <section class="dsx-sec" id="ruch"><h2>Ruch</h2><p>Wejścia zwalniają na końcu, nic nie wskakuje. Przewijane karuzele i koło dociąga sprężyna, nie stały czas.</p>
+    <div class="dsx-card">
+      <div class="mo"><b>ease-out</b><div class="mo__track"><i class="mo__dot" style="--e:cubic-bezier(0.2,0.8,0.2,1);display:block"></i></div><code>0.2, 0.8, 0.2, 1</code></div>
+      <div class="mo"><b>enter (karty, kafle)</b><div class="mo__track"><i class="mo__dot" style="--e:cubic-bezier(0.22,1,0.36,1);display:block"></i></div><code>0.22, 1, 0.36, 1</code></div>
+      <div class="mo"><b>ease-in-out (przejścia)</b><div class="mo__track"><i class="mo__dot" style="--e:cubic-bezier(0.65,0,0.35,1);display:block"></i></div><code>0.65, 0, 0.35, 1</code></div>
+      <div class="mo"><b>czasy</b><span>200 ms szybkie · 400 ms standard · 800 ms długie · slajd 5 s</span><span></span></div>
+      <div class="mo"><b>sprężyna (koło, karuzela)</b><span>sztywność 120–140, tłumienie ~0,9 krytycznego, bierze prędkość ręki</span><span></span></div>
+      <div class="mo"><b>ograniczony ruch</b><span>przy „zmniejsz ruch” w systemie animacje skracają się do zmian bez przesunięć</span><span></span></div>
+    </div></section>
+
+  <!-- ===================== Components ===================== -->
+  <section class="dsx-sec" id="przyciski"><h2>Przyciski</h2><p>Jeden główny przycisk na ekran. Na jasnych ekranach główny jest czarny, drugorzędny z obrysem; mały drugorzędny dla akcji pobocznych.</p>
+    <div class="dsx-card ds-light"><div class="dsx-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
+      <div style="display:grid;gap:10px"><h3>Jasne ekrany</h3><button class="btn btn--dark" type="button">Zaloguj się</button><button class="btn btn--secondary" type="button">Nie teraz</button><div><button class="btn btn--secondary btn--sm" type="button">Zobacz wszystkich Partnerów</button></div><button class="lg-link" type="button">Nie pamiętasz hasła?</button></div>
+    </div></div>
+    <div class="dsx-card dsx-card--dark"><div class="dsx-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
+      <div style="display:grid;gap:10px"><h3>Ciemne ekrany (onboarding)</h3><button class="btn btn--primary" type="button">Dołącz do programu</button><button class="btn btn--secondary" type="button">Zaloguj się</button></div>
+    </div></div></section>
+
+  <section class="dsx-sec" id="pola"><h2>Pola formularza</h2><p>Jeden wygląd: białe pole z obrysem, etykieta nad nim. Numer karty i data mają maski, hasło przycisk „Pokaż”, błąd pod polem.</p>
+    <div class="dsx-card ds-light fv-outline" id="forms"></div></section>
+
+  <section class="dsx-sec" id="przelacznik"><h2>Przełącznik karta / e-mail</h2><p>Przełącznik segmentowy na ekranie logowania (wariant A).</p>
+    <div class="dsx-card ds-light" id="switch"></div></section>
+
+  <section class="dsx-sec" id="kod"><h2>Kod i PIN</h2><p>Kod z e-maila: sześć pól, stany wpisywania, błędu i poprawnego kodu. PIN: kropki w kolorze marki i własna klawiatura, jak w aplikacjach bankowych.</p>
+    <div class="dsx-card ds-light"><div class="dsx-grid" id="code" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div></div>
+    <div class="dsx-card"><h3>PIN aplikacji</h3><div class="pin-demo ds-light" id="pin"></div></div></section>
+
+  <section class="dsx-sec" id="systemowe"><h2>Arkusze i systemowe</h2><p>Wybór daty z kółkiem, arkusz wyboru, alert i potwierdzenie Face ID oraz powiadomienie z kodem. Działają tak jak w prototypie.</p>
+    <div class="dsx-row" id="sheets"></div></section>
+
+  <section class="dsx-sec" id="onboarding"><h2>Onboarding</h2><p>Pasek slajdów: każdy odcinek wypełnia się przez 5 s, dotknięcie przełącza slajd.</p>
+    <div class="dsx-card dsx-card--dark"><div class="stories" style="position:static;width:320px"><span class="stories__bar"><i style="--p:1"></i></span><span class="stories__bar"><i style="--p:.45"></i></span><span class="stories__bar"><i></i></span></div></div></section>
+
+  <section class="dsx-sec" id="cele"><h2>Wybór celów</h2><p>Chipy kategorii z licznikiem wybranych i kafel nagrody: zdjęcie w pigułce, plus, który zamienia się w fajkę, punkty jako znaczek.</p>
+    <div class="dsx-card ds-light"><div class="cat-chips" id="chips" style="margin:0 0 22px;padding:2px 0 4px"></div><div class="goal-grid" id="tiles" style="max-width:360px"></div></div></section>
+
+  <section class="dsx-sec" id="pulpit-kolo"><h2>Pulpit · koło celów</h2><p>Domyślna góra pulpitu: zdjęcie celu w kole, obrys z łukiem postępu, znacznik procentu na krawędzi. Przesuwanie obraca całe koło.</p>
+    <div class="dash dash--dark hd hd--i hd-mark--a" id="wheel"></div></section>
+
+  <section class="dsx-sec" id="pulpit-postep"><h2>Pulpit · oznaczenie postępu</h2><p>Znacznik na zdjęciu celu (wariant A): pigułka wypełnia się pomarańczem do poziomu postępu; przy osiągniętym celu fajka i „Gotowe”.</p>
+    <div class="dsx-card dsx-card--dark"><div class="dsx-row hd hd-mark--a" id="marks"></div></div></section>
+
+  <section class="dsx-sec" id="pulpit-sekcje"><h2>Pulpit · sekcje</h2><p>Szuflada pulpitu: białe boksy na szarości, baner promocji z kołami sygnetu, lista partnerów i pasek kroków.</p>
+    <div class="dash dash--white hd" id="sections" style="display:grid;gap:40px;width:420px"></div></section>
+
+  <section class="dsx-sec" id="pulpit-pasek"><h2>Pulpit · pasek zakładek</h2><p>Cztery zakładki z ikonami; „Konto” w prototypie wraca na start.</p>
+    <div class="dash hd" style="background:#FFFFFF"><nav class="lg-tabbar hd-tabbar" id="tabbar" style="position:static"></nav></div></section>
+</main>
+</div>
+
 <script>/* back where you came from (the screen and its state stay), or to the prototype's start (Jarek, 10.12) */
 document.getElementById('ds-back').addEventListener('click', function (e) { if (document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1) { e.preventDefault(); history.back(); } });</script>
-<div class="ds-wrap">
-<main class="ds">
-  <header>
-    <h1>Design system</h1>
-    <p class="lead">Bezcenne Chwile, kierunek „ciemny premium”. Tokeny żyją w <code>css/tokens.css</code>, komponenty używają tylko tokenów semantycznych. <a href="./">Wróć do prototypu</a></p>
-  </header>
-
-  <section><h2>Kolory: marka</h2><div class="grid" data-swatches="--mc-red --mc-yellow --mc-orange"></div></section>
-  <section><h2>Kolory: powierzchnie i tekst</h2><div class="grid" data-swatches="--color-bg --color-surface-1 --color-surface-2 --color-surface-3 --color-text --color-text-muted --color-line --color-line-strong"></div></section>
-
-  <section class="type"><h2>Typografia (Manrope)</h2>
-    <div><small>display 36/1.05</small><span style="font:var(--text-display);letter-spacing:var(--tracking-tight)">Płać kartą. Zbieraj punkty.</span></div>
-    <div><small>title 24/1.15</small><span style="font:var(--text-title)">Zaloguj się</span></div>
-    <div><small>headline 18/1.3</small><span style="font:var(--text-headline)">Kartą i datą urodzenia</span></div>
-    <div><small>body 16/1.45</small><span style="font:var(--text-body);color:var(--color-text-muted)">Kino, podróże, vouchery i gaming. Wybierz cel i patrz, jak się do niego zbliżasz.</span></div>
-    <div><small>caption 13/1.35</small><span style="font:var(--text-caption)">Bezcenne Chwile</span></div>
-  </section>
-
-  <section><h2>Odstępy</h2><div style="display:grid;gap:8px" id="spacing"></div></section>
-  <section><h2>Promienie</h2><div class="row"><div class="rad" style="border-radius:var(--radius-s)">s 12</div><div class="rad" style="border-radius:var(--radius-m)">m 20</div><div class="rad" style="border-radius:var(--radius-l)">l 28</div><div class="rad" style="border-radius:var(--radius-pill)">pill</div></div></section>
-
-  <section><h2>Przyciski</h2>
-    <div class="demo"><button class="btn btn--primary">Dołącz do programu</button><button class="btn btn--secondary">Zaloguj się</button></div>
-  </section>
-
-  <section><h2>Wybór (choice)</h2>
-    <div class="demo"><button class="choice" type="button"><span class="choice__icon">▭</span><span><b>Kartą i datą urodzenia</b><small>Konto założone w aplikacji Twojego banku</small></span></button></div>
-  </section>
-
-  <section><h2>Pasek slajdów (stories)</h2>
-    <div class="demo"><div class="stories"><span class="stories__bar"><i style="--p:1"></i></span><span class="stories__bar"><i style="--p:.45"></i></span><span class="stories__bar"><i></i></span></div></div>
-  </section>
-
-  <section><h2>Cel (pierścień postępu)</h2>
-    <div class="stage"><article class="slide is-active"><div class="slide__visual v-goal">
-      <svg class="goal" viewBox="0 0 220 220" style="width:170px"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F79E1B"/><stop offset="1" stop-color="#EB001B"/></linearGradient></defs><circle cx="110" cy="110" r="94" class="goal__track"/><circle cx="110" cy="110" r="94" class="goal__value" stroke="url(#g2)"/></svg>
-      <div class="goal__label"><b>600<span> / 800 pkt</span></b><small>Bilet do kina 2D</small></div>
-    </div></article></div>
-  </section>
-
-  <section><h2>Pola: warianty</h2>
-    <div class="ds-light" id="field-looks"></div>
-  </section>
-
-  <section><h2>Formularze</h2>
-    <div class="ds-light fv-outline" id="forms"></div>
-  </section>
-
-  <section><h2>Ruch</h2>
-    <p class="lead">ease-out <code>cubic-bezier(.2,.8,.2,1)</code> dla wejść, ease-in-out <code>cubic-bezier(.65,0,.35,1)</code> dla przejść. Czasy: 200 / 400 / 800 ms, slajd 5 s. Przy „ograniczonym ruchu” w systemie animacje są wyłączone, a intro pomijane.</p>
-  </section>
-</main>
-<aside class="ds-proto"><div class="ds-proto__phone"><iframe src="./" title="Prototyp"></iframe></div><p>Prototyp na żywo</p></aside>
-</div>
 <script type="module">
-  // every piece below comes from js/ui.js, the same code the screens use
-  import { $, $$, IC, fmtCard, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, modeSwitch, syncSwitch, SWITCHES, banner, showBanner,
-    wheelSheet, createWheel, choiceSheet, bindChoice, dragSheet, alertBox, hud, runHud, note, bindNote, fmtDate } from './js/ui.js';
-  const box = $('#forms');
-  const group = (title, html) => `<div><h3>${title}</h3>${html}</div>`;
-  box.innerHTML = `
-    <div class="ds-cols">
-      ${group('Field · card', `<div data-s="card-empty">${field({ f: 'a', label: 'Numer karty', kind: 'card' })}</div><div data-s="card-live">${field({ f: 'b', label: 'Numer karty', kind: 'card' })}</div><div data-s="card-filled">${field({ f: 'c', label: 'Numer karty', kind: 'card' })}</div><div data-s="card-error">${field({ f: 'd', label: 'Numer karty', kind: 'card' })}</div>`)}
-      ${group('Field · date, e-mail, password', `<div data-s="date">${field({ f: 'e', label: 'Data urodzenia', kind: 'date' })}</div><div data-s="mail">${field({ f: 'f', label: 'E-mail', kind: 'email' })}</div><div data-s="pass">${field({ f: 'g', label: 'Hasło', kind: 'password' })}</div>`)}
-      ${group('Field · label inside', `<div class="lg-fl" style="display:grid;gap:12px"><div>${field({ f: 'h', label: 'Numer karty', kind: 'card' })}</div><div data-s="fl-filled">${field({ f: 'i', label: 'E-mail', kind: 'email' })}</div></div>`)}
-    </div>
-    <div class="ds-cols">${SWITCHES.filter(([v]) => v !== 'link').map(([v, t]) => group(`Mode switch · ${t.toLowerCase()}`, modeSwitch(v))).join('')}
-      ${group('Mode switch · link', '<button class="lg-link" type="button">Zaloguj się e-mailem</button>')}</div>
-    <div class="ds-cols">
-      ${group('Code input', `<div data-s="code-live">${otp({ kind: 'code', name: 'ds-code', label: 'Kod' })}</div><div data-s="code-part">${otp({ kind: 'code', name: 'ds-code2', label: 'Kod' })}</div><div data-s="code-bad">${otp({ kind: 'code', name: 'ds-code3', label: 'Kod' })}</div><div data-s="code-good">${otp({ kind: 'code', name: 'ds-code4', label: 'Kod' })}</div>`)}
-      ${group('PIN input', `<div data-s="pin">${otp({ kind: 'pin', name: 'ds-pin', label: 'PIN' })}</div>`)}
-      ${group('Banner', `<div data-s="banner">${banner()}</div>`)}
-      ${group('Buttons', '<div style="display:grid;gap:10px"><button class="btn btn--dark" type="button">Zaloguj się</button><button class="btn btn--secondary" type="button">Gotowe</button><div><button class="btn btn--secondary btn--sm" type="button">Pokaż cyfry</button></div><button class="lg-ghost" type="button">Nie teraz</button></div>')}
-    </div>
-    <div class="ds-cols">
-      ${group('Date wheel sheet', `<div class="ds-phone ds-phone--dim" data-s="wheel">${wheelSheet()}</div>`)}
-      ${group('Choice sheet', `<div class="ds-phone ds-phone--dim" data-s="choice">${choiceSheet({ title: 'Jak chcesz logować się następnym razem?', sub: 'Bez karty, daty i kodu z e-maila.', cta: 'Włącz Face ID', skip: 'Nie teraz', options: [{ id: 'face', icon: IC.face, title: 'Face ID', sub: 'Najszybciej' }, { id: 'pin', icon: IC.pin, title: 'PIN aplikacji', sub: '4 cyfry, gdy wolisz bez twarzy' }] })}</div>`)}
-      ${group('System alert', `<div class="ds-phone ds-phone--dim" data-s="alert">${alertBox({ title: 'Czy zezwolić aplikacji „Bezcenne Chwile” na używanie Face ID?', body: 'Logujesz się jednym spojrzeniem, bez karty i daty.', no: 'Nie pozwalaj', ok: 'OK' })}</div>`)}
-      ${group('Face ID HUD (dotknij, żeby odtworzyć)', `<div class="ds-phone ds-phone--dim" data-s="hud">${hud()}</div>`)}
-      ${group('Notification', `<div class="ds-phone ds-phone--dim" data-s="note" style="height:200px">${note()}</div>`)}
-    </div>`;
-  // field looks side by side, each in four states
-  const LOOKS = [['grey', 'Szare'], ['soft', 'Szare z jasnym obrysem'], ['pill', 'Szare pigułki'], ['shadow', 'Białe z cieniem'], ['filled', 'Szare z linią'], ['outline', 'Białe z obrysem']];
-  $('#field-looks').innerHTML = `<div class="ds-looks">${LOOKS.map(([v, t]) => `<div class="fv-${v} lg-fl ds-look"><h3>${t}</h3>
-    <div data-st="empty">${field({ f: 'x', label: 'Numer karty', kind: 'card' })}</div><div data-st="focus">${field({ f: 'x', label: 'Data urodzenia', kind: 'date' })}</div>
-    <div data-st="filled">${field({ f: 'x', label: 'E-mail', kind: 'email' })}</div><div data-st="error">${field({ f: 'x', label: 'Data urodzenia', kind: 'date' })}</div></div>`).join('')}</div>`;
-  $$('#field-looks [data-st="focus"] .lg-field').forEach((el) => el.classList.add('is-focus'));
-  $$('#field-looks [data-st="filled"] .lg-in').forEach((i) => (i.value = 'nazwa@poczta.pl'));
-  $$('#field-looks [data-st="error"] .lg-field').forEach((el) => { $('.lg-in', el).value = '03 / 11 / 2012'; fieldMsg(el, 'Program jest dla osób od 18 lat.'); });
-  const S = (k) => $(`[data-s="${k}"]`, box), inp = (k) => $('.lg-in', S(k));
-  // fields in their states
-  bindMasked(inp('card-live'), 16, fmtCard, (d) => S('card-live').firstElementChild.classList.toggle('has-mark', /^[25]/.test(d)));
-  inp('card-live').placeholder = 'Wpisz numer, żeby sprawdzić maskę';
-  const filled = S('card-filled').firstElementChild; inp('card-filled').value = '5555 5555 5555 4444'; filled.classList.add('has-mark'); $('[data-act="scan"]', filled).hidden = true;
-  inp('card-error').value = '5555 5555 5555 4443'; fieldMsg(S('card-error').firstElementChild, 'To nie wygląda na numer karty. Sprawdź cyfry albo zeskanuj kartę.'); $('[data-act="scan"]', S('card-error')).hidden = true;
-  bindMasked(inp('date'), 8, fmtDate, () => {}); inp('mail').value = 'nazwa@poczta.pl'; inp('fl-filled').value = 'nazwa@poczta.pl';
-  inp('pass').value = 'haslo-demo-2026'; bindShowPass(S('pass').firstElementChild).view();
-  // switches react
-  $$('.lg-switch', box).forEach((sw) => $$('[data-mode]', sw).forEach((b) => b.addEventListener('click', () => syncSwitch(sw, b.dataset.mode))));
-  // code and PIN states
-  const slots = (k) => $$('.lg-code__slot, .lg-pin span', S(k));
-  const live = $('.lg-otp', S('code-live')); const paint = () => renderSlots(slots('code-live'), live.value.replace(/\D/g, '').slice(0, 6), document.activeElement === live);
-  ['input', 'focus', 'blur'].forEach((e) => live.addEventListener(e, paint)); paint();
-  renderSlots(slots('code-part'), '482', true); renderSlots(slots('code-bad'), '', false); $('.lg-code', S('code-bad')).classList.add('is-bad');
-  renderSlots(slots('code-good'), '482913', false); $('.lg-code', S('code-good')).classList.add('is-good');
-  renderSlots(slots('pin'), '12', true, { dots: true, ph: '' });
-  showBanner($('.lg-banner-wrap', S('banner')), 'Ta karta nie jest jeszcze w programie. Sprawdź numer albo dołącz tą kartą.', 'Dołącz tą kartą');
-  // overlays, open inside their phones (the wheel scrolls and drags, the sheet follows the finger)
-  const wheel = $('.lg-wheel', S('wheel')); const wc = createWheel(wheel, { onClose: () => setTimeout(() => wc.open(), 700) }); wc.open();
-  const ch = $('.lg-sheet', S('choice')); ch.classList.add('is-open'); dragSheet(ch, $('.lg-sheet__in', ch), () => { ch.classList.remove('is-open'); setTimeout(() => ch.classList.add('is-open'), 700); });
-  bindChoice(ch);
-  $('.ios-alert', S('alert')).classList.add('is-on');
-  const h = $('.ios-hud', S('hud')); h.classList.add('is-on'); S('hud').addEventListener('click', () => runHud(h, () => h.classList.add('is-on')));
-  const n = bindNote($('.ios-note', S('note')), { onTap: () => setTimeout(() => n.show('Twój kod logowania: 482 913. Nie podawaj go nikomu.', 0), 600) }); n.show('Twój kod logowania: 482 913. Nie podawaj go nikomu.', 0);
-</script>
-<script>
+  // every piece below comes from the same code the screens use
+  import { $, $$, IC, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, modeSwitch, syncSwitch, fmtCard, fmtDate, wheelSheet, createWheel, choiceSheet, bindChoice, dragSheet, alertBox, hud, runHud, note, bindNote } from './js/ui.js';
+  import { CAT_IC, CATS, REWARDS } from './js/home.js';
+  const fmt = (n) => n.toLocaleString('pl-PL');
   const css = getComputedStyle(document.documentElement);
-  const hex = (v) => v.trim();
-  document.querySelectorAll('[data-swatches]').forEach((g) => {
-    g.innerHTML = g.dataset.swatches.split(' ').map((n) => `<div class="sw"><div class="sw__c" style="background:var(${n})"></div><div class="sw__t"><b>${n}</b>${hex(css.getPropertyValue(n))}</div></div>`).join('');
-  });
-  document.getElementById('spacing').innerHTML = [1,2,3,4,5,6,8,10,12].map((s) => `<div class="sp"><span style="width:90px">--space-${s}</span><i style="width:var(--space-${s})"></i>${css.getPropertyValue('--space-' + s).trim()}</div>`).join('');
+
+  // assets
+  $('#as-photos').innerHTML = REWARDS.map((r) => `<div class="as-photo"><img src="${r.img}" alt="" loading="lazy"><span>${r.name}</span></div>`).join('');
+  $('#as-icons').innerHTML = CATS.map((c) => `<div class="as-ic">${CAT_IC[c]}<span>${c}</span></div>`).join('');
+
+  // colours: names, roles and the values the browser really resolves
+  $$('[data-sw]').forEach((g) => { const scope = getComputedStyle(g);
+    g.innerHTML = g.dataset.sw.split('|').map((pair) => { const [n, label] = pair.split(':'), v = n.startsWith('--') ? (scope.getPropertyValue(n) || css.getPropertyValue(n)).trim() : n;
+      return `<div class="sw"><div class="sw__c" style="background:${n.startsWith('--') ? `var(${n})` : n}"></div><div class="sw__t"><b>${label}</b><code>${n.startsWith('--') ? n : ''}</code>${v}</div></div>`; }).join(''); });
+
+  // spacing
+  $('#spacing').innerHTML = [1, 2, 3, 4, 5, 6, 8, 10, 12].map((s) => `<div class="sp"><span>--space-${s}</span><span>${css.getPropertyValue('--space-' + s).trim()}</span><i style="width:var(--space-${s})"></i></div>`).join('');
+
+  // fields: the one look the app uses (white, outlined), in its states
+  const group = (title, html) => `<div style="display:grid;gap:12px;align-content:start"><h3>${title}</h3>${html}</div>`;
+  const box = $('#forms');
+  box.innerHTML = `<div class="dsx-grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 24px">
+    ${group('Numer karty', `<div data-s="card-live">${field({ f: 'a', label: 'Numer karty', kind: 'card' })}</div><div data-s="card-filled">${field({ f: 'b', label: 'Numer karty', kind: 'card' })}</div><div data-s="card-error">${field({ f: 'c', label: 'Numer karty', kind: 'card' })}</div>`)}
+    ${group('Data, e-mail, hasło', `<div data-s="date">${field({ f: 'd', label: 'Data urodzenia', kind: 'date' })}</div><div data-s="mail">${field({ f: 'e', label: 'E-mail', kind: 'email' })}</div><div data-s="pass">${field({ f: 'g', label: 'Hasło', kind: 'password' })}</div>`)}
+  </div>`;
+  const S = (k) => $(`[data-s="${k}"]`, box), inp = (k) => $('.lg-in', S(k));
+  bindMasked(inp('card-live'), 16, fmtCard, (d) => S('card-live').firstElementChild.classList.toggle('has-mark', /^[25]/.test(d))); inp('card-live').placeholder = 'Wpisz numer, żeby zobaczyć maskę';
+  const filled = S('card-filled').firstElementChild; inp('card-filled').value = '5555 5555 5555 4444'; filled.classList.add('has-mark'); const sc = $('[data-act="scan"]', filled); if (sc) sc.hidden = true;
+  inp('card-error').value = '5555 5555 5555 4443'; fieldMsg(S('card-error').firstElementChild, 'To nie wygląda na numer karty. Sprawdź cyfry albo zeskanuj kartę.'); const se = $('[data-act="scan"]', S('card-error')); if (se) se.hidden = true;
+  bindMasked(inp('date'), 8, fmtDate, () => {}); inp('mail').value = 'nazwa@poczta.pl'; inp('pass').value = 'haslo-demo-2026'; bindShowPass(S('pass').firstElementChild).view();
+
+  // the card / e-mail switch (segment, variant A)
+  $('#switch').innerHTML = `<div style="max-width:360px">${modeSwitch('segment')}</div>`;
+  $$('#switch .lg-switch').forEach((sw) => $$('[data-mode]', sw).forEach((b) => b.addEventListener('click', () => syncSwitch(sw, b.dataset.mode))));
+
+  // the e-mail code in its states, as on "Sprawdź pocztę"
+  const okTick = '<span class="code__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5L18.5 8"/></svg></span>';
+  $('#code').innerHTML = [['live', 'Wpisywanie (dotknij i wpisz)'], ['part', 'W trakcie'], ['bad', 'Kod nie pasuje'], ['good', 'Kod poprawny']]
+    .map(([k, t]) => group(t, `<div data-c="${k}" class="code-wrap">${otp({ kind: 'code', name: 'ds-code-' + k, label: 'Kod z e-maila' })}${okTick}</div>`)).join('');
+  const slots = (k) => $$('.lg-code__slot', $(`[data-c="${k}"]`));
+  const live = $('[data-c="live"] .lg-otp'); const paint = () => renderSlots(slots('live'), live.value.replace(/\D/g, '').slice(0, 6), document.activeElement === live);
+  ['input', 'focus', 'blur'].forEach((e) => live.addEventListener(e, paint)); paint();
+  renderSlots(slots('part'), '482', true); renderSlots(slots('bad'), '', false); $('[data-c="bad"] .lg-code').classList.add('is-bad');
+  renderSlots(slots('good'), '482913', false); $('[data-c="good"] .lg-code').classList.add('is-good'); $('[data-c="good"]').classList.add('is-good');
+
+  // the PIN exactly as "Ustaw PIN": dots in brand orange and the app's own keypad (two digits typed)
+  $('#pin').innerHTML = `<div class="pin"><h1 class="sheet__title">Ustaw PIN aplikacji</h1><p class="sheet__lead">Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.</p>
+    <div class="pin__dots" role="status" aria-label="Wpisane cyfry: 2 z 4"><span class="is-on"></span><span class="is-on"></span><span></span><span></span></div>
+    <p class="pin__hint">Bez powtórzeń i ciągów, jak 1111 czy 1234.</p></div>
+    <div class="pin__pad" role="group" aria-label="Klawiatura PIN" style="margin-top:18px">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => `<button class="pin__key" type="button">${d}</button>`).join('')}<span class="pin__key pin__key--blank" aria-hidden="true"></span><button class="pin__key" type="button">0</button><button class="pin__key pin__key--del" type="button" aria-label="Usuń"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10a2 2 0 012 2v10a2 2 0 01-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button></div>`;
+
+  // sheets and system pieces, live in phone-sized frames
+  const ph = (t, html, cls = '') => `<div style="display:grid;gap:10px"><h3 style="margin:0;font:700 12px/1 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:#8C8781">${t}</h3><div class="dsx-ph ${cls}" data-p="${t}">${html}</div></div>`;
+  $('#sheets').innerHTML = ph('Wybór daty', wheelSheet()) + ph('Arkusz wyboru', choiceSheet({ title: 'Jak chcesz logować się następnym razem?', sub: 'Bez karty, daty i kodu z e-maila.', cta: 'Włącz Face ID', skip: 'Nie teraz',
+      options: [{ id: 'face', icon: IC.face, title: 'Face ID', sub: 'Najszybciej' }, { id: 'pin', icon: IC.pin, title: 'PIN aplikacji', sub: '4 cyfry, gdy wolisz bez twarzy' }] }))
+    + ph('Alert systemowy', alertBox({ title: 'Czy zezwolić aplikacji „Bezcenne Chwile” na używanie Face ID?', body: 'Logujesz się jednym spojrzeniem, bez karty i daty.' }), 'dsx-ph--white')
+    + ph('Face ID (dotknij)', hud(), 'dsx-ph--white') + ph('Powiadomienie z kodem', note(), 'dsx-ph--white');
+  const P = (t) => $(`[data-p="${t}"]`);
+  try { const wheel = $('.lg-wheel', P('Wybór daty')); const wc = createWheel(wheel, { onClose: () => setTimeout(() => wc.open(), 700) }); wc.open(); } catch (e) { console.warn(e); }
+  try { const ch = $('.lg-sheet', P('Arkusz wyboru')); ch.classList.add('is-open'); dragSheet(ch, $('.lg-sheet__in', ch), () => { ch.classList.remove('is-open'); setTimeout(() => ch.classList.add('is-open'), 700); }); bindChoice(ch); } catch (e) { console.warn(e); }
+  try { $('.ios-alert', P('Alert systemowy')).classList.add('is-on'); } catch (e) { console.warn(e); }
+  try { const h = $('.ios-hud', P('Face ID (dotknij)')); h.classList.add('is-on'); P('Face ID (dotknij)').addEventListener('click', () => runHud(h, () => h.classList.add('is-on'))); } catch (e) { console.warn(e); }
+  try { const n = bindNote($('.ios-note', P('Powiadomienie z kodem')), { onTap: () => setTimeout(() => n.show('Twój kod logowania: 482 913. Nie podawaj go nikomu.', 0), 600) }); n.show('Twój kod logowania: 482 913. Nie podawaj go nikomu.', 0); } catch (e) { console.warn(e); }
+
+  // choosing goals: chips and tiles from step 3
+  $('#chips').innerHTML = ['Wszystkie', ...CATS.slice(0, 3)].map((c, i) => `<button class="cat-chip${i ? '' : ' is-on'}${i === 1 ? ' has-n' : ''}" type="button">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n">${i === 1 ? 1 : ''}</i></button>`).join('');
+  const P_ = '<svg class="p" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>', T_ = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>';
+  $('#tiles').innerHTML = REWARDS.slice(0, 2).map((r, i) => `<button class="gt${i ? '' : ' is-selected'}" type="button" data-cat="${r.cat}"><span class="gt__img"><img src="${r.img}" alt=""><span class="gt__add">${P_}${T_}</span></span><span class="gt__pts"><b>${fmt(r.pts)}</b> pkt</span><b class="gt__name">${r.name}</b><small>${i ? r.desc : 'W Twoich celach'}</small></button>`).join('');
+  $$('#tiles .gt').forEach((t) => t.addEventListener('click', () => t.classList.toggle('is-selected')));
+
+  // the dashboard's wheel, still: the front goal with its ring, a neighbour on each side
+  const kino = REWARDS.find((r) => r.id === 'pociag');
+  const mark = (pct, done) => `<b class="hd-gc__pct${done ? ' is-done' : ''}" style="--p:${pct}%"><i class="hd-gc__fill"></i><span class="hd-gc__tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="hd-gc__num">${pct}%</span><span class="hd-gc__done">Gotowe</span></b>`;
+  $('#wheel').innerHTML = `<div style="padding:26px 0 20px"><div class="hd-ci" style="height:290px;cursor:auto">
+      <span class="hd-ci__ring" aria-hidden="true"><svg viewBox="0 0 271 271"><circle cx="135.5" cy="135.5" r="135" class="t"/><circle cx="135.5" cy="135.5" r="135" class="a" stroke-dasharray="848.2" stroke-dashoffset="${(848.2 * 0.23).toFixed(1)}"/></svg></span>
+      <article class="hd-gc is-front" style="transform:translate3d(88.5px,29px,0);z-index:10"><img src="${kino.img}" alt="">${mark(77)}</article>
+      <article class="hd-gc" style="--d:1;transform:translate3d(-166px,73px,0) scale(.92);z-index:5"><img src="assets/rewards/kino2d.jpg" alt=""></article>
+      <article class="hd-gc" style="--d:1;transform:translate3d(343px,73px,0) scale(.92);z-index:5"><img src="assets/rewards/nocleg.jpg" alt=""></article></div>
+    <div class="hd-gi" style="margin:0 27px"><div class="hd-gi__in"><span class="hd-gi__t"><small>Podróże</small><b>Bilet kolejowy</b></span><span class="hd-gi__p"><span class="hd-gi__pts"><b>1240</b> / 1600 pkt</span><span class="hd-gi__bar"><i style="width:77%"></i></span><small class="hd-gi__miss">Brakuje 360 pkt</small></span></div></div></div>`;
+  $('#wheel').style.position = 'relative'; $('#wheel').style.overflow = 'hidden';
+
+  // progress marks: in progress and reached, on a photo
+  $('#marks').innerHTML = [[31, false, 'nocleg'], [77, false, 'pociag'], [100, true, 'kino2d']].map(([p, d, img]) => `<div class="hd-gc" style="position:relative;flex:none;width:240px;height:130px"><img src="assets/rewards/${img}.jpg" alt="" style="border-radius:999px;width:100%;height:100%;object-fit:cover">${mark(p, d)}</div>`).join('');
+
+  // the drawer's sections
+  const CHEV = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+  $('#sections').innerHTML = `
+    <section class="hd-sec hd-fastgrey"><div class="hd-head"><b>Zbieraj szybciej</b><button type="button" class="hd-link">Wszystkie</button></div><div class="hd-rows">
+      <button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/kawa.jpg" alt=""></span><span class="hd-row__t"><b>Kawiarnia na Rynku</b><small>2 pkt za każde 5 zł · 300 m stąd</small></span>${CHEV}</button>
+      <button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/kino2d.jpg" alt=""><i>×2</i></span><span class="hd-row__t"><b>Punkty ×2 w Kinie Partnera</b><small>Do niedzieli · przybliża: Bilet do kina 2D</small></span>${CHEV}</button></div></section>
+    <article class="hd-promo"><span class="hd-promo__tag">Tylko w promocji piątek lub weekend</span><b>Zgarnij voucher na kolejne zakupy</b><button type="button" class="hd-promo__go">Sprawdź</button><span class="hd-promo__art" aria-hidden="true"><i class="hd-promo__disc"></i><img src="assets/rewards/promo.jpg" alt=""></span></article>
+    <section class="hd-sec"><div class="hd-head"><b>Partnerzy</b></div><div class="hd-partners hd-partners--list">
+      <button type="button" class="hd-pl"><span class="hd-pl__logo"><img src="assets/partners/circle-k.svg" alt=""></span><span class="hd-pl__t"><b>Circle K</b><small>Stacje paliw</small></span><span class="hd-pl__rate"><b>+2 pkt</b><small>za każde 5 zł</small></span></button>
+      <button type="button" class="hd-pl"><span class="hd-pl__logo"><img src="assets/partners/douglas.svg" alt=""></span><span class="hd-pl__t"><b>Douglas</b><small>Perfumerie</small></span><span class="hd-pl__rate"><b>+2 pkt</b><small>za każde 5 zł</small></span></button></div>
+      <button type="button" class="btn btn--secondary btn--sm hd-all">Zobacz wszystkich Partnerów</button></section>
+    <section class="hd-sec"><div class="hd-head"><b>Jak działa program</b></div><ol class="hd-how hd-how--steps">
+      <li><span class="hd-how__n">1</span><span><b>Płać kartą u Partnerów</b><small>Kartą Mastercard zarejestrowaną w programie.</small></span></li>
+      <li><span class="hd-how__n">2</span><span><b>Zbieraj punkty</b><small>Dopisują się same, widzisz je tutaj.</small></span></li>
+      <li><span class="hd-how__n">3</span><span><b>Wymieniaj na nagrody</b><small>Wybierz cel i patrz, jak się do niego zbliżasz.</small></span></li></ol>
+      <button type="button" class="btn btn--secondary btn--sm hd-all">Zobacz zasady programu</button></section>`;
+
+  // the tab bar
+  const I = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const TABS = [['Start', '<path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'], ['Nagrody', '<rect x="4" y="9" width="16" height="11" rx="1.8"/><path d="M3 9h18v-2.2A1.8 1.8 0 0 0 19.2 5H4.8A1.8 1.8 0 0 0 3 6.8zM12 5v15"/>'],
+    ['Partnerzy', '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'], ['Konto', '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>']];
+  $('#tabbar').innerHTML = TABS.map(([t, d], i) => `<span class="${i ? '' : 'is-on'}">${I(d)}${t}</span>`).join('');
+
+  // the contents follow the reading: the section in view is marked
+  const links = new Map($$('.dsx-nav a[href^="#"]').map((a) => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { links.forEach((a) => a.classList.remove('is-on')); const a = links.get(e.target.id); if (a) a.classList.add('is-on'); } }), { rootMargin: '-20% 0px -70% 0px' });
+  $$('.dsx-sec').forEach((s) => io.observe(s));
 </script>
 </body>
 </html>
