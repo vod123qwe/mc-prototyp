@@ -26,8 +26,9 @@
   .card { width: 100%; max-width: 440px; display: grid; justify-items: center; gap: 18px; text-align: center; animation: rise 700ms var(--ease) both; }
   .kicker { font: 700 0.75rem/1 Manrope, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange); }
   h1 { margin: 0; }
-  .logo { display: flex; align-items: center; justify-content: center; gap: 18px; text-align: left; font: 800 clamp(2rem, 5vw, 3rem)/0.98 Manrope, sans-serif; letter-spacing: -0.035em; }
-  .logo svg { flex: none; width: clamp(64px, 8vw, 92px); height: auto; }
+  .logo { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 1.6vw, 16px); margin: 4px 0 2px; white-space: nowrap; font: 600 clamp(1.75rem, 4.4vw, 2.375rem)/1 Manrope, sans-serif; letter-spacing: -0.02em; text-transform: lowercase; }
+  .logo svg { flex: none; width: 1.95em; height: auto; }
+  .logo span { transform: translateY(-0.04em); }
   p.lead { margin: 0; font-size: 1.0625rem; color: var(--muted); max-width: 40ch; }
   form { width: 100%; display: grid; gap: 10px; margin-top: 10px; text-align: left; }
   label { font: 700 0.8125rem/1 Manrope, sans-serif; color: var(--muted); }
@@ -63,7 +64,7 @@
 <main>
   <section class="card">
     <span class="kicker">Prototyp aplikacji</span>
-    <h1 class="logo"><svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg><span>Bezcenne<br>Chwile</span></h1>
+    <h1 class="logo"><svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg><span>Bezcenne Chwile</span></h1>
     <p class="lead">Prototyp przygotowany przez Future Mind dla programu Bezcenne Chwile. Wpisz hasło od prowadzącego i przeklikaj go we własnym tempie.</p>
     <form autocomplete="off" novalidate>
       <label for="pw">Hasło do prototypu</label>
@@ -89,7 +90,7 @@
   eye.addEventListener('click', function () { var on = input.type === 'password'; input.type = on ? 'text' : 'password'; eye.classList.toggle('is-on', on); eye.setAttribute('aria-label', on ? 'Ukryj hasło' : 'Pokaż hasło'); input.focus(); });
   input.addEventListener('input', function () { field.classList.remove('is-bad'); msg.classList.remove('is-on'); });
   form.addEventListener('submit', function (e) { e.preventDefault();
-    if (cyrb53(input.value.trim(), 27).toString(36) === HASH) { try { localStorage.setItem('bc-gate', HASH); } catch (err) { /* private mode */ } document.body.classList.add('is-in'); setTimeout(function () { location.replace(target()); }, 380); return; }
+    if (cyrb53(input.value.trim(), 27).toString(36) === HASH) { try { localStorage.setItem('bc-gate', HASH); localStorage.setItem('bc-side-off', '1'); } catch (err) { /* private mode */ } document.body.classList.add('is-in'); setTimeout(function () { location.replace(target()); }, 380); return; }
     msg.textContent = 'To nie jest właściwe hasło. Sprawdź wielkość liter.'; msg.classList.add('is-on'); field.classList.remove('is-bad'); void field.offsetWidth; field.classList.add('is-bad'); });
   // the brand's dots, quietly alive in the top-right corner (as on the dashboard)
   var cv = document.querySelector('canvas.dots'), ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1, t = 0, last = 0, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
