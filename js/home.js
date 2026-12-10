@@ -137,7 +137,7 @@ export function initHome({ root, chrome, toast }) {
     const have = Math.min(S.balance, g.pts), pct = Math.floor((have / g.pts) * 100), miss = g.pts - have, done = miss <= 0;
     const step = done ? 'Możesz odebrać nagrodę' : S.balance ? `Brakuje ${fmt(miss)} pkt · ${NEXT[g.cat]}` : `Pierwsze punkty: ${NEXT[g.cat]}`;
     // B (Jarek, 10.12, closer to today's app): on the band itself, the name and a progress bar on the left, the photo in a circle on the right with the percent in a white disc
-    if (TOP() === 'b') return `<article class="hd-gb${done ? ' is-done' : ''}" data-k="${g.id}"><span class="hd-gb__t"><small>${g.cat}</small><b>${g.name}</b>
+    if (TOP() === 'b' || TOP() === 'd') return `<article class="hd-gb${done ? ' is-done' : ''}" data-k="${g.id}"><span class="hd-gb__t"><small>${g.cat}</small><b>${g.name}</b>
         <span class="hd-bar"><i data-w="${pct}"></i></span><span class="hd-gb__pts">${fmt(have)} / ${fmt(g.pts)} pkt</span></span>
       <span class="hd-gb__pic"><img src="${g.img}" alt=""><b class="hd-gb__pct" data-pct="${pct}">0%</b></span>
       <button type="button" class="hd-gb__next">${done ? TICK : ''}<span>${step}</span>${CHEV}</button></article>`;
@@ -195,11 +195,11 @@ export function initHome({ root, chrome, toast }) {
     if (e.target.closest('[data-home="add"]')) { const y = $h('.hd-sec--rew').offsetTop - 12; scroll.scrollTo({ top: y, behavior: 'smooth' }); return; }
   });
   const hide = () => { document.documentElement.classList.remove('on-home', 'on-home-light'); home.classList.add('is-out'); chrome && chrome(false); setTimeout(() => { home.hidden = true; home.classList.remove('is-out'); }, 320); };
-  // the top of the dashboard has three variants (panel > Ekran): A dark band with the cards over the drawer, B dark band the drawer slides over, C light
-  function applyTop() { const t = TOP(), d = document.documentElement; home.classList.toggle('hd--b', t === 'b'); home.classList.toggle('hd--c', t === 'c');
+  // the top of the dashboard has four variants (panel > Ekran): A dark band with the cards over the drawer, B dark band the drawer slides over, C light, D as B with the goals in a box
+  function applyTop() { const t = TOP(), d = document.documentElement; home.classList.toggle('hd--b', t === 'b' || t === 'd'); home.classList.toggle('hd--d', t === 'd'); home.classList.toggle('hd--c', t === 'c');
     d.classList.toggle('on-home-light', t === 'c' && !home.hidden); if (!home.hidden) { if (chrome) chrome(t === 'c'); renderGoals(false); dots.size(); } }
   addEventListener('bc-home-top', applyTop); addEventListener('storage', (e) => { if (e.key === 'bc-home-top') applyTop(); });
-  const open = () => { document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b'); home.classList.toggle('hd--c', TOP() === 'c'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
+  const open = () => { document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
   const api = {
     // goals given = someone who just joined (0 points); none = someone who logs in and already collects
     show(goals) { if (goals && goals.length) S = { balance: 0, expiring: 0, goals: goals.map((g) => g.id), cat: '' }; else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };
