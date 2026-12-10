@@ -46,6 +46,7 @@ const PARTNERS = [['Circle K', 'Stacje paliw'], ['Douglas', 'Perfumerie']];
 // how the programme works, in the words of onboarding (Jarek, 10.12: a short section on the dashboard)
 const HOW = [['Płać kartą u Partnerów', 'Kartą Mastercard zarejestrowaną w programie.'], ['Zbieraj punkty', 'Dopisują się same, widzisz je tutaj.'], ['Wymieniaj na nagrody', 'Wybierz cel i patrz, jak się do niego zbliżasz.']];
 const ARROW = I('<path d="M5 12h14M13 6l6 6-6 6"/>');
+const TOP = () => localStorage.getItem('bc-home-top') || 'a';
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)', ENTER = 'cubic-bezier(0.22, 1, 0.36, 1)', EXIT = 'cubic-bezier(0.4, 0, 0.2, 1)', reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* The lab's motion (Jarek, 10.12; lab-board's LabUI): children keyed with data-k glide from where they were to where they land,
@@ -78,11 +79,11 @@ function bandDots(host, live) {
   const A = -0.5, ux = Math.cos(A), uy = Math.sin(A), px = -uy, py = ux;
   function size() { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; if (!W || !H) return; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); draw(); }
   function draw() { if (!W || !H || !cv.width) return; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
-    const g = ctx.createLinearGradient(W * 0.3, 0, W, H * 0.6); g.addColorStop(0, 'rgba(235,0,27,0.7)'); g.addColorStop(0.5, 'rgba(255,95,0,0.7)'); g.addColorStop(1, 'rgba(247,158,27,0.7)');
+    const al = host.closest('.hd--c') ? 0.5 : 0.7, g = ctx.createLinearGradient(W * 0.3, 0, W, H * 0.6); g.addColorStop(0, `rgba(235,0,27,${al})`); g.addColorStop(0.5, `rgba(255,95,0,${al})`); g.addColorStop(1, `rgba(247,158,27,${al})`);
     ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.setLineDash([0.01, 5]);
     const R = Math.hypot(W, H) / 2 + 40, ox = W / 2, oy = H / 2;
     for (let v = -R; v <= R; v += 8) { ctx.beginPath();
-      for (let u = -R; u <= R; u += 18) { const bend = 20 * Math.sin(u * 0.009 + v * 0.012 + t) * (0.55 + 0.45 * Math.sin(v * 0.006 + 0.8)) + 10 * Math.sin(u * 0.0035 - v * 0.004 - t * 0.6);
+      for (let u = -R; u <= R; u += 18) { const bend = 26 * Math.sin(u * 0.009 + v * 0.012 + t) * (0.55 + 0.45 * Math.sin(v * 0.006 + 0.8)) + 10 * Math.sin(u * 0.0035 - v * 0.004 - t * 0.6);
         const x = ox + u * ux + (v + bend) * px, y = oy + u * uy + (v + bend) * py; if (u === -R) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
       ctx.stroke(); }
     ctx.setLineDash([]);
@@ -91,7 +92,7 @@ function bandDots(host, live) {
     const m = ctx.createLinearGradient(mx - nx * 10, my - ny * 10, mx + nx * d, my + ny * d);
     m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(0.35, 'rgba(0,0,0,0.35)'); m.addColorStop(1, 'rgba(0,0,0,1)');
     ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = m; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }
-  function loop(now) { requestAnimationFrame(loop); if (!live() || document.hidden) return; if (now - last < 50) return; t += Math.min(0.1, (now - last) / 1000) * 0.18; last = now; draw(); }
+  function loop(now) { requestAnimationFrame(loop); if (!live() || document.hidden) return; if (now - last < 50) return; t += Math.min(0.1, (now - last) / 1000) * 0.36; last = now; draw(); }   /* twice onboarding's pace: livelier (Jarek, 10.12) */
   addEventListener('resize', size); if (!reduce) requestAnimationFrame(loop);
   return { size };
 }
@@ -135,11 +136,17 @@ export function initHome({ root, chrome, toast }) {
   function goalCard(g) {
     const have = Math.min(S.balance, g.pts), pct = Math.floor((have / g.pts) * 100), miss = g.pts - have, done = miss <= 0;
     const step = done ? 'Możesz odebrać nagrodę' : S.balance ? `Brakuje ${fmt(miss)} pkt · ${NEXT[g.cat]}` : `Pierwsze punkty: ${NEXT[g.cat]}`;
+    // B (Jarek, 10.12, closer to today's app): on the band itself, the name and a progress bar on the left, the photo in a circle on the right with the percent in a white disc
+    if (TOP() === 'b') return `<article class="hd-gb${done ? ' is-done' : ''}" data-k="${g.id}"><span class="hd-gb__t"><small>${g.cat}</small><b>${g.name}</b>
+        <span class="hd-bar"><i data-w="${pct}"></i></span><span class="hd-gb__pts">${fmt(have)} / ${fmt(g.pts)} pkt</span></span>
+      <span class="hd-gb__pic"><img src="${g.img}" alt=""><b class="hd-gb__pct" data-pct="${pct}">0%</b></span>
+      <button type="button" class="hd-gb__next">${done ? TICK : ''}<span>${step}</span>${CHEV}</button></article>`;
     return `<article class="hd-goal${done ? ' is-done' : ''}" data-k="${g.id}"><img class="hd-goal__img" src="${g.img}" alt=""><div class="hd-goal__row">${ring(pct)}<span class="hd-goal__t"><small>${g.cat}</small><b>${g.name}</b><span>${fmt(have)} / ${fmt(g.pts)} pkt</span></span></div>
       <button type="button" class="hd-goal__next">${done ? TICK : ''}<span>${step}</span>${CHEV}</button></article>`;
   }
   // rings fill and their percent counts up: all on entering, only a new card's when one is added
   function fillRings(scope, animate) {
+    $$('.hd-bar i', scope).forEach((i) => { const to = `${i.dataset.w}%`; if (!animate || reduce) { i.style.transition = 'none'; i.style.width = to; return; } i.getBoundingClientRect(); requestAnimationFrame(() => { i.style.width = to; }); });
     $$('.hd-ring__fg', scope).forEach((c) => { const to = c.dataset.to; if (!animate || reduce) { c.style.transition = 'none'; c.style.strokeDashoffset = to; return; } c.getBoundingClientRect(); requestAnimationFrame(() => { c.style.strokeDashoffset = to; }); });
     $$('[data-pct]', scope).forEach((b) => { if (!animate) b.textContent = `${b.dataset.pct}%`; else countUp(b, +b.dataset.pct, 900, '%'); });
   }
@@ -176,7 +183,7 @@ export function initHome({ root, chrome, toast }) {
     $$('.cat-chip', chipsEl).forEach((x, i) => x.classList.toggle('is-on', i === 0)); chipsEl.scrollLeft = 0;
     renderGoals(animate); renderFast(); renderRewards(false);
   }
-  goalsEl.addEventListener('scroll', () => { const w = goalsEl.firstElementChild ? goalsEl.firstElementChild.offsetWidth + 12 : 1, i = Math.round(goalsEl.scrollLeft / w); [...dotsEl.children].forEach((d, k) => d.classList.toggle('is-on', k === i)); }, { passive: true });
+  goalsEl.addEventListener('scroll', () => { const w = goalsEl.firstElementChild ? goalsEl.firstElementChild.offsetWidth + (parseFloat(getComputedStyle(goalsEl).columnGap) || 0) : 1, i = Math.round(goalsEl.scrollLeft / w); [...dotsEl.children].forEach((d, k) => d.classList.toggle('is-on', k === i)); }, { passive: true });
   home.addEventListener('click', (e) => {
     const c = e.target.closest('.cat-chip'); if (c) { if (c.classList.contains('is-on')) return; S.cat = c.dataset.cat; $$('.cat-chip', chipsEl).forEach((x) => x.classList.toggle('is-on', x === c));
       c.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); renderRewards(true); return; }
@@ -187,8 +194,12 @@ export function initHome({ root, chrome, toast }) {
       if (toast) toast(on ? `${r.name} nie jest już Twoim celem.` : `${r.name} jest teraz Twoim celem.`, on ? undefined : 'ok'); return; }
     if (e.target.closest('[data-home="add"]')) { const y = $h('.hd-sec--rew').offsetTop - 12; scroll.scrollTo({ top: y, behavior: 'smooth' }); return; }
   });
-  const hide = () => { document.documentElement.classList.remove('on-home'); home.classList.add('is-out'); chrome && chrome(false); setTimeout(() => { home.hidden = true; home.classList.remove('is-out'); }, 320); };
-  const open = () => { document.documentElement.classList.add('on-home'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
+  const hide = () => { document.documentElement.classList.remove('on-home', 'on-home-light'); home.classList.add('is-out'); chrome && chrome(false); setTimeout(() => { home.hidden = true; home.classList.remove('is-out'); }, 320); };
+  // the top of the dashboard has three variants (panel > Ekran): A dark band with the cards over the drawer, B dark band the drawer slides over, C light
+  function applyTop() { const t = TOP(), d = document.documentElement; home.classList.toggle('hd--b', t === 'b'); home.classList.toggle('hd--c', t === 'c');
+    d.classList.toggle('on-home-light', t === 'c' && !home.hidden); if (!home.hidden) { if (chrome) chrome(t === 'c'); renderGoals(false); dots.size(); } }
+  addEventListener('bc-home-top', applyTop); addEventListener('storage', (e) => { if (e.key === 'bc-home-top') applyTop(); });
+  const open = () => { document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b'); home.classList.toggle('hd--c', TOP() === 'c'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
   const api = {
     // goals given = someone who just joined (0 points); none = someone who logs in and already collects
     show(goals) { if (goals && goals.length) S = { balance: 0, expiring: 0, goals: goals.map((g) => g.id), cat: '' }; else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };

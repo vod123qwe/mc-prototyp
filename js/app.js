@@ -522,7 +522,8 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
 
 /* ---------------- Login with the Karta / E-mail switch (js/login.js): demo keypad, date wheel, scan, code, Face ID or PIN ---------------- */
 // on the dashboard the bar takes the band's exact colour: iOS tints the strip under the status bar with it (Jarek, 10.12: a gradient showed there)
-const chromeLight = (l) => { document.documentElement.classList.toggle('is-light', l); setThemeColor(l ? '#FFFFFF' : document.documentElement.classList.contains('on-home') ? '#1A1816' : '#141413'); };
+const chromeLight = (l) => { const d = document.documentElement, home = d.classList.contains('on-home'), hl = d.classList.contains('on-home-light'); if (home) l = hl;   // the dashboard decides by its top variant
+  d.classList.toggle('is-light', l); setThemeColor(home ? (hl ? '#F3F0EB' : '#1A1816') : l ? '#FFFFFF' : '#141413'); };
 const homeP = import('./home.js').then(({ initHome }) => initHome({ root: $('#login').parentElement, chrome: chromeLight, toast }));
 import('./join.js').then(({ initJoin, initJoinRest, initWelcome }) => { initJoin({ sheet: $('#join'), next: () => showStep(2), toast });
   initWelcome({ sheet: $('#join'), go: showStep, finish: (goals) => homeP.then((h) => { h.show(goals); dismissSheet(); setTimeout(() => { chromeLight(false); toast('Gotowe. Twój cel jest na pulpicie.'); }, 40); }) });
@@ -545,7 +546,7 @@ window.__bc = {
   demo() { this.go('login-main'); setTimeout(() => { const el = $('#login'); if (el._demo) el._demo(); }, 160); },
   go(id) {
     const [area, sub] = id.split(/-(.+)/);
-    homeP.then((h) => { const el = document.querySelector('.lg-home'); if (area !== 'home' && el && !el.hidden) h.hide(); else if (area !== 'home') document.documentElement.classList.remove('on-home'); });
+    homeP.then((h) => { const el = document.querySelector('.lg-home'); if (area !== 'home' && el && !el.hidden) h.hide(); else if (area !== 'home') document.documentElement.classList.remove('on-home', 'on-home-light'); });
     if (area === 'onb') { if (openSheet) dismissSheet(); if (sub === 'intro') { playIntro(); return; } goTo(+sub); return; }
     if (area === 'home') { if (openSheet) dismissSheet(); homeP.then((h) => { h.show(); chromeLight(false); }); return; }   // the dashboard opens on a dark band
     const sheetId = area === 'join' ? 'join' : 'login', el = $('#' + sheetId);
