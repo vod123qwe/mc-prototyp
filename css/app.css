@@ -1170,3 +1170,11 @@ html.in-frame { --safe-top: 50px; --safe-bottom: 28px; }
 .onb.v-ctx.bg-photo:not(.v-light) .ctx-offer { background: rgba(30, 28, 26, 0.48); -webkit-backdrop-filter: blur(22px) saturate(1.35); backdrop-filter: blur(22px) saturate(1.35); box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
 .onb.v-ctx.bg-photo:not(.v-light):not(.is-pre) .slide.is-active .ctx-offer { opacity: 1; }
 .onb.v-ctx.bg-photo:not(.v-light) .ctx-offer > * { opacity: calc(1 - var(--i) * 0.32); }
+
+/* the light look with video on pure white (Jarek, 10.12): no warm vignette (it dimmed the white badge and label at the edges),
+   white page under the phone's bars, rings and borders cut out of white */
+html.is-brand, html.is-brand body, html.is-brand .app { background: #FFFFFF; }
+.onb.v-brand { background: #FFFFFF; }
+.onb.v-brand::after { display: none; }
+.mks-small { border-color: #FFFFFF; }
+.mks-spin i { box-shadow: 0 0 0 4px #FFFFFF; }

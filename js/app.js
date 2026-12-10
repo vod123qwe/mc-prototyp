@@ -38,8 +38,9 @@ function setThemeColor(c) { if (themeMeta) themeMeta.setAttribute('content', c);
 function syncChrome(sheetOpen) {
   const open = sheetOpen === undefined ? app.classList.contains('has-sheet') : sheetOpen;
   const light = open || variant === 'jasny';
-  document.documentElement.classList.toggle('is-light', light);
-  setThemeColor(open ? '#FFFFFF' : light ? '#FBF9F6' : '#141413');
+  const brand = !open && variant === 'jasny' && preset === 'marka-wideo';   // the light look with video sits on pure white
+  document.documentElement.classList.toggle('is-light', light); document.documentElement.classList.toggle('is-brand', brand);
+  setThemeColor(open || brand ? '#FFFFFF' : light ? '#FBF9F6' : '#141413');
 }
 let bstage = null;   // the morphing stage of the light brand look with video (js/brandstage.js)
 function applyVariant() {

@@ -211,7 +211,7 @@
 
 /* e-mail and password are real inputs with the phone's keyboard; same look as the drawn fields */
 .lg-box--in { cursor: text; }
-.lg-in { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0; margin: 0; font: 600 1.125rem/1.2 var(--font-sans); color: var(--l-text); caret-color: var(--brand-orange, #FF5F00); -webkit-appearance: none; appearance: none; }
+.lg-in { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0; margin: 0; font: 600 1rem/1.2 var(--font-sans); color: var(--l-text); caret-color: var(--brand-orange, #FF5F00); -webkit-appearance: none; appearance: none; }
 .lg-in::placeholder { color: #C2B9AE; opacity: 1; }
 .lg-in[type="password"] { letter-spacing: 0.12em; }
 .lg-in[type="password"]:placeholder-shown { letter-spacing: 0; }
@@ -1461,3 +1461,4 @@
 .j-empty { grid-column: 1 / -1; }
 .j-sheet .lg-sheet__in { text-align: left; justify-items: stretch; }
 .j-sheet__t { text-align: left; }
+/* input text a step smaller (Jarek, 10.12); 16 px is the floor, below it iOS zooms in on focus */
