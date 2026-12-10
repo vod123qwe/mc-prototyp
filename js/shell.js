@@ -359,7 +359,6 @@ setInterval(syncCmpBar, 400); syncCmpBar();
 function setSide(off) { document.body.classList.toggle('side-off', off); localStorage.setItem('bc-side-off', off ? '1' : ''); hidePreview(true);
   const t0 = performance.now(); (function f(now) { fit(); if (now - t0 < 520) requestAnimationFrame(f); })(t0); }
 $('#side-hide').addEventListener('click', () => setSide(true));
-$('#stage-eye').addEventListener('click', () => setSide(true));   // the eye above the phones hides the panel too (Jarek, 10.12)
 $('#side-show').addEventListener('click', () => setSide(false));
 if (localStorage.getItem('bc-side-off') === '1') setSide(true);
 

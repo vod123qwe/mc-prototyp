@@ -429,16 +429,6 @@ body.stage-dark .side-show { background: #2A2826; color: #FFFFFF; }
 .pv__frame { display: none; }
 .pv__frame.is-on { display: block; }
 
-/* the eye above the phones hides the panel (Jarek, 10.12); when the panel is hidden, "Panel" brings it back from the same place */
-.stage-eye { position: absolute; z-index: 25; top: 18px; left: 92px; display: flex; align-items: center; gap: 8px; padding: 9px 14px 9px 11px; border-radius: 999px; background: #FFFFFF; color: var(--sh-ink, #141413);
-  font: 700 13px/1 var(--font-sans, Manrope, sans-serif); box-shadow: 0 1px 2px rgba(20, 20, 19, 0.08), 0 0 0 1px rgba(20, 20, 19, 0.06); transition: opacity 240ms, transform 240ms; }
-.stage-eye svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-body.side-off .stage-eye { opacity: 0; transform: translateY(-6px); pointer-events: none; }
-body.stage-dark .stage-eye { background: #2A2826; color: #FFFFFF; }
-/* the eye matches the light/dark switch next to it: quiet until hovered */
-.stage-eye { height: 34px; padding: 0 12px 0 10px; background: rgba(20, 20, 19, 0.04); box-shadow: none; color: var(--muted); font-size: 12px; opacity: 0.55; }
-.stage-eye:hover, .stage-eye:focus-visible { opacity: 1; background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 3px rgba(20, 20, 19, 0.12); }
-body.stage-dark .stage-eye { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.7); }
 
 /* the QR: bottom-left, as wide and as quiet as the light/dark switch at the top-left */
 .stage-qr { position: absolute; z-index: 26; left: 18px; bottom: 18px; }
