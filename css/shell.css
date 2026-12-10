@@ -229,3 +229,9 @@ body.stage-dark .ab-switch button.is-on { color: var(--ink); }
 /* map: sections breathe and are divided (Jarek, 10.12) */
 #pane-map .map + .map { margin-top: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
 #pane-map .map__head { padding-bottom: 6px; }
+
+/* a whole-path variant switch at a map section's head */
+.map__flow { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; margin: 2px 0 6px; border-radius: 12px; background: var(--surface); }
+.map__fv { padding: 8px 6px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--muted); transition: background-color 200ms, color 200ms, box-shadow 200ms; }
+.map__fv:hover { color: var(--ink); }
+.map__fv.is-on { background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 3px rgba(20, 20, 19, 0.1); }

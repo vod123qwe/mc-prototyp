@@ -8,7 +8,7 @@ const phoneB = phone.cloneNode(true); phoneB.id = 'phoneB'; const frameB = $('if
 
 const MAP = [
   { area: 'onb', title: 'Onboarding', items: [['onb-0', 'Płać kartą, zbieraj punkty'], ['onb-1', 'Ponad 150 nagród'], ['onb-2', 'Oferty specjalne']] },
-  { area: 'login', title: 'Logowanie', items: [['login-main', 'Karta i data urodzenia'], ['login-mail', 'E-mail i hasło'], ['login-complete', 'Uzupełnij dane konta'], ['login-code', 'Kod z poczty'], ['login-bio', 'Face ID albo PIN'], ['login-pin', 'Ustaw PIN'], ['login-reset', 'Nie pamiętasz hasła'], ['login-sent', 'Link wysłany'], ['login-locked', 'Konto zablokowane']] },
+  { area: 'login', title: 'Logowanie', flow: { key: 'bc-login-flow', def: 'tabs', opts: [['tabs', 'A · Zakładki'], ['pick', 'B · Wybór na start']], extra: { pick: [['login-pick', 'Wybór: karta albo e-mail']] } }, items: [['login-main', 'Karta i data urodzenia'], ['login-mail', 'E-mail i hasło'], ['login-complete', 'Uzupełnij dane konta'], ['login-code', 'Kod z poczty'], ['login-bio', 'Face ID albo PIN'], ['login-pin', 'Ustaw PIN'], ['login-reset', 'Nie pamiętasz hasła'], ['login-sent', 'Link wysłany'], ['login-locked', 'Konto zablokowane']] },
   { area: 'join', title: 'Rejestracja', items: [['join-1', 'Sprawdź swoją kartę'], ['join-2', 'Potwierdź w aplikacji banku'], ['join-data', 'Uzupełnij dane (karta z banku)'], ['join-3', 'Na co zbierasz?']] },
   { area: 'join', title: 'Rejestracja: obecna aplikacja', items: [['join-5', 'Jak zbierać punkty?'], ['join-6', 'Co Cię interesuje?'], ['join-7', 'Wybierz nagrodę']] },
   { area: 'home', title: 'Po zalogowaniu', items: [['home', 'Pulpit']] },
@@ -90,11 +90,17 @@ paneScreen.addEventListener('click', (e) => { const b = e.target.closest('.opt')
 paneScreen.addEventListener('change', (e) => { const c = e.target.closest('input[data-key]'); if (!c) return; const it = findItem(c.dataset.key); if (it) it.set(c.checked); lastSections = ''; renderScreen(); });
 
 /* ---------- "Mapa": every screen; a click takes the phone there ---------- */
+/* a section can have whole-path variants (Jarek, 10.12): a switch at its head swaps the list of screens below and leads the phone that way */
+const flowOf = (g) => { if (!g.flow) return ''; let v = ''; try { v = frame.contentWindow.localStorage.getItem(g.flow.key) || ''; } catch (e) {} return g.flow.opts.some((o) => o[0] === v) ? v : g.flow.def; };
+const itemsOf = (g) => (g.flow ? [...((g.flow.extra || {})[flowOf(g)] || []), ...g.items] : g.items);
 function renderMap() {
-  paneMap.innerHTML = MAP.map((g) => `<div class="map"><b class="map__head">${g.title}</b><ol>${g.items.map(([id, lab]) =>
+  paneMap.innerHTML = MAP.map((g, gi) => `<div class="map"><b class="map__head">${g.title}</b>${g.flow ? `<div class="map__flow" role="radiogroup" aria-label="Wariant ścieżki">${g.flow.opts.map(([v, t]) => `<button type="button" class="map__fv${flowOf(g) === v ? ' is-on' : ''}" data-flow-g="${gi}" data-flow-v="${v}">${t}</button>`).join('')}</div>` : ''}<ol>${itemsOf(g).map(([id, lab]) =>
     `<li><button type="button" class="map__it${id === where ? ' is-on' : ''}" data-go="${id}"><i></i>${lab}</button></li>`).join('')}</ol></div>`).join('');
 }
 // while comparing, the map takes both phones to the same screen
+paneMap.addEventListener('click', (e) => { const fv = e.target.closest('[data-flow-v]'); if (fv) { const g = MAP[+fv.dataset.flowG];
+    (cmp ? [frame, frameB] : [frame]).forEach((f) => { try { f.contentWindow.localStorage.setItem(g.flow.key, fv.dataset.flowV); } catch (err) {} const a = bcOf(f); if (a) a.go(itemsOf(g)[0][0]); });
+    renderMap(); return; } });
 paneMap.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; (cmp ? [frame, frameB] : [frame]).forEach((f) => { const a = bcOf(f); if (a) a.go(b.dataset.go); }); });
 
 /* ---------- follow the app ---------- */
@@ -137,6 +143,11 @@ const CMP = [
     goals: [['80%', 'nowych osób kończy rejestrację z wybranym celem'], ['< 1 min', 'od aktywacji do wybranego celu (mediana)'], ['bez wzrostu', 'zmian celu w pierwszym tygodniu', 'guard']],
     how: 'Test A/B na nowych kontach, ruch po równo. Liczymy zdarzenia: aktywacja, ekran celów, cel wybrany.',
     run: ['od aktywacji do wybranego celu', 'leave', (w) => w === 'home'] },
+  { id: 'login-flow', title: 'Logowanie: zakładki czy wybór', start: 'login-main', startB: 'login-pick', A: ['Zakładki karta i e-mail', { 'bc-login-flow': 'tabs' }], B: ['Najpierw wybór, potem pola', { 'bc-login-flow': 'pick' }],
+    bet: 'Jeśli najpierw zapytamy, czym ktoś się loguje, mniej osób wpisze kartę tam, gdzie trzeba e-mail, i rzadziej zobaczy błąd przy pierwszej próbie.',
+    goals: [['−30%', 'błędów przy pierwszej próbie logowania'], ['80%', 'loguje się za pierwszym razem'], ['bez wzrostu', 'czasu do zalogowania', 'guard']],
+    how: 'Test A/B na powracających użytkownikach, ruch po równo. Liczymy zdarzenia: wejście do logowania, błąd, zalogowanie.',
+    run: ['od dotknięcia do wysłania danych', 'tap', (w) => !/^login-(pick|main|mail)$/.test(w)] },
   { id: 'onb-look', title: 'Onboarding: ciemny czy jasny', start: 'onb-0', A: ['Ciemny ze zdjęciem', { 'bc-preset-v2': 'zdjecie' }], B: ['Jasny z wideo', { 'bc-preset-v2': 'marka-wideo' }],
     bet: 'Jeśli zamiast ciemnego ekranu ze zdjęciem pokażemy jasny ekran marki z nagrodami w ruchu, więcej osób zacznie rejestrację, bo od razu widzą, na co zbierają.',
     goals: [['+10%', 'osób, które z onboardingu wybierają „Dołącz do programu”'], ['70%', 'ogląda wszystkie trzy slajdy'], ['bez spadku', 'ukończonych rejestracji', 'guard']],
@@ -160,7 +171,7 @@ function startCmp(id, layout) {
   const c = CMP.find((x) => x.id === id); if (!c) return;
   cmp = { id, layout: layout || (cmp && cmp.layout) || sessionStorage.getItem('bc-shell-layout') || 'side', show: 'A' };
   frame.src = srcOf(c.A[1]); frameB.src = srcOf(c.B[1]); runs = { A: newRun(), B: newRun() };
-  [frame, frameB].forEach((f) => f.addEventListener('load', () => whenReady(f, (a) => a.go(c.start)), { once: true }));
+  [frame, frameB].forEach((f) => f.addEventListener('load', () => whenReady(f, (a) => a.go(f === frameB && c.startB ? c.startB : c.start)), { once: true }));
   applyCmpLayout();
 }
 function stopCmp() { cmp = null; frameB.src = 'about:blank'; frame.src = 'index.html?app=1&r=' + Date.now(); applyCmpLayout(); }
@@ -220,7 +231,7 @@ function hookTaps(f, k) { f.addEventListener('load', () => { try { f.contentDocu
 hookTaps(frame, 'A'); hookTaps(frameB, 'B');
 setInterval(() => { if (!cmp) return; const c = CMP.find((x) => x.id === cmp.id); if (!c || !c.bet) return;
   [['A', frame], ['B', frameB]].forEach(([k, f]) => { const r = runs[k]; if (!r) return; const a = bcOf(f); let w = ''; try { w = a ? a.where() : ''; } catch (e) {}
-    if (w === c.start) r.atStart = true;   // the phone first settles on the start screen, so screens passed while it loads never count
+    if (w === c.start || w === c.startB) r.atStart = true;   // the phone first settles on the start screen, so screens passed while it loads never count
     if (r.atStart && w && w !== c.start && !r.t0 && c.run[1] === 'leave') r.t0 = Date.now();
     if (r.t0 && !r.t1 && w && w !== r.last) { r.screens.add(w); r.last = w; }
     if (r.t0 && !r.t1 && c.run[2](w)) { r.t1 = Date.now(); r.screens.delete(w); }
@@ -238,5 +249,5 @@ function toggleMeasure(btn) {
   if (!on || !cmp) return;
   const c = CMP.find((x) => x.id === cmp.id); runs = { A: newRun(), B: newRun() };
   frame.src = srcOf(c.A[1]); frameB.src = srcOf(c.B[1]);
-  [frame, frameB].forEach((f) => f.addEventListener('load', () => whenReady(f, (a) => a.go(c.start)), { once: true }));
+  [frame, frameB].forEach((f) => f.addEventListener('load', () => whenReady(f, (a) => a.go(f === frameB && c.startB ? c.startB : c.start)), { once: true }));
 }

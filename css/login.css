@@ -1462,3 +1462,15 @@
 .j-sheet .lg-sheet__in { text-align: left; justify-items: stretch; }
 .j-sheet__t { text-align: left; }
 /* input text a step smaller (Jarek, 10.12); 16 px is the floor, below it iOS zooms in on focus */
+
+/* login variant B: the tiles while choosing, then the form without the tabs */
+#login[data-flow="pick"] .lg-switch-slot { display: none; }
+#login[data-flow="pick"][data-pick="1"] .lv--segment { display: none; }
+#login[data-flow="pick"][data-pick="1"] .lv--options { display: grid; gap: 12px; margin-top: 8px; }
+#login[data-flow="pick"] .lv--options .option { min-height: 0; display: grid; grid-template-columns: 48px 1fr; grid-template-rows: auto auto; column-gap: 14px; row-gap: 3px; align-content: center; padding: 18px 16px; text-align: left; }
+#login[data-flow="pick"] .lv--options .option__icon { grid-row: 1 / 3; width: 48px; height: 48px; border-radius: 16px; margin: 0; }
+#login[data-flow="pick"] .lv--options .option__icon .ic { width: 22px; height: 22px; }
+#login[data-flow="pick"] .lv--options .option b { font-size: 1rem; }
+#login[data-flow="pick"] .lv--options .option small { font-size: 0.8125rem; }
+#login[data-flow="pick"] .lv--options .option__tag { top: -9px; right: 16px; padding: 4px 8px; box-shadow: 0 0 0 3px #FFFFFF; }
+#login[data-flow="pick"][data-pick="1"] .sheet__lead { margin-bottom: 6px; }

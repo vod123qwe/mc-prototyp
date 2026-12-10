@@ -172,7 +172,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
     $$('.lg-pane', block).forEach((p) => p.setAttribute('aria-hidden', String(p.dataset.lgPane !== m)));
     // only the active tab is in the flow (plain auto layout): its height decides where Zaloguj się sits; the change glides
     const h1 = panesEl.offsetHeight; if (changed && h0 !== h1) panesEl.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: 360, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
-    syncSwitch($('.lg-switch', slot), m); swap.textContent = m === 'card' ? 'Zaloguj się e-mailem' : 'Zaloguj się kartą'; }
+    syncSwitch($('.lg-switch', slot), m); swap.textContent = m === 'card' ? 'Zaloguj się e-mailem' : 'Zaloguj się kartą'; if (S.headReady) setHead(); }
   function renderSwitch() { const v = localStorage.getItem('bc-login-sw') || 'tabs'; block.dataset.sw = v; slot.innerHTML = modeSwitch(v); swap.hidden = v !== 'link';
     $$('[data-mode]', slot).forEach((b) => b.addEventListener('click', () => { if (S.mode !== b.dataset.mode) setMode(b.dataset.mode); })); setMode(S.mode); }
   window.addEventListener('bc-login-sw', () => { renderSwitch(); setMode('card'); });
@@ -376,28 +376,43 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
     wheel.classList.remove('is-open'); closeBio(); closeNotice(); scan.classList.remove('is-open'); alertEl.classList.remove('is-on'); hudEl.classList.remove('is-on');
     S.cmail = ''; cIn.value = ''; cBox.checked = false; fieldMsg(cMail, ''); fieldMsg(cRules, ''); codeLead.textContent = codeLeadOrig;
     clearMsgs(); setMode('card'); cardView(); syncNav(); }
-  new MutationObserver(() => { if (!sheet.hidden) reset(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
-  reset();
+  /* ---------- variant B of the login path (Jarek, 10.12): first two tiles, card or e-mail, then only that form.
+     The same screen in a "choosing" state, so every answer, the code, the PIN and the lock work in both variants ---------- */
+  const flowB = () => localStorage.getItem('bc-login-flow') === 'pick';
+  const titleEl = $('.sheet__title', first), opts = $('.lv--options', sheet);
+  function setHead() { sheet.dataset.flow = flowB() ? 'pick' : 'tabs'; sheet.dataset.pick = flowB() && S.picking ? '1' : '';
+    if (!flowB()) { titleEl.textContent = 'Witaj ponownie'; syncLead(); return; }
+    if (S.picking) { titleEl.textContent = 'Jak chcesz się zalogować?'; lead.textContent = 'Wybierz sposób, a pola pokażemy w następnym kroku.'; }
+    else if (S.mode === 'mail') { titleEl.textContent = 'Zaloguj się e-mailem'; lead.textContent = 'Adres e-mail i hasło do konta w Bezcennych Chwilach.'; }
+    else { titleEl.textContent = 'Zaloguj się kartą'; lead.textContent = 'Numer karty, która zbiera punkty, i data urodzenia. Bez hasła.'; } }
+  const body0 = $('.sheet__body', first);
+  const slide = (dir) => body0.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+  function setPick(on, anim) { S.picking = !!on && flowB(); setHead(); if (anim) slide(on ? -1 : 1); }
+  if (opts) $$('.option', opts).forEach((b, i) => b.addEventListener('click', () => { if (!S.picking) return; setMode(i ? 'mail' : 'card'); setPick(false, true); }));
+  // back from the form goes to the tiles first
+  backBtn.addEventListener('click', (e) => { if (!S.stack.length && flowB() && !S.picking) { e.stopImmediatePropagation(); blurAll(); showBanner(''); clearMsgs(); setPick(true, true); } }, true);
+  new MutationObserver(() => { if (!sheet.hidden) { reset(); setPick(flowB()); } }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
+  S.headReady = true; reset(); setPick(flowB());
   // for the desktop view's map
   // the help button in the header shows only while the lock screen is in front
   const helpBtn = $('.lg-help', sheet), lockPane = $('[data-lg-step="locked"]', panes);
   if (helpBtn && lockPane) { const syncHelp = () => { helpBtn.hidden = !lockPane.classList.contains('is-current'); };
     new MutationObserver(syncHelp).observe(lockPane, { attributes: true, attributeFilter: ['class'] }); syncHelp();
     helpBtn.addEventListener('click', () => toast('Infolinia programu: 22 000 00 00', 'info')); }
-  sheet._jump = (id) => { reset(); if (id === 'mail') return setMode('mail'); if (id === 'bio') return openBio();
+  sheet._jump = (id) => { reset(); setPick(id === 'pick'); if (id === 'pick') return; if (id === 'mail') return setMode('mail'); if (id === 'bio') return openBio();
     if (id === 'locked') { const t = new Date(Date.now() + 15 * 60000), at = $('[data-lock-at]', panes); if (at) at.textContent = `o ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`; }
     if (id && id !== 'main') go(id); };
   // the desktop panel shows a chosen answer at once: sample card and date go in, then "Zaloguj się" is pressed (Jarek, 09.12)
-  sheet._demo = () => { reset(); S.card = scenario().card; S.date = '15041990'; S.reveal = true; cardView(); dateView(); clearMsgs(); showBanner('');
+  sheet._demo = () => { reset(); setPick(false); S.card = scenario().card; S.date = '15041990'; S.reveal = true; cardView(); dateView(); clearMsgs(); showBanner('');
     setTimeout(() => submit.click(), 700); if (scKey() === 'locked') setTimeout(() => submit.click(), 700 + 2800); };
   // states to play from the desktop panel (Jarek, 09.12): sample data goes in and the screen answers, like a person typing
   const setVal = (inp, v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
   const W = (ms) => new Promise((r) => setTimeout(r, ms));
   sheet._state = async (k) => {
     // the card login: the panel's answer is set for this one go and put back afterwards, so typing by hand still follows the first digit
-    if (k.startsWith('card-')) { const sc = k.slice(5); if (sc === 'empty') { reset(); await W(200); submit.click(); return; }
+    if (k.startsWith('card-')) { const sc = k.slice(5); if (sc === 'empty') { reset(); setPick(false); await W(200); submit.click(); return; }
       localStorage.setItem('bc-login-sc', sc); sheet._demo(); setTimeout(() => localStorage.setItem('bc-login-sc', 'auto'), sc === 'locked' ? 4200 : 1600); return; }
-    if (k.startsWith('mail-')) { reset(); S.autofilled = true; setMode('mail'); await W(350);
+    if (k.startsWith('mail-')) { reset(); setPick(false); S.autofilled = true; setMode('mail'); await W(350);
       if (k === 'mail-bad') { setVal(mailIn, 'anna.poczta.pl'); setVal(passIn, 'haslo-demo-2026'); } else if (k === 'mail-ok') { setVal(mailIn, 'anna@poczta.pl'); setVal(passIn, 'haslo-demo-2026'); }
       await W(250); submit.click(); return; }
     if (k.startsWith('code-')) { reset(); prepCode(); go('code'); await W(900);
@@ -412,6 +427,6 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
       if (k === 'complete-ok') { setVal(cIn, 'anna@poczta.pl'); cBox.checked = true; cBox.dispatchEvent(new Event('change')); }
       await W(200); $('[data-complete]', cStep).click(); }
   };
-  sheet._where = () => (bio.classList.contains('is-open') ? 'bio' : current() !== 'main' ? current() : S.mode === 'mail' ? 'mail' : 'main');
+  sheet._where = () => (bio.classList.contains('is-open') ? 'bio' : current() !== 'main' ? current() : S.picking ? 'pick' : S.mode === 'mail' ? 'mail' : 'main');
   return { reset };
 }
