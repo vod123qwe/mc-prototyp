@@ -265,6 +265,16 @@ brandBtn.addEventListener('pointerdown', () => { longPressed = false; lp = setTi
 brandBtn.addEventListener('click', () => { if (!longPressed) playIntro(); });
 brandBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 $('#devzone').addEventListener('click', () => openPanel());
+// Phone (Jarek, 10.12): holding a finger in the top-right corner, where a screen's secondary icon sits, opens the panel on "Ekran" (the variants).
+// Invisible and non-blocking: quick taps there still reach the bell or whatever sits in the corner; after a hold that button is not pressed.
+{ let t = 0, x0 = 0, y0 = 0, fired = false; const app = document.querySelector('.app');
+  addEventListener('pointerdown', (e) => { const r = app.getBoundingClientRect(); fired = false;
+    if (e.clientX < r.right - 88 || e.clientY > r.top + 132) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(t);
+    t = setTimeout(() => { t = 0; fired = true; openPanel('screen'); }, 560); }, true);
+  addEventListener('pointermove', (e) => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) { clearTimeout(t); t = 0; } }, true);
+  addEventListener('pointerup', () => { clearTimeout(t); t = 0; if (fired) addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); }, true);
+  addEventListener('pointercancel', () => { clearTimeout(t); t = 0; }, true);
+  addEventListener('contextmenu', (e) => { if (fired || t) e.preventDefault(); }, true); }
 // confirmations and small information: the dark toast from js/ui.js (kind 'ok' with a tick, 'info' with an i)
 function toast(msg, kind = 'ok', ms, sub) { import('./ui.js').then(({ showToast }) => showToast($('#toast'), msg, kind, ms, sub)); }
 

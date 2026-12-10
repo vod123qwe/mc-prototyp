@@ -1327,3 +1327,6 @@ html.is-brand, html.is-brand body, html.is-brand .app { background: #FFFFFF; }
 @keyframes tap-pt { from { opacity: 0; transform: translate(-50%, calc(-50% - 60px)) scale(0.7); } to { opacity: 1; transform: translate(-50%, calc(-50% - 128px)) scale(1); } }
 /* the terminal only eases down a little, so it stays close to the points above it (Jarek, 10.12) */
 @keyframes tap-term { 0%, 60% { translate: 0 -42px; } 84%, 100% { translate: 0 -18px; } }
+
+/* the corner hold opens the panel: no iOS callout or text selection in the way */
+.app { -webkit-touch-callout: none; }
