@@ -1519,3 +1519,6 @@ input::-ms-reveal, input::-ms-clear { display: none; width: 0; height: 0; }
 
 /* the inline pills follow the design system's small secondary: a light grey frame */
 .lg-resend.is-ready, .pin__show { border: 1px solid var(--l-line-strong); }
+
+/* today's interests screen has no 'next' button: a tap moves on (Jarek, 10.12) */
+.sheet__foot.w2-nofoot { display: none; }

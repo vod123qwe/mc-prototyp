@@ -227,7 +227,10 @@ export function initWelcome({ sheet, go, finish }) {
     <div class="w2-grid" role="radiogroup" aria-label="Pasje">${PASSIONS.map(([n, , ic], i) => `<button type="button" class="w2-opt" role="radio" aria-checked="false" data-i="${i}"><span class="w2-opt__ic">${ic}</span><b>${n}</b></button>`).join('')}</div>`;
   const w2msg = $('#w2-msg', sheet);
   w2.addEventListener('click', (e) => { const b = e.target.closest('.w2-opt'); if (!b) return; passion = +b.dataset.i;
-    $$('.w2-opt', w2).forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); }); w2msg.classList.remove('is-on'); buzz(8); });
+    $$('.w2-opt', w2).forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); }); w2msg.classList.remove('is-on'); buzz(8);
+    // as in today's app (Jarek, 10.12): a tap on any passion moves straight on - there is no way to pick a second one
+    clearTimeout(w2.__t); w2.__t = setTimeout(() => $('#w2-go', sheet).click(), 420); });
+  { const f = $('#w2-go', sheet).closest('.sheet__foot'); if (f) f.classList.add('w2-nofoot'); }
   $('#w2-go', sheet).addEventListener('click', () => { if (passion < 0) { w2msg.textContent = 'Wybierz jedną pasję, żeby przejść dalej.'; w2msg.classList.remove('is-on'); void w2msg.offsetWidth; w2msg.classList.add('is-on'); buzz(20); return; } go(7); renderW3(); });
   // step 3 as the current app really has it (their recording, 09.12): the catalogue as a 2-column grid under the passion
   // chips, with tags, Sortuj and Filtruj; a tap opens the reward: 0% · Punkty, the description, "Zobacz inne nagrody", "Wybierz"

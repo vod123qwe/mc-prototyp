@@ -292,6 +292,11 @@ export function initHome({ root, chrome, toast }) {
     ciEl.addEventListener('pointerup', end); ciEl.addEventListener('pointercancel', end);
     dotsEl.addEventListener('click', (e) => { if (TOP() !== 'i') return; const k = [...dotsEl.children].indexOf(e.target), n = ciCards().length; if (k < 0) return;
       const cur = ((Math.round(ciPos) % n) + n) % n; let step = k - cur; if (n > 2 && Math.abs(step) > n / 2) step -= Math.sign(step) * n; ciGo(Math.round(ciPos) + step); }); }
+  // the wheel's mouse parallax (desktop only, quiet): the pointer's place over the band, -1..1, eased by CSS
+  $h('.hd-hero').addEventListener('pointermove', (e) => { if (TOP() !== 'i' || e.pointerType !== 'mouse') return; const r = ciEl.getBoundingClientRect();
+    ciEl.style.setProperty('--mx', Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2))).toFixed(3));
+    ciEl.style.setProperty('--my', Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2))).toFixed(3)); });
+  $h('.hd-hero').addEventListener('pointerleave', () => { ciEl.style.setProperty('--mx', '0'); ciEl.style.setProperty('--my', '0'); });
   function renderGoals(animate, fresh) {
     ciEl.hidden = TOP() !== 'i';
     if (TOP() === 'i') { geEl.hidden = true; ghEl.hidden = true; goalsEl.classList.remove('hd-goals--g'); const L = goalsNow(); ciEl.innerHTML = '<span class="hd-ci__ring" aria-hidden="true"><svg viewBox="0 0 271 271"><circle cx="135.5" cy="135.5" r="135" class="t"/><circle cx="135.5" cy="135.5" r="135" class="a" stroke-dasharray="848.2" stroke-dashoffset="848.2"/></svg></span>' + L.map(goalCard).join('');

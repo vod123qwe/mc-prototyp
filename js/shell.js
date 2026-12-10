@@ -161,7 +161,8 @@ function applyCmpLayout() {
 }
 function startCmp(id, layout) {
   const c = CMP.find((x) => x.id === id); if (!c) return;
-  cmp = { id, layout: layout || (cmp && cmp.layout) || sessionStorage.getItem('bc-shell-layout') || 'side', show: 'A' };
+  cmp = { id, layout: 'side', show: 'A' };   // always two phones side by side (Jarek, 10.12: the layout switch is gone); layout kept for old saved state
+  void layout;
   frame.src = srcOf(c.A[1]); frameB.src = srcOf(c.B[1]); runs = { A: newRun(), B: newRun() };
   [frame, frameB].forEach((f) => f.addEventListener('load', () => whenReady(f, (a) => a.go(f === frameB && c.startB ? c.startB : c.start)), { once: true }));
   applyCmpLayout();
@@ -169,11 +170,7 @@ function startCmp(id, layout) {
 function stopCmp() { cmp = null; frameB.src = 'about:blank'; frame.src = 'index.html?app=1&r=' + Date.now(); applyCmpLayout(); }
 function renderCmp() {
   if (builder) { paneCmp.innerHTML = builderHTML(); return; }
-  const ly = cmp ? cmp.layout : (sessionStorage.getItem('bc-shell-layout') || 'side');
-  paneCmp.innerHTML = `<div class="grp"><div class="row"><span class="row__label">Układ</span><div class="seg">
-      <button type="button" class="opt${ly === 'side' ? ' is-on' : ''}" data-layout="side">Obok siebie</button>
-      <button type="button" class="opt${ly === 'ab' ? ' is-on' : ''}" data-layout="ab">Jeden telefon A/B</button></div></div></div>
-    <button type="button" class="cmp__new" data-cmp-new><span>+</span>Nowe porównanie</button>
+  paneCmp.innerHTML = `<button type="button" class="cmp__new" data-cmp-new><span>+</span>Nowe porównanie</button>
     <div class="cmp"><b class="map__head">Ścieżki do porównania</b>${CMP.map((c) => `<div class="cmp__wrap"><button type="button" class="cmp__card${cmp && cmp.id === c.id ? ' is-on' : ''}" data-cmp="${c.id}">
       <b>${c.title}${c.custom ? '<em>Twoje</em>' : ''}</b><span class="cmp__ab"><span><i>A</i>${bare(c.A[0])}</span><span><i>B</i>${bare(c.B[0])}</span></span></button>${c.custom ? `<button type="button" class="cmp__del" data-cmp-del="${c.id}" aria-label="Usuń porównanie">${DEL}</button>` : ''}</div>`).join('')}</div>
     ${testCard()}
@@ -362,6 +359,7 @@ setInterval(syncCmpBar, 400); syncCmpBar();
 function setSide(off) { document.body.classList.toggle('side-off', off); localStorage.setItem('bc-side-off', off ? '1' : ''); hidePreview(true);
   const t0 = performance.now(); (function f(now) { fit(); if (now - t0 < 520) requestAnimationFrame(f); })(t0); }
 $('#side-hide').addEventListener('click', () => setSide(true));
+$('#stage-eye').addEventListener('click', () => setSide(true));   // the eye above the phones hides the panel too (Jarek, 10.12)
 $('#side-show').addEventListener('click', () => setSide(false));
 if (localStorage.getItem('bc-side-off') === '1') setSide(true);
 
