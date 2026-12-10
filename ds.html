@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#F7F5F2">
+<meta name="theme-color" content="#0C0B0A">
 <title>Bezcenne Chwile • design system</title>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,301 +15,746 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/login.css">
 <link rel="stylesheet" href="css/home.css">
-<!-- The design system, rebuilt (Jarek, 10.12): only what the prototype really uses, drawn by the same code as the screens.
-     Left: the contents. Foundations first (assets, colour, type, spacing, radii, motion), then the components, screen by screen. -->
+<!-- The design system, third take (Jarek, 10.12): black and Mastercard-branded, one page per foundation and per component,
+     a playground on top of every component page, centred, for desktop and phone. Built like the lab's UI kit (playground/lab-board/shared/ui-kit.html).
+     Every component is drawn by the code the prototype's screens use (js/ui.js, the classes in css/login.css and css/home.css). -->
 <style>
-  html, body { height: auto; overflow: auto; }
-  body { margin: 0; background: #F7F5F2; color: #141413; font: 500 15px/1.5 var(--font-sans); }
-  .dsx { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
-  /* the contents */
-  .dsx-nav { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 28px 18px 40px 28px; border-right: 1px solid rgba(20, 20, 19, 0.07); background: #F7F5F2; }
-  .dsx-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; font: 800 15px/1.2 var(--font-sans); }
-  .dsx-brand svg { width: 34px; height: 22px; }
-  .dsx-brand small { display: block; font: 600 12px/1.2 var(--font-sans); color: #6E6A65; }
-  .dsx-nav h4 { margin: 22px 0 6px; font: 700 11px/1 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: #8C8781; }
-  .dsx-nav a { display: block; padding: 7px 10px; margin: 1px -10px; border-radius: 10px; color: #3A3734; font: 600 14px/1.25 var(--font-sans); text-decoration: none; transition: background-color 200ms, color 200ms; }
-  .dsx-nav a:hover { background: rgba(20, 20, 19, 0.05); }
-  .dsx-nav a.is-on { background: #FFFFFF; color: #141413; box-shadow: 0 1px 2px rgba(20, 20, 19, 0.06), 0 0 0 1px rgba(20, 20, 19, 0.05); }
-  .dsx-back { display: inline-flex; align-items: center; gap: 6px; margin-top: 26px; padding: 10px 14px 10px 11px; border-radius: 999px; background: #141413; color: #FFFFFF; font: 700 13px/1 var(--font-sans); text-decoration: none; }
-  .dsx .dsx-back, .dsx .dsx-back:visited { color: #FFFFFF; }
-  .dsx-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  /* the content */
-  .dsx-main { padding: 44px 48px 120px; max-width: 1080px; }
-  .dsx-main > header h1 { margin: 0; font: 800 40px/1.05 var(--font-sans); letter-spacing: -0.03em; }
-  .dsx-main > header p { margin: 12px 0 0; max-width: 64ch; color: #6E6A65; }
-  .dsx-sec { padding-top: 56px; scroll-margin-top: 12px; }
-  .dsx-sec > h2 { margin: 0 0 6px; font: 800 24px/1.2 var(--font-sans); letter-spacing: -0.015em; }
-  .dsx-sec > p { margin: 0 0 20px; max-width: 70ch; color: #6E6A65; }
-  .dsx-card { padding: 24px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(20, 20, 19, 0.05); }
-  .dsx-card + .dsx-card { margin-top: 14px; }
-  .dsx-card--dark { background: #1A1816; color: #FFFFFF; box-shadow: none; }
-  .dsx-card h3 { margin: 0 0 14px; font: 700 12px/1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: #8C8781; }
-  .dsx-card--dark h3 { color: rgba(255, 255, 255, 0.5); }
-  .dsx-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .dsx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; align-items: start; }
-  .dsx-note { margin-top: 12px; font: 500 12.5px/1.5 var(--font-sans); color: #8C8781; }
-  .dsx-note code, .dsx-sec code { font: 600 12px/1 ui-monospace, Menlo, monospace; color: #3A3734; background: #F1EEEA; padding: 2px 6px; border-radius: 6px; }
-  /* swatches */
-  .sw { border-radius: 16px; overflow: hidden; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(20, 20, 19, 0.07); }
-  .sw__c { height: 64px; }
-  .sw__t { padding: 10px 12px; display: grid; gap: 2px; font: 600 12px/1.3 var(--font-sans); color: #6E6A65; }
-  .sw__t b { font: 700 13px/1.3 var(--font-sans); color: #141413; }
-  .sw__t code { background: none !important; padding: 0 !important; }
-  /* type, spacing, radii, motion */
-  .ty { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid rgba(20, 20, 19, 0.07); }
+  :root { --k0: #0C0B0A; --k1: #161513; --k2: #201E1B; --k3: #2B2825; --ln: rgba(255, 255, 255, 0.08); --ln2: rgba(255, 255, 255, 0.14);
+    --tx: #F6F2EC; --tx2: #ABA59D; --tx3: #8A847C; --acc: #FF5F00; --acc-tx: #FF8A3D; --rail: 236px; color-scheme: dark; }
+  /* base.css pins the app's body (position: fixed); the design system scrolls the window like a normal page */
+  html, body { position: static; height: auto; min-height: 100%; overflow: visible; overscroll-behavior: auto; }
+  body { margin: 0; background: var(--k0); color: var(--tx); font: 500 15px/1.55 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(255, 95, 0, 0.35); }
+  .dsx a { color: inherit; }
+  .dsx button { font-family: inherit; }
+
+  /* the top bar */
+  .tb { position: sticky; top: 0; z-index: 30; height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 max(20px, calc((100vw - 1400px) / 2 + 28px)); background: rgba(12, 11, 10, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--ln); }
+  .tb__brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .tb__brand svg { width: 38px; height: 24px; flex: none; }
+  .tb__brand b { font: 800 15px/1.1 var(--font-sans); letter-spacing: -0.01em; }
+  .tb__brand small { display: block; font: 600 12px/1.2 var(--font-sans); color: var(--tx3); }
+  .tb__sp { flex: 1; }
+  .tb__btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--k2); color: var(--tx); font: 700 13px/1 var(--font-sans); text-decoration: none; cursor: pointer; transition: background-color 200ms; }
+  .tb__btn:hover { background: var(--k3); }
+  .dsx .tb__btn--brand { background: var(--tx); color: #141413; }
+  .dsx .tb__btn--brand:hover { background: #FFFFFF; }
+  .tb__btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .tb__menu { display: none; }
+
+  /* three columns, centred: contents, the page, "on this page" */
+  .wrap { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr) 180px; gap: 48px; max-width: 1400px; margin: 0 auto; padding: 0 28px; }
+  .nav { position: sticky; top: 64px; align-self: start; height: calc(100vh - 64px); overflow-y: auto; padding: 28px 4px 48px 0; scrollbar-width: thin; }
+  .nav h4 { margin: 22px 0 6px; font: 700 11px/1 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--tx3); }
+  .nav h4:first-child { margin-top: 0; }
+  .nav a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; margin: 1px 0; border-radius: 12px; color: var(--tx2); font: 600 14px/1.25 var(--font-sans); text-decoration: none; transition: background-color 200ms, color 200ms; }
+  .dsx .nav a { color: var(--tx2); }
+  .nav a:hover { background: var(--k1); }
+  .dsx .nav a:hover, .dsx .nav a.on { color: var(--tx); }
+  .nav a.on { background: var(--k2); }
+  .nav a.on::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--acc); flex: none; }
+  .main { min-width: 0; padding: 40px 0 120px; }
+  .page { max-width: 880px; margin: 0 auto; animation: page-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+  .otp { position: sticky; top: 64px; align-self: start; padding: 40px 0; }
+  .otp h4 { margin: 0 0 10px; font: 700 11px/1 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--tx3); }
+  .otp a { display: block; padding: 6px 0 6px 14px; border-left: 1px solid var(--ln2); font: 600 13px/1.3 var(--font-sans); text-decoration: none; transition: color 200ms, border-color 200ms; }
+  .dsx .otp a { color: var(--tx3); }
+  .dsx .otp a:hover, .dsx .otp a.on { color: var(--tx); }
+  .otp a.on { border-left-color: var(--acc); }
+
+  /* page head */
+  .dh { margin-bottom: 32px; }
+  .kick { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 700 12px/1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--acc-tx); }
+  .kick::before { content: ""; width: 14px; height: 9px; background: radial-gradient(circle at 4.5px 4.5px, #EB001B 4.5px, transparent 5px), radial-gradient(circle at 9.5px 4.5px, #F79E1B 4.5px, transparent 5px); }
+  .dh h1 { margin: 0; font: 800 44px/1.05 var(--font-sans); letter-spacing: -0.035em; color: var(--tx); }
+  .dh p { margin: 14px 0 0; max-width: 62ch; font-size: 17px; color: var(--tx2); }
+  .uses { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+  .uses span { padding: 6px 11px; border-radius: 999px; background: var(--k1); box-shadow: inset 0 0 0 1px var(--ln); font: 600 12px/1 var(--font-sans); color: var(--tx2); }
+  .uses span:first-child { background: none; box-shadow: none; padding-left: 0; color: var(--tx3); }
+  .sec { padding-top: 48px; scroll-margin-top: 84px; }
+  .sec > h2 { margin: 0 0 6px; font: 800 22px/1.2 var(--font-sans); letter-spacing: -0.015em; color: var(--tx); }
+  .sec > p { margin: 0 0 18px; max-width: 66ch; color: var(--tx2); }
+  .card { padding: 24px; border-radius: 24px; background: var(--k1); box-shadow: inset 0 0 0 1px var(--ln); }
+  .card + .card { margin-top: 12px; }
+  .card h3 { margin: 0 0 14px; font: 700 12px/1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--tx3); }
+  .code { font: 600 12.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .dsx-txt code { font: 600 12.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 2px 6px; border-radius: 6px; background: var(--k2); color: var(--tx); }
+
+  /* playground */
+  .pg { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: start; }
+  .pg__l { min-width: 0; border-radius: 24px; overflow: hidden; background: var(--k1); box-shadow: inset 0 0 0 1px var(--ln); }
+  .st { position: relative; display: grid; place-items: center; min-height: 380px; padding: 36px 24px; overflow: hidden; isolation: isolate; text-align: left; }
+  .st--light, .st--white { background: #FFFFFF; color: var(--l-text); }
+  .st--cream { background: #F4F3F0; color: var(--l-text); }
+  .st--dark { background: #141413; color: var(--tx); }
+  .st--band { background: #1A1816; color: var(--tx); }
+  .st--phone { background: radial-gradient(120% 80% at 50% 0%, #26221E, #141210); padding: 32px 16px; }
+  .st > * { max-width: 100%; }
+  .st__tag { position: absolute; top: 14px; left: 16px; z-index: 50; padding: 5px 10px 5px 8px; border-radius: 999px; background: rgba(20, 20, 19, 0.06); font: 700 11px/1 var(--font-sans); color: rgba(20, 20, 19, 0.55); display: inline-flex; align-items: center; gap: 6px; pointer-events: none; }
+  .st--dark .st__tag, .st--band .st__tag, .st--phone .st__tag { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.6); }
+  .st__tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); animation: live 1.8s ease-in-out infinite; }
+  @keyframes live { 50% { opacity: 0.3; } }
+  .pg__code { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px 14px 20px; border-top: 1px solid var(--ln); }
+  .pg__code pre { flex: 1; margin: 0; min-width: 0; overflow-x: auto; white-space: pre; color: var(--tx2); scrollbar-width: thin; }
+  .copy { flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--k2); color: var(--tx2); font: 700 12px/1 var(--font-sans); cursor: pointer; transition: background-color 200ms, color 200ms; }
+  .copy:hover { background: var(--k3); color: var(--tx); }
+  .props { border-radius: 24px; background: var(--k1); box-shadow: inset 0 0 0 1px var(--ln); padding: 18px 18px 10px; }
+  .props h3 { margin: 0 0 8px; font: 800 14px/1.2 var(--font-sans); color: var(--tx); }
+  .pr { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 0; }
+  .pr[hidden] { display: none; }
+  .pr > label { font: 600 13px/1.25 var(--font-sans); color: var(--tx2); }
+  .pr--wide { grid-template-columns: 1fr; gap: 8px; }
+  .in { width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 12px; background: var(--k2); color: var(--tx); font: 600 13px/1 var(--font-sans); outline: none; box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 200ms; }
+  .in:focus-visible { box-shadow: inset 0 0 0 1.5px var(--acc); }
+  select.in { appearance: none; padding-right: 30px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ABA59D' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; cursor: pointer; }
+  .seg { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; border-radius: 12px; background: var(--k2); }
+  .seg button { flex: 1 1 auto; min-height: 30px; padding: 0 10px; border: 0; border-radius: 9px; background: none; color: var(--tx2); font: 700 12px/1.1 var(--font-sans); cursor: pointer; transition: background-color 200ms, color 200ms; }
+  .seg button:hover { color: var(--tx); }
+  .seg button[aria-pressed="true"] { background: var(--tx); color: #141413; }
+  .tg { justify-self: end; position: relative; width: 40px; height: 24px; border: 0; border-radius: 999px; background: var(--k3); cursor: pointer; transition: background-color 200ms; }
+  .tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .tg[aria-checked="true"] { background: var(--acc); }
+  .tg[aria-checked="true"]::after { transform: translateX(16px); }
+  .rg { display: flex; align-items: center; gap: 10px; }
+  .rg input { flex: 1; min-width: 0; accent-color: var(--acc); }
+  .rg output { min-width: 40px; text-align: right; font: 700 12px/1 var(--font-sans); color: var(--tx); font-variant-numeric: tabular-nums; }
+  .act { width: 100%; height: 36px; border: 0; border-radius: 12px; background: var(--tx); color: #141413; font: 700 13px/1 var(--font-sans); cursor: pointer; }
+
+  /* examples, anatomy, rules, code */
+  .ex { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+  .ex figure { margin: 0; border-radius: 20px; overflow: hidden; background: var(--k1); box-shadow: inset 0 0 0 1px var(--ln); }
+  .ex .st { min-height: 200px; padding: 28px 20px; }
+  .ex figcaption { padding: 12px 16px; font: 600 13px/1.35 var(--font-sans); color: var(--tx2); border-top: 1px solid var(--ln); }
+  .ex figcaption b { display: block; color: var(--tx); font-weight: 700; }
+  .ana { display: grid; counter-reset: a; margin: 0; padding: 0; list-style: none; }
+  .ana li { counter-increment: a; display: grid; grid-template-columns: 30px 180px 1fr; gap: 12px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--ln); }
+  .ana li:last-child { border-bottom: 0; }
+  .ana li::before { content: counter(a); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--acc); color: #FFFFFF; font: 800 11px/1 var(--font-sans); transform: translateY(-3px); }
+  .ana b { font-weight: 700; color: var(--tx); }
+  .ana span { color: var(--tx2); }
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .rules .card { padding: 20px 22px; }
+  .rules .card + .card { margin-top: 0; }
+  .rules h3 { display: flex; align-items: center; gap: 8px; }
+  .rules h3::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: #1D8A4F url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-8.5'/%3E%3C/svg%3E") center / 12px no-repeat; }
+  .rules .card--no h3::before { background: #C4361C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E") center / 11px no-repeat; }
+  .rules ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 8px; color: var(--tx2); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tbl th { text-align: left; padding: 0 12px 10px 0; font: 700 11px/1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--tx3); }
+  .tbl td { padding: 12px 12px 12px 0; border-top: 1px solid var(--ln); vertical-align: top; color: var(--tx2); }
+  .tbl td:first-child { color: var(--tx); }
+  .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 64px; }
+  .pn a { display: grid; gap: 4px; padding: 18px 20px; border-radius: 20px; background: var(--k1); box-shadow: inset 0 0 0 1px var(--ln); text-decoration: none; transition: background-color 200ms; }
+  .pn a:hover { background: var(--k2); }
+  .pn small { font: 600 12px/1 var(--font-sans); color: var(--tx3); }
+  .pn b { font: 700 16px/1.2 var(--font-sans); color: var(--tx); }
+  .pn a.nx { grid-column: 2; text-align: right; }
+
+  /* a phone frame for sheets and system pieces */
+  .phone { position: relative; width: min(340px, 100%); height: 600px; border-radius: 40px; overflow: hidden; background: #F4F3F0; box-shadow: 0 0 0 7px #050505, 0 0 0 8px rgba(255, 255, 255, 0.14), 0 30px 60px rgba(0, 0, 0, 0.45); }
+  .phone--white { background: #FFFFFF; }
+  .phone__app { position: absolute; inset: 0; padding: 70px 24px; display: grid; align-content: start; gap: 12px; }
+  .phone__app i { display: block; height: 14px; border-radius: 7px; background: rgba(20, 20, 19, 0.07); }
+  .phone__app i:nth-child(1) { width: 60%; height: 26px; border-radius: 10px; margin-bottom: 8px; }
+  .phone__app i:nth-child(3) { width: 80%; }
+  .phone__app i:nth-child(4) { height: 56px; border-radius: 16px; margin-top: 18px; }
+  .phone .toast { z-index: 5; }
+
+  /* foundations */
+  .sw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr)); gap: 12px; }
+  .sw { border-radius: 18px; overflow: hidden; background: var(--k1); box-shadow: inset 0 0 0 1px var(--ln); }
+  .sw__c { height: 84px; box-shadow: inset 0 -1px 0 var(--ln); }
+  .sw__t { padding: 12px 14px 14px; display: grid; gap: 3px; font: 600 12px/1.35 var(--font-sans); color: var(--tx2); }
+  .sw__t b { font: 700 14px/1.3 var(--font-sans); color: var(--tx); }
+  .sw__t code { font: 600 12px/1.35 ui-monospace, Menlo, Consolas, monospace; color: var(--tx3); }
+  .ct { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .ct > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; border-radius: 18px; font: 700 16px/1.2 var(--font-sans); box-shadow: inset 0 0 0 1px var(--ln); }
+  .ct small { display: block; margin-top: 4px; font: 600 12px/1.2 var(--font-sans); opacity: 0.75; }
+  .ct em { flex: none; font: 800 12px/1 var(--font-sans); font-style: normal; padding: 6px 9px; border-radius: 999px; background: #1D8A4F; color: #FFFFFF; }
+  .ct em.mid { background: #8A6A12; }
+  .ct em.no { background: #C4361C; }
+  .ty { display: grid; grid-template-columns: 150px minmax(0, 1fr) 130px; gap: 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--ln); }
   .ty:last-child { border-bottom: 0; }
-  .ty small { font: 600 12px/1.4 var(--font-sans); color: #8C8781; }
-  .sp { display: grid; grid-template-columns: 110px 60px 1fr; align-items: center; gap: 12px; padding: 6px 0; font: 600 12.5px/1 var(--font-sans); color: #6E6A65; }
-  .sp i { display: block; height: 12px; border-radius: 3px; background: var(--mc-orange); }
-  .rd { display: grid; place-items: end start; width: 108px; height: 76px; padding: 10px; background: #F4F3F0; box-shadow: inset 0 0 0 1px rgba(20, 20, 19, 0.1); font: 700 12px/1.2 var(--font-sans); color: #6E6A65; }
-  .mo { display: grid; grid-template-columns: 200px 1fr 120px; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(20, 20, 19, 0.07); font-size: 14px; }
-  .mo:last-child { border-bottom: 0; }
-  .mo__dot { width: 18px; height: 18px; border-radius: 50%; background: var(--mc-orange); animation: mo 1.8s infinite alternate var(--e); }
-  .mo__track { position: relative; height: 18px; }
-  @keyframes mo { from { transform: translateX(0); } to { transform: translateX(96px); } }
-  /* assets */
-  .as-logo { display: grid; place-items: center; height: 96px; border-radius: 16px; background: #F4F3F0; padding: 16px; }
-  .as-logo img, .as-logo svg { max-width: 100%; max-height: 52px; }
-  .as-photo { display: grid; gap: 6px; font: 600 12.5px/1.3 var(--font-sans); color: #3A3734; }
-  .as-photo img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 14px; }
-  .as-ic { display: grid; justify-items: center; gap: 8px; padding: 14px 8px; border-radius: 14px; background: #F4F3F0; font: 600 12px/1.2 var(--font-sans); color: #3A3734; }
-  .as-ic svg { width: 26px; height: 26px; fill: none; stroke: #141413; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  /* demos that need a phone-sized frame */
-  .dsx-ph { position: relative; flex: none; width: 340px; height: 560px; border-radius: 32px; overflow: hidden; background: #F4F1ED; box-shadow: 0 0 0 1px rgba(20, 20, 19, 0.06); }
-  .dsx-ph--white { background: #FFFFFF; }
-  .dsx-ph--dark { background: #141413; }
-  .dsx .ds-light { background: #FFFFFF; color: var(--l-text); }
-  .pin-demo { width: 340px; padding: 26px 20px 20px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(20, 20, 19, 0.06); }
-  .pin-demo .sheet__title { font-size: 24px; }
-  /* dashboard demos sit on a 390 px strip, like the phone */
-  .dash { width: 390px; max-width: 100%; border-radius: 28px; overflow: hidden; }
-  .dash--dark { background: #1A1816; }
-  .dash--white { background: #FFFFFF; padding: 24px; }
-  .dash .hd-ci { margin: 0; }
-  @media (max-width: 860px) { .dsx { grid-template-columns: 1fr; } .dsx-nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid rgba(20, 20, 19, 0.07); } .dsx-main { padding: 28px 20px 80px; } .ty, .mo { grid-template-columns: 1fr; } }
+  .ty > small { font: 700 13px/1.4 var(--font-sans); color: var(--tx); }
+  .ty > small span { display: block; color: var(--tx3); font-weight: 600; }
+  .ty > code { color: var(--tx3); text-align: right; font: 600 12px/1.3 ui-monospace, Menlo, Consolas, monospace; }
+  .ty__s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx); }
+  .spc { display: grid; grid-template-columns: 110px 56px 1fr; align-items: center; gap: 14px; padding: 9px 0; font: 600 13px/1 var(--font-sans); color: var(--tx2); }
+  .spc code { font: 600 12.5px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--tx); }
+  .spc i { display: block; height: 22px; border-radius: 5px; background: linear-gradient(90deg, var(--acc), #F79E1B); }
+  .rad { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .rad > div { display: grid; gap: 10px; }
+  .rad i { display: block; height: 100px; background: var(--k2); box-shadow: inset 0 0 0 1.5px rgba(255, 95, 0, 0.75); }
+  .rad b { font: 700 14px/1.2 var(--font-sans); color: var(--tx); }
+  .rad small { display: block; margin-top: 3px; font: 600 12px/1.35 var(--font-sans); color: var(--tx3); }
+  .logo { display: grid; place-items: center; height: 120px; border-radius: 18px; background: #F4F3F0; padding: 22px; }
+  .logo--dark { background: #141413; box-shadow: inset 0 0 0 1px var(--ln); }
+  .logo img, .logo svg { max-width: 100%; max-height: 56px; }
+  .logo svg { width: 92px; }
+  .photo { display: grid; gap: 8px; font: 600 13px/1.3 var(--font-sans); color: var(--tx2); margin: 0; }
+  .photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+  .ico { display: grid; justify-items: center; gap: 10px; padding: 18px 8px; border-radius: 18px; background: var(--k1); box-shadow: inset 0 0 0 1px var(--ln); font: 600 12.5px/1.2 var(--font-sans); color: var(--tx2); }
+  .ico svg { width: 28px; height: 28px; fill: none; stroke: var(--tx); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .mv { display: grid; grid-template-columns: 170px minmax(0, 1fr) 170px; gap: 18px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--ln); }
+  .mv:last-child { border-bottom: 0; }
+  .mv b { display: block; font: 700 14px/1.2 var(--font-sans); color: var(--tx); }
+  .mv small { display: block; margin-top: 4px; color: var(--tx3); font: 600 12px/1.3 var(--font-sans); }
+  .mv > code, .mv small code { font: 600 12px/1.3 ui-monospace, Menlo, Consolas, monospace; color: var(--tx3); }
+  .mv__t { position: relative; height: 34px; border-radius: 999px; background: var(--k2); cursor: pointer; }
+  .mv__t i { position: absolute; top: 5px; left: 5px; width: 24px; height: 24px; border-radius: 50%; background: var(--acc); }
+  .mv__t.go i { left: calc(100% - 29px); transition: left var(--d, 800ms) var(--e); }
+
+  /* start */
+  .hero { position: relative; overflow: hidden; padding: 56px 44px 44px; border-radius: 32px; background: #141413; box-shadow: inset 0 0 0 1px var(--ln); }
+  .hero__glow { position: absolute; right: -140px; top: -160px; width: 560px; height: 420px; pointer-events: none; filter: blur(60px); opacity: 0.5; }
+  .hero__glow i { position: absolute; top: 60px; width: 300px; height: 300px; border-radius: 50%; }
+  .hero__glow i:nth-child(1) { left: 0; background: #EB001B; }
+  .hero__glow i:nth-child(2) { left: 180px; background: #F79E1B; }
+  .hero__glow i:nth-child(3) { left: 120px; width: 180px; background: #FF5F00; }
+  .hero > :not(.hero__glow) { position: relative; }
+  .hero svg.hero__sig { display: block; width: 64px; height: 40px; margin-bottom: 26px; }
+  .hero h1 { margin: 0; font: 800 54px/1 var(--font-sans); letter-spacing: -0.04em; color: var(--tx); }
+  .hero p:not(.kick) { max-width: 54ch; margin: 16px 0 0; font-size: 17px; color: var(--tx2); }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .stats a { display: grid; gap: 2px; padding: 14px 18px; border-radius: 18px; background: rgba(255, 255, 255, 0.06); text-decoration: none; transition: background-color 200ms; }
+  .stats a:hover { background: rgba(255, 255, 255, 0.1); }
+  .stats b { font: 800 26px/1 var(--font-sans); letter-spacing: -0.02em; color: var(--tx); }
+  .stats small { font: 600 12.5px/1.2 var(--font-sans); color: var(--tx2); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .tiles a { display: grid; align-content: start; gap: 6px; min-height: 104px; padding: 20px; border-radius: 20px; background: var(--k1); box-shadow: inset 0 0 0 1px var(--ln); text-decoration: none; transition: background-color 200ms, transform 200ms; }
+  .tiles a:hover { background: var(--k2); transform: translateY(-2px); }
+  .tiles b { font: 700 16px/1.25 var(--font-sans); color: var(--tx); }
+  .tiles small { font: 500 13.5px/1.45 var(--font-sans); color: var(--tx2); }
+  .tiles i { font: 800 11px/1 var(--font-sans); font-style: normal; color: var(--acc-tx); letter-spacing: 0.04em; }
+
+  /* dashboard pieces keep the phone's width */
+  .w390 { width: 390px; max-width: 100%; }
+  .st .hd { background: transparent; }
+
+  @media (max-width: 1240px) { .wrap { grid-template-columns: var(--rail) minmax(0, 1fr); } .otp { display: none; } }
+  @media (max-width: 1020px) { .pg { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    .wrap { grid-template-columns: 1fr; padding: 0 16px; gap: 0; }
+    .tb { padding: 0 12px 0 16px; }
+    .tb__menu { display: inline-flex; }
+    .tb__back span { display: none; }
+    .tb__back { padding: 0 12px; }
+    .nav { position: fixed; inset: 64px 0 0; z-index: 25; height: auto; padding: 18px 18px 60px; background: var(--k0); opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity 240ms, transform 240ms, visibility 0s 240ms; }
+    body.nav-open .nav { opacity: 1; visibility: visible; transform: none; transition: opacity 240ms, transform 240ms; }
+    body.nav-open { overflow: hidden; }
+    .main { padding-top: 28px; }
+    .dh h1 { font-size: 34px; }
+    .dh p { font-size: 16px; }
+    .hero { padding: 36px 22px 24px; border-radius: 26px; }
+    .hero h1 { font-size: 40px; }
+    .ana li { grid-template-columns: 30px 1fr; row-gap: 4px; }
+    .ana li span { grid-column: 2; }
+    .rules { grid-template-columns: 1fr; }
+    .ty { grid-template-columns: 1fr; gap: 6px; }
+    .ty > code { text-align: left; }
+    .mv { grid-template-columns: 1fr; gap: 10px; }
+    .st { min-height: 300px; padding: 28px 12px; }
+    .card { padding: 18px; }
+    .pn { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 420px) { .tb__brand small { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .page { animation: none; } .mv__t.go i { transition: none; } }
 </style>
 </head>
 <body>
 <div class="dsx">
-<nav class="dsx-nav" aria-label="Spis design systemu">
-  <div class="dsx-brand"><svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg><span>Bezcenne Chwile<small>Design system prototypu</small></span></div>
-  <h4>Podstawy</h4>
-  <a href="#zasoby">Zasoby</a><a href="#kolory">Kolory</a><a href="#typografia">Typografia</a><a href="#odstepy">Odstępy</a><a href="#promienie">Promienie</a><a href="#ruch">Ruch</a>
-  <h4>Komponenty</h4>
-  <a href="#przyciski">Przyciski</a><a href="#pola">Pola formularza</a><a href="#przelacznik">Przełącznik karta / e-mail</a><a href="#kod">Kod i PIN</a><a href="#systemowe">Arkusze i systemowe</a>
-  <a href="#onboarding">Onboarding</a><a href="#cele">Wybór celów</a><a href="#pulpit-kolo">Pulpit · koło celów</a><a href="#pulpit-postep">Pulpit · oznaczenie postępu</a><a href="#pulpit-sekcje">Pulpit · sekcje</a><a href="#pulpit-pasek">Pulpit · pasek zakładek</a>
-  <a class="dsx-back" href="./" id="ds-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Wróć do prototypu</a>
-</nav>
-
-<main class="dsx-main">
-  <header><h1>Design system</h1>
-    <p>Mały system, z którego zbudowany jest prototyp Bezcennych Chwil: tylko to, czego ekrany naprawdę używają, narysowane tym samym kodem. Tokeny żyją w <code>css/tokens.css</code>, komponenty w <code>css/login.css</code> i <code>css/home.css</code>.</p></header>
-
-  <!-- ===================== Foundations ===================== -->
-  <section class="dsx-sec" id="zasoby"><h2>Zasoby</h2><p>Znaki, zdjęcia nagród i ikony. Zdjęcia i logotypy mają źródła w <code>assets/rewards/SOURCES.txt</code> i <code>assets/partners/SOURCES.txt</code>.</p>
-    <div class="dsx-card"><h3>Znaki</h3><div class="dsx-grid">
-      <div><div class="as-logo"><svg viewBox="0 0 160 100" aria-label="Mastercard"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg></div><p class="dsx-note">Sygnet Mastercard. Bez obrysów i modyfikacji.</p></div>
-      <div><div class="as-logo"><img src="assets/partners/circle-k.svg" alt="Circle K"></div><p class="dsx-note">Partner: Circle K</p></div>
-      <div><div class="as-logo"><img src="assets/partners/douglas.svg" alt="Douglas"></div><p class="dsx-note">Partner: Douglas</p></div>
-      <div><div class="as-logo"><img src="assets/banks/velobank.svg" alt="VeloBank"></div><p class="dsx-note">Bank: VeloBank (instrukcja aktywacji)</p></div>
-    </div></div>
-    <div class="dsx-card"><h3>Zdjęcia nagród</h3><div class="dsx-grid" id="as-photos"></div></div>
-    <div class="dsx-card"><h3>Ikony kategorii</h3><div class="dsx-grid" id="as-icons" style="grid-template-columns: repeat(auto-fill, minmax(110px, 1fr))"></div></div>
-  </section>
-
-  <section class="dsx-sec" id="kolory"><h2>Kolory</h2><p>Marka daje trzy kolory; pomarańcz to jedyny akcent interfejsu. Ciemne ekrany stoją na grafitach, jasne na bieli i ciepłej szarości.</p>
-    <div class="dsx-card"><h3>Marka</h3><div class="dsx-grid" data-sw="--mc-red:Czerwień|--mc-orange:Pomarańcz (akcent)|--mc-yellow:Żółć|#CF4500:Pomarańcz tekstowy"></div></div>
-    <div class="dsx-card"><h3>Ciemne: onboarding i pasmo pulpitu</h3><div class="dsx-grid" data-sw="--color-bg:Tło|--color-surface-1:Powierzchnia 1|--color-surface-2:Powierzchnia 2|#1A1816:Pasmo pulpitu|--color-text:Tekst|--color-text-muted:Tekst drugorzędny"></div></div>
-    <div class="dsx-card ds-light"><h3>Jasne: logowanie, rejestracja, szuflada</h3><div class="dsx-grid" data-sw="--l-bg:Tło|--l-surface:Powierzchnia|--l-surface-2:Powierzchnia 2|#F4F3F0:Szarość sekcji|--l-text:Tekst|--l-text-muted:Tekst drugorzędny|--l-line-strong:Linia|--l-error:Błąd"></div></div>
-  </section>
-
-  <section class="dsx-sec" id="typografia"><h2>Typografia</h2><p>Manrope w czterech grubościach (500, 600, 700, 800). Liczby zawsze tabelaryczne.</p>
-    <div class="dsx-card">
-      <div class="ty"><small>display · 30/1.1 · 700</small><span style="font:var(--text-display);letter-spacing:var(--tracking-tight)">Płać kartą. Zbieraj punkty.</span></div>
-      <div class="ty"><small>title · 24/1.15 · 700</small><span style="font:var(--text-title)">Zaloguj się</span></div>
-      <div class="ty"><small>headline · 18/1.3 · 600</small><span style="font:var(--text-headline)">Kartą i datą urodzenia</span></div>
-      <div class="ty"><small>body · 16/1.45 · 500</small><span style="font:var(--text-body);color:#6E6A65">Wybierz cel i patrz, jak się do niego zbliżasz.</span></div>
-      <div class="ty"><small>caption · 13/1.35 · 600</small><span style="font:var(--text-caption)">Bezcenne Chwile</span></div>
-      <div class="ty"><small>saldo pulpitu · 44 · 800</small><span style="font:800 44px/1 var(--font-sans);letter-spacing:-0.035em;font-variant-numeric:tabular-nums">1240 <span style="font:700 17px/1 var(--font-sans);color:#6E6A65;letter-spacing:0">pkt</span></span></div>
-      <div class="ty"><small>nagłówek sekcji · 18 · 800</small><span style="font:800 18px/1.2 var(--font-sans)">Może Ci się spodobać</span></div>
-      <div class="ty"><small>etykieta · 11 · 700 · wersaliki</small><span style="font:700 11px/1.2 var(--font-sans);letter-spacing:0.04em;text-transform:uppercase;color:#6E6A65">Twoje cele</span></div>
-    </div>
-  </section>
-
-  <section class="dsx-sec" id="odstepy"><h2>Odstępy</h2><p>Skala co 4 px. Ekrany mają 24 px marginesu bocznego (pasmo pulpitu 34 px), sekcje szuflady 76 px odstępu.</p>
-    <div class="dsx-card" id="spacing"></div></section>
-
-  <section class="dsx-sec" id="promienie"><h2>Promienie</h2><p>Trzy promienie i pigułka. Zdjęcia nagród są pigułkami albo kołami, nie prostokątami.</p>
-    <div class="dsx-card"><div class="dsx-row">
-      <div class="rd" style="border-radius:var(--radius-s)">s · 12</div><div class="rd" style="border-radius:16px">pole · 16</div><div class="rd" style="border-radius:var(--radius-m)">m · 20</div>
-      <div class="rd" style="border-radius:var(--radius-l)">l · 28</div><div class="rd" style="border-radius:999px;width:150px">pigułka</div><div class="rd" style="border-radius:50%;width:76px">koło</div></div></div></section>
-
-  <section class="dsx-sec" id="ruch"><h2>Ruch</h2><p>Wejścia zwalniają na końcu, nic nie wskakuje. Przewijane karuzele i koło dociąga sprężyna, nie stały czas.</p>
-    <div class="dsx-card">
-      <div class="mo"><b>ease-out</b><div class="mo__track"><i class="mo__dot" style="--e:cubic-bezier(0.2,0.8,0.2,1);display:block"></i></div><code>0.2, 0.8, 0.2, 1</code></div>
-      <div class="mo"><b>enter (karty, kafle)</b><div class="mo__track"><i class="mo__dot" style="--e:cubic-bezier(0.22,1,0.36,1);display:block"></i></div><code>0.22, 1, 0.36, 1</code></div>
-      <div class="mo"><b>ease-in-out (przejścia)</b><div class="mo__track"><i class="mo__dot" style="--e:cubic-bezier(0.65,0,0.35,1);display:block"></i></div><code>0.65, 0, 0.35, 1</code></div>
-      <div class="mo"><b>czasy</b><span>200 ms szybkie · 400 ms standard · 800 ms długie · slajd 5 s</span><span></span></div>
-      <div class="mo"><b>sprężyna (koło, karuzela)</b><span>sztywność 120–140, tłumienie ~0,9 krytycznego, bierze prędkość ręki</span><span></span></div>
-      <div class="mo"><b>ograniczony ruch</b><span>przy „zmniejsz ruch” w systemie animacje skracają się do zmian bez przesunięć</span><span></span></div>
-    </div></section>
-
-  <!-- ===================== Components ===================== -->
-  <section class="dsx-sec" id="przyciski"><h2>Przyciski</h2><p>Jeden główny przycisk na ekran. Na jasnych ekranach główny jest czarny, drugorzędny z obrysem; mały drugorzędny dla akcji pobocznych.</p>
-    <div class="dsx-card ds-light"><div class="dsx-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
-      <div style="display:grid;gap:10px"><h3>Jasne ekrany</h3><button class="btn btn--dark" type="button">Zaloguj się</button><button class="btn btn--secondary" type="button">Nie teraz</button><div><button class="btn btn--secondary btn--sm" type="button">Zobacz wszystkich Partnerów</button></div><button class="lg-link" type="button">Nie pamiętasz hasła?</button></div>
-    </div></div>
-    <div class="dsx-card dsx-card--dark"><div class="dsx-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
-      <div style="display:grid;gap:10px"><h3>Ciemne ekrany (onboarding)</h3><button class="btn btn--primary" type="button">Dołącz do programu</button><button class="btn btn--secondary" type="button">Zaloguj się</button></div>
-    </div></div></section>
-
-  <section class="dsx-sec" id="pola"><h2>Pola formularza</h2><p>Jeden wygląd: białe pole z obrysem, etykieta nad nim. Numer karty i data mają maski, hasło przycisk „Pokaż”, błąd pod polem.</p>
-    <div class="dsx-card ds-light fv-outline" id="forms"></div></section>
-
-  <section class="dsx-sec" id="przelacznik"><h2>Przełącznik karta / e-mail</h2><p>Przełącznik segmentowy na ekranie logowania (wariant A).</p>
-    <div class="dsx-card ds-light" id="switch"></div></section>
-
-  <section class="dsx-sec" id="kod"><h2>Kod i PIN</h2><p>Kod z e-maila: sześć pól, stany wpisywania, błędu i poprawnego kodu. PIN: kropki w kolorze marki i własna klawiatura, jak w aplikacjach bankowych.</p>
-    <div class="dsx-card ds-light"><div class="dsx-grid" id="code" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div></div>
-    <div class="dsx-card"><h3>PIN aplikacji</h3><div class="pin-demo ds-light" id="pin"></div></div></section>
-
-  <section class="dsx-sec" id="systemowe"><h2>Arkusze i systemowe</h2><p>Wybór daty z kółkiem, arkusz wyboru, alert i potwierdzenie Face ID oraz powiadomienie z kodem. Działają tak jak w prototypie.</p>
-    <div class="dsx-row" id="sheets"></div></section>
-
-  <section class="dsx-sec" id="onboarding"><h2>Onboarding</h2><p>Pasek slajdów: każdy odcinek wypełnia się przez 5 s, dotknięcie przełącza slajd.</p>
-    <div class="dsx-card dsx-card--dark"><div class="stories" style="position:static;width:320px"><span class="stories__bar"><i style="--p:1"></i></span><span class="stories__bar"><i style="--p:.45"></i></span><span class="stories__bar"><i></i></span></div></div></section>
-
-  <section class="dsx-sec" id="cele"><h2>Wybór celów</h2><p>Chipy kategorii z licznikiem wybranych i kafel nagrody: zdjęcie w pigułce, plus, który zamienia się w fajkę, punkty jako znaczek.</p>
-    <div class="dsx-card ds-light"><div class="cat-chips" id="chips" style="margin:0 0 22px;padding:2px 0 4px"></div><div class="goal-grid" id="tiles" style="max-width:360px"></div></div></section>
-
-  <section class="dsx-sec" id="pulpit-kolo"><h2>Pulpit · koło celów</h2><p>Domyślna góra pulpitu: zdjęcie celu w kole, obrys z łukiem postępu, znacznik procentu na krawędzi. Przesuwanie obraca całe koło.</p>
-    <div class="dash dash--dark hd hd--i hd-mark--a" id="wheel"></div></section>
-
-  <section class="dsx-sec" id="pulpit-postep"><h2>Pulpit · oznaczenie postępu</h2><p>Znacznik na zdjęciu celu (wariant A): pigułka wypełnia się pomarańczem do poziomu postępu; przy osiągniętym celu fajka i „Gotowe”.</p>
-    <div class="dsx-card dsx-card--dark"><div class="dsx-row hd hd-mark--a" id="marks"></div></div></section>
-
-  <section class="dsx-sec" id="pulpit-sekcje"><h2>Pulpit · sekcje</h2><p>Szuflada pulpitu: białe boksy na szarości, baner promocji z kołami sygnetu, lista partnerów i pasek kroków.</p>
-    <div class="dash dash--white hd" id="sections" style="display:grid;gap:40px;width:420px"></div></section>
-
-  <section class="dsx-sec" id="pulpit-pasek"><h2>Pulpit · pasek zakładek</h2><p>Cztery zakładki z ikonami; „Konto” w prototypie wraca na start.</p>
-    <div class="dash hd" style="background:#FFFFFF"><nav class="lg-tabbar hd-tabbar" id="tabbar" style="position:static"></nav></div></section>
-</main>
+  <header class="tb">
+    <a class="tb__brand" href="#/"><svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg><span><b>Bezcenne Chwile</b><small>Design system</small></span></a>
+    <span class="tb__sp"></span>
+    <button class="tb__btn tb__menu" type="button" id="menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Spis</button>
+    <a class="tb__btn tb__btn--brand tb__back" href="./" id="back" aria-label="Wróć do prototypu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Wróć do prototypu</span></a>
+  </header>
+  <div class="wrap">
+    <nav class="nav" id="nav" aria-label="Spis design systemu"></nav>
+    <main class="main dsx-txt" id="main"></main>
+    <aside class="otp" id="otp" aria-label="Na tej stronie"></aside>
+  </div>
 </div>
 
-<script>/* back where you came from (the screen and its state stay), or to the prototype's start (Jarek, 10.12) */
-document.getElementById('ds-back').addEventListener('click', function (e) { if (document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1) { e.preventDefault(); history.back(); } });</script>
+<script>/* back where you came from (the screen and its state stay), or to the prototype's start */
+document.getElementById('back').addEventListener('click', function (e) { if (document.referrer && document.referrer.indexOf(location.origin) === 0 && document.referrer.indexOf('ds.html') < 0 && history.length > 1) { e.preventDefault(); history.back(); } });</script>
 <script type="module">
-  // every piece below comes from the same code the screens use
-  import { $, $$, IC, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, modeSwitch, syncSwitch, fmtCard, fmtDate, wheelSheet, createWheel, choiceSheet, bindChoice, dragSheet, alertBox, hud, runHud, note, bindNote } from './js/ui.js';
-  import { CAT_IC, CATS, REWARDS } from './js/home.js';
-  const fmt = (n) => n.toLocaleString('pl-PL');
-  const css = getComputedStyle(document.documentElement);
+import { $, $$, IC, field, fieldMsg, bindMasked, bindShowPass, otp, renderSlots, modeSwitch, syncSwitch, fmtCard, fmtDate, wheelSheet, createWheel, choiceSheet, bindChoice, dragSheet, alertBox, hud, runHud, note, bindNote, showToast } from './js/ui.js';
+import { CAT_IC, CATS, REWARDS } from './js/home.js';
 
-  // assets
-  $('#as-photos').innerHTML = REWARDS.map((r) => `<div class="as-photo"><img src="${r.img}" alt="" loading="lazy"><span>${r.name}</span></div>`).join('');
-  $('#as-icons').innerHTML = CATS.map((c) => `<div class="as-ic">${CAT_IC[c]}<span>${c}</span></div>`).join('');
+const fmt = (n) => Math.round(n).toLocaleString('pl-PL');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const I = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const CHEV = I('<path d="M9 5l7 7-7 7"/>'), TICK = I('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+const G_TICK = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>', G_PLUS = '<svg class="p" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
+const SIG = '<svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg>';
+const TABS = [['Start', '<path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'], ['Nagrody', '<rect x="4" y="9" width="16" height="11" rx="1.8"/><path d="M3 9h18v-2.2A1.8 1.8 0 0 0 19.2 5H4.8A1.8 1.8 0 0 0 3 6.8zM12 5v15"/>'],
+  ['Partnerzy', '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'], ['Konto', '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>']];
+const HOW = [['Płać kartą u Partnerów', 'Kartą Mastercard zarejestrowaną w programie.'], ['Zbieraj punkty', 'Dopisują się same, widzisz je tutaj.'], ['Wymieniaj na nagrody', 'Wybierz cel i patrz, jak się do niego zbliżasz.']];
+const PARTNERS = { 'circle-k': ['Circle K', 'Stacje paliw'], douglas: ['Douglas', 'Perfumerie'] };
+const REW = (id) => REWARDS.find((r) => r.id === id) || REWARDS[0];
+const PHOTO_REW = REWARDS.filter((r) => r.img);
+const okTick = '<span class="code__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5L18.5 8"/></svg></span>';
+const phone = (inner, white) => `<div class="phone${white ? ' phone--white' : ''}"><div class="phone__app" aria-hidden="true"><i></i><i></i><i></i><i></i></div>${inner}</div>`;
+const LIGHT = ['light', 'white', 'cream'];
 
-  // colours: names, roles and the values the browser really resolves
-  $$('[data-sw]').forEach((g) => { const scope = getComputedStyle(g);
-    g.innerHTML = g.dataset.sw.split('|').map((pair) => { const [n, label] = pair.split(':'), v = n.startsWith('--') ? (scope.getPropertyValue(n) || css.getPropertyValue(n)).trim() : n;
-      return `<div class="sw"><div class="sw__c" style="background:${n.startsWith('--') ? `var(${n})` : n}"></div><div class="sw__t"><b>${label}</b><code>${n.startsWith('--') ? n : ''}</code>${v}</div></div>`; }).join(''); });
+// ---------- the dashboard's goal: a photo in a circle, the progress mark (variant A), optionally the wheel's ring and neighbours ----------
+const mark = (pct, have, pts) => { const done = pct >= 100;
+  return `<b class="hd-gc__pct${done ? ' is-done' : ''}" data-p="${pct}" style="--p:${pct}%" aria-label="${done ? 'Cel osiągnięty' : `${pct}% celu`}"><i class="hd-gc__fill"></i>`
+    + `<svg class="hd-gc__ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5" class="f" stroke-dasharray="59.7" stroke-dashoffset="${(59.7 * (1 - pct / 100)).toFixed(1)}"/></svg>`
+    + `<span class="hd-gc__tick">${TICK}</span><span class="hd-gc__num">${pct}%</span><span class="hd-gc__done">Gotowe</span></b><span class="hd-gc__sub">${fmt(have)} / ${fmt(pts)} pkt</span>`; };
+function wheel(p, { ring = true, sides = true, info = true, W = 390 } = {}) {
+  const r = REW(p.cel), pct = Math.max(0, Math.min(100, +p.postep)), have = r.pts * pct / 100, miss = r.pts - have;
+  const R = 950, A = 16 * Math.PI / 180, D = 213, x0 = W / 2 - D / 2, dx = R * Math.sin(A), dy = 29 + R * (1 - Math.cos(A));
+  const i = PHOTO_REW.indexOf(r), prev = PHOTO_REW[(i - 1 + PHOTO_REW.length) % PHOTO_REW.length], next = PHOTO_REW[(i + 1) % PHOTO_REW.length];
+  const card = (rw, x, y, s, d, front) => `<article class="hd-gc${front ? ' is-front' : ''}" style="--d:${d};transform:translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s});z-index:${front ? 10 : 5}"><img src="${rw.img}" alt="">${front ? mark(Math.floor(pct), have, rw.pts) : ''}</article>`;
+  return `<div class="hd hd--i hd-mark--a" style="width:${W}px;max-width:none;flex:none"><div class="hd-ci" style="position:relative;height:${info ? 290 : 272}px;cursor:auto">`
+    + (ring ? `<span class="hd-ci__ring" aria-hidden="true"><svg viewBox="0 0 271 271"><circle cx="135.5" cy="135.5" r="135" class="t"/><circle cx="135.5" cy="135.5" r="135" class="a" stroke-dasharray="848.2" stroke-dashoffset="${(848.2 * (1 - pct / 100)).toFixed(1)}"/></svg></span>` : '')
+    + card(r, x0, 29, 1, 0, true) + (sides ? card(prev, x0 - dx, dy, 0.92, 1) + card(next, x0 + dx, dy, 0.92, 1) : '') + '</div>'
+    + (info ? `<div class="hd-gi" style="margin:4px 27px 0"><div class="hd-gi__in"><span class="hd-gi__t"><small>${r.cat}</small><b>${r.name}</b></span><span class="hd-gi__p"><span class="hd-gi__pts"><b>${fmt(have)}</b> / ${fmt(r.pts)} pkt</span><span class="hd-gi__bar"><i style="width:${pct}%"></i></span><small class="hd-gi__miss${miss <= 0 ? ' is-done' : ''}">${miss <= 0 ? 'Możesz odebrać' : `Brakuje ${fmt(miss)} pkt`}</small></span></div></div>` : '')
+    + '</div>';
+}
+const rewOpts = PHOTO_REW.map((r) => [r.id, r.name]);
+function chip(c, on, n) { return `<button class="cat-chip${on ? ' is-on' : ''}${n ? ' has-n' : ''}" type="button">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c || 'Wszystkie'}<i class="cat-chip__n">${n || ''}</i></button>`; }
+function tile(r, sel) { return `<button class="gt${sel ? ' is-selected' : ''}" type="button" aria-pressed="${!!sel}" data-cat="${r.cat}" style="--rot:-8deg"><span class="gt__img">${r.img ? `<img src="${r.img}" alt="">` : `<span class="gt__ic">${CAT_IC[r.cat]}</span>`}<span class="gt__add">${G_PLUS}${G_TICK}</span></span><span class="gt__pts"><b>${r.pts.toLocaleString('pl-PL')}</b> pkt</span><b class="gt__name">${r.name}</b><small>${r.desc || r.cat}</small></button>`; }
 
-  // spacing
-  $('#spacing').innerHTML = [1, 2, 3, 4, 5, 6, 8, 10, 12].map((s) => `<div class="sp"><span>--space-${s}</span><span>${css.getPropertyValue('--space-' + s).trim()}</span><i style="width:var(--space-${s})"></i></div>`).join('');
+// ---------- the components ----------
+// each: id, name, group, short, lead, uses, stage(p), props, render(p), mount(el, p, set), code(p), ex: [[title, note, p]], parts, rules, api
+const C = [
+  { id: 'przycisk', name: 'Przycisk', group: 'Formularze', short: 'Jedna główna akcja na ekran, obok drugorzędna z obrysem.', uses: ['Onboarding', 'Logowanie', 'Rejestracja', 'Pulpit'],
+    lead: 'Jedna główna akcja na ekran. Na jasnych ekranach główny przycisk jest czarny, na ciemnych kremowy; drugorzędny ma obrys, a link zostaje na akcje poboczne.',
+    stage: (p) => p.tlo,
+    props: [{ k: 'wariant', l: 'Wariant', t: 'seg', o: [['dark', 'Czarny'], ['primary', 'Kremowy'], ['secondary', 'Obrys'], ['link', 'Link']], d: 'dark' },
+      { k: 'tlo', l: 'Tło', t: 'seg', o: [['light', 'Jasne'], ['dark', 'Ciemne']], d: 'light' },
+      { k: 'rozmiar', l: 'Rozmiar', t: 'seg', o: [['md', 'Zwykły'], ['sm', 'Mały']], d: 'md', show: (p) => p.wariant !== 'link' },
+      { k: 'tekst', l: 'Tekst', t: 'text', d: 'Zaloguj się' },
+      { k: 'stan', l: 'Stan', t: 'seg', o: [['idle', 'Zwykły'], ['busy', 'Czeka'], ['off', 'Wyłączony']], d: 'idle', show: (p) => p.wariant !== 'link' },
+      { k: 'pelny', l: 'Cała szerokość', t: 'toggle', d: true, show: (p) => p.wariant !== 'link' && p.rozmiar !== 'sm' }],
+    onProp: (k, v, p) => { if (k === 'wariant' && v === 'primary') p.tlo = 'dark'; if (k === 'wariant' && v === 'dark') p.tlo = 'light'; },
+    render: (p) => p.wariant === 'link' ? `<button class="lg-link" type="button">${esc(p.tekst)}</button>`
+      : `<div style="width:340px;max-width:100%;display:flex;justify-content:center"><button class="btn btn--${p.wariant}${p.rozmiar === 'sm' ? ' btn--sm' : ''}${p.stan === 'busy' ? ' is-busy' : ''}" type="button"${p.stan === 'off' ? ' disabled' : ''}${p.stan === 'busy' ? ' aria-busy="true"' : ''} style="${p.pelny && p.rozmiar !== 'sm' ? 'width:100%' : 'width:auto'}">${esc(p.tekst)}</button></div>`,
+    code: (p) => p.wariant === 'link' ? `<button class="lg-link" type="button">${p.tekst}</button>` : `<button class="btn btn--${p.wariant}${p.rozmiar === 'sm' ? ' btn--sm' : ''}" type="button">${p.tekst}</button>${p.stan === 'busy' ? '\nbusy(btn, true)   // js/ui.js' : ''}`,
+    ex: [['Główny na jasnym', 'btn--dark', { wariant: 'dark', tlo: 'light', tekst: 'Zaloguj się' }], ['Drugorzędny', 'btn--secondary', { wariant: 'secondary', tlo: 'light', tekst: 'Nie teraz' }],
+      ['Mały drugorzędny', 'Akcje poboczne w sekcjach', { wariant: 'secondary', rozmiar: 'sm', tlo: 'light', tekst: 'Zobacz wszystkich Partnerów' }], ['Link', 'lg-link', { wariant: 'link', tlo: 'light', tekst: 'Nie pamiętasz hasła?' }],
+      ['Główny na ciemnym', 'Onboarding', { wariant: 'primary', tlo: 'dark', tekst: 'Dołącz do programu' }], ['Drugorzędny na ciemnym', 'Onboarding', { wariant: 'secondary', tlo: 'dark', tekst: 'Zaloguj się' }]],
+    parts: [['Kontener', 'Pigułka na całą szerokość ekranu; mały jest niższy i dopasowany do tekstu.'], ['Etykieta', 'Czasownik, który mówi, co się stanie: „Zaloguj się”, nie „Dalej”.'], ['Stan oczekiwania', 'Kropki zamiast tekstu, przycisk się nie kurczy.']],
+    rules: { do: ['Jeden główny przycisk na ekranie.', 'Główny na dole ekranu, w zasięgu kciuka.', 'Drugorzędny pod głównym, nigdy obok.'], dont: ['Dwa główne przyciski obok siebie.', 'Kremowy główny na jasnym tle (znika).', 'Pomarańczowe tło przycisku: pomarańcz zostaje dla postępu i wyboru.'] },
+    api: [['btn--dark', 'Główny na jasnych ekranach'], ['btn--primary', 'Główny na ciemnych ekranach'], ['btn--secondary', 'Drugorzędny, z obrysem'], ['btn--sm', 'Mały, dla akcji w sekcjach'], ['lg-link', 'Link tekstowy'], ['busy(btn, on)', 'Stan oczekiwania (js/ui.js)']] },
 
-  // fields: the one look the app uses (white, outlined), in its states
-  const group = (title, html) => `<div style="display:grid;gap:12px;align-content:start"><h3>${title}</h3>${html}</div>`;
-  const box = $('#forms');
-  box.innerHTML = `<div class="dsx-grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 24px">
-    ${group('Numer karty', `<div data-s="card-live">${field({ f: 'a', label: 'Numer karty', kind: 'card' })}</div><div data-s="card-filled">${field({ f: 'b', label: 'Numer karty', kind: 'card' })}</div><div data-s="card-error">${field({ f: 'c', label: 'Numer karty', kind: 'card' })}</div>`)}
-    ${group('Data, e-mail, hasło', `<div data-s="date">${field({ f: 'd', label: 'Data urodzenia', kind: 'date' })}</div><div data-s="mail">${field({ f: 'e', label: 'E-mail', kind: 'email' })}</div><div data-s="pass">${field({ f: 'g', label: 'Hasło', kind: 'password' })}</div>`)}
-  </div>`;
-  const S = (k) => $(`[data-s="${k}"]`, box), inp = (k) => $('.lg-in', S(k));
-  bindMasked(inp('card-live'), 16, fmtCard, (d) => S('card-live').firstElementChild.classList.toggle('has-mark', /^[25]/.test(d))); inp('card-live').placeholder = 'Wpisz numer, żeby zobaczyć maskę';
-  const filled = S('card-filled').firstElementChild; inp('card-filled').value = '5555 5555 5555 4444'; filled.classList.add('has-mark'); const sc = $('[data-act="scan"]', filled); if (sc) sc.hidden = true;
-  inp('card-error').value = '5555 5555 5555 4443'; fieldMsg(S('card-error').firstElementChild, 'To nie wygląda na numer karty. Sprawdź cyfry albo zeskanuj kartę.'); const se = $('[data-act="scan"]', S('card-error')); if (se) se.hidden = true;
-  bindMasked(inp('date'), 8, fmtDate, () => {}); inp('mail').value = 'nazwa@poczta.pl'; inp('pass').value = 'haslo-demo-2026'; bindShowPass(S('pass').firstElementChild).view();
+  { id: 'pole', name: 'Pole tekstowe', group: 'Formularze', short: 'Białe pole z obrysem i etykietą nad nim; maski dla karty i daty.', uses: ['Logowanie', 'Rejestracja'],
+    lead: 'Jeden wygląd pola w całej aplikacji: białe, z obrysem, etykieta nad polem. Numer karty i data mają maski, hasło przycisk „Pokaż”, a błąd pojawia się pod polem.',
+    stage: () => 'light',
+    props: [{ k: 'rodzaj', l: 'Rodzaj', t: 'seg', o: [['card', 'Karta'], ['date', 'Data'], ['email', 'E-mail'], ['password', 'Hasło']], d: 'card' },
+      { k: 'etykieta', l: 'Etykieta', t: 'text', d: 'Numer karty' },
+      { k: 'stan', l: 'Stan', t: 'seg', o: [['empty', 'Puste'], ['filled', 'Wypełnione'], ['error', 'Błąd']], d: 'empty' },
+      { k: 'blad', l: 'Błąd', t: 'text', d: '', ph: 'Domyślny dla rodzaju', show: (p) => p.stan === 'error' }],
+    onProp: (k, v, p) => { if (k === 'rodzaj') p.etykieta = { card: 'Numer karty', date: 'Data urodzenia', email: 'E-mail', password: 'Hasło' }[v]; },
+    render: (p) => `<div class="fv-outline" style="width:340px;max-width:100%">${field({ f: 'pg', label: esc(p.etykieta), kind: p.rodzaj })}</div>`,
+    mount(el, p) { const f = $('.lg-field', el), inp = $('.lg-in', f), sc = $('[data-act="scan"]', f);
+      const V = { card: ['5555 5555 5555 4444', '5555 5555 5555 4443', 'To nie wygląda na numer karty. Sprawdź cyfry albo zeskanuj kartę.'], date: ['15 / 06 / 1990', '31 / 02 / 1990', 'Taka data nie istnieje. Sprawdź dzień i miesiąc.'], email: ['nazwa@poczta.pl', 'nazwa@poczta', 'Brakuje końcówki adresu, np. .pl'], password: ['haslo-demo-2026', '', 'Wpisz hasło.'] }[p.rodzaj];
+      if (p.rodzaj === 'card') bindMasked(inp, 16, fmtCard, (d) => f.classList.toggle('has-mark', /^[25]/.test(d)));
+      if (p.rodzaj === 'date') bindMasked(inp, 8, fmtDate, () => {});
+      if (p.rodzaj === 'password') bindShowPass(f);
+      if (p.stan !== 'empty') { inp.value = p.stan === 'filled' ? V[0] : V[1]; if (sc && inp.value) sc.hidden = true; if (p.rodzaj === 'card' && inp.value) f.classList.add('has-mark'); }
+      if (p.stan === 'error') fieldMsg(f, p.blad || V[2]); },
+    code: (p) => `field({ f: 'card', label: '${p.etykieta}', kind: '${p.rodzaj}' })${p.rodzaj === 'card' ? '\nbindMasked(input, 16, fmtCard, onChange)' : p.rodzaj === 'date' ? '\nbindMasked(input, 8, fmtDate, onChange)' : p.rodzaj === 'password' ? '\nbindShowPass(field)' : ''}${p.stan === 'error' ? `\nfieldMsg(field, '…')` : ''}`,
+    ex: [['Puste', 'Podpowiedź formatu w polu', { rodzaj: 'card', etykieta: 'Numer karty', stan: 'empty' }], ['Wypełnione', 'Sygnet przy rozpoznanej karcie', { rodzaj: 'card', etykieta: 'Numer karty', stan: 'filled' }],
+      ['Błąd', 'Czerwony obrys i komunikat pod polem', { rodzaj: 'card', etykieta: 'Numer karty', stan: 'error' }], ['Hasło', 'Przycisk „Pokaż”', { rodzaj: 'password', etykieta: 'Hasło', stan: 'filled' }]],
+    parts: [['Etykieta', 'Nad polem, zawsze widoczna, także po wpisaniu.'], ['Pole', 'Białe, z obrysem, promień 16 px; przy fokusie obrys ciemnieje.'], ['Akcja w polu', '„Skanuj” dla karty, „Wybierz” dla daty, „Pokaż” dla hasła.'], ['Komunikat', 'Pod polem: co jest nie tak i co zrobić.']],
+    rules: { do: ['Etykieta mówi, czego oczekujemy: „Numer karty”.', 'Błąd mówi, jak go naprawić.', 'Maska dla karty i daty, żeby nie trzeba było wpisywać spacji i ukośników.'], dont: ['Placeholder zamiast etykiety.', 'Błąd w banerze, gdy dotyczy jednego pola.', 'Wypełnianie pól za użytkownika.'] },
+    api: [['field({ f, label, kind })', 'Pole; kind: card, date, email, password'], ['fieldMsg(el, text)', 'Komunikat pod polem, pusty tekst go chowa'], ['bindMasked(inp, max, fmt, fn)', 'Maska dla karty (fmtCard) i daty (fmtDate)'], ['bindShowPass(el)', 'Przycisk „Pokaż” w haśle'], ['.fv-outline', 'Wygląd pola, na kontenerze ekranu']] },
 
-  // the card / e-mail switch (segment, variant A)
-  $('#switch').innerHTML = `<div style="max-width:360px">${modeSwitch('segment')}</div>`;
-  $$('#switch .lg-switch').forEach((sw) => $$('[data-mode]', sw).forEach((b) => b.addEventListener('click', () => syncSwitch(sw, b.dataset.mode))));
+  { id: 'przelacznik', name: 'Przełącznik', group: 'Formularze', short: 'Dwie połówki w pigułce: logowanie kartą albo e-mailem.', uses: ['Logowanie'],
+    lead: 'Przełącznik segmentowy na ekranie logowania: kartą i datą urodzenia albo e-mailem i hasłem. Wybrana połówka jest biała, przejście płynne. Kliknij połówkę.',
+    stage: () => 'light',
+    props: [{ k: 'tryb', l: 'Wybrane', t: 'seg', o: [['card', 'Karta'], ['mail', 'E-mail']], d: 'card' }],
+    render: () => `<div style="width:340px;max-width:100%">${modeSwitch('segment')}</div>`,
+    mount(el, p, set) { const sw = $('.lg-switch', el); syncSwitch(sw, p.tryb); $$('[data-mode]', sw).forEach((b) => b.addEventListener('click', () => { syncSwitch(sw, b.dataset.mode); set({ tryb: b.dataset.mode }, true); })); },
+    code: (p) => `modeSwitch('segment')\nsyncSwitch(el, '${p.tryb}')`,
+    ex: [], parts: [['Tor', 'Szara pigułka na całą szerokość.'], ['Wybrana połówka', 'Biała, z cieniem, przesuwa się płynnie.'], ['Etykiety', 'Ikona i słowo: Karta, E-mail.']],
+    rules: { do: ['Tylko dla dwóch równorzędnych sposobów.', 'Wybór od razu zmienia pola pod spodem.'], dont: ['Więcej niż dwie opcje.', 'Przełącznik jako nawigacja między ekranami.'] },
+    api: [['modeSwitch(\'segment\')', 'Znaczniki przełącznika'], ['syncSwitch(el, mode)', 'Ustawia stronę: card albo mail']] },
 
-  // the e-mail code in its states, as on "Sprawdź pocztę"
-  const okTick = '<span class="code__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5L18.5 8"/></svg></span>';
-  $('#code').innerHTML = [['live', 'Wpisywanie (dotknij i wpisz)'], ['part', 'W trakcie'], ['bad', 'Kod nie pasuje'], ['good', 'Kod poprawny']]
-    .map(([k, t]) => group(t, `<div data-c="${k}" class="code-wrap">${otp({ kind: 'code', name: 'ds-code-' + k, label: 'Kod z e-maila' })}${okTick}</div>`)).join('');
-  const slots = (k) => $$('.lg-code__slot', $(`[data-c="${k}"]`));
-  const live = $('[data-c="live"] .lg-otp'); const paint = () => renderSlots(slots('live'), live.value.replace(/\D/g, '').slice(0, 6), document.activeElement === live);
-  ['input', 'focus', 'blur'].forEach((e) => live.addEventListener(e, paint)); paint();
-  renderSlots(slots('part'), '482', true); renderSlots(slots('bad'), '', false); $('[data-c="bad"] .lg-code').classList.add('is-bad');
-  renderSlots(slots('good'), '482913', false); $('[data-c="good"] .lg-code').classList.add('is-good'); $('[data-c="good"]').classList.add('is-good');
+  { id: 'kod', name: 'Kod z e-maila', group: 'Formularze', short: 'Sześć pól na kod: wpisywanie, błąd i poprawny kod.', uses: ['Logowanie'],
+    lead: 'Sześć cyfr w dwóch grupach. Kursor pokazuje, gdzie wpisać kolejną cyfrę, błędny kod zapala się na czerwono, poprawny na pomarańczowo z fajką.',
+    stage: () => 'light',
+    props: [{ k: 'stan', l: 'Stan', t: 'seg', o: [['live', 'Wpisywanie'], ['part', 'W trakcie'], ['bad', 'Błąd'], ['good', 'Poprawny']], d: 'live' },
+      { k: 'cyfry', l: 'Cyfry', t: 'text', d: '482913', show: (p) => p.stan !== 'live' }],
+    render: () => `<div class="code-wrap" style="width:340px;max-width:100%;margin:0">${otp({ kind: 'code', name: 'pg-code', label: 'Kod z e-maila' })}${okTick}</div>`,
+    mount(el, p) { const slots = $$('.lg-code__slot', el), code = $('.lg-code', el), d = String(p.cyfry || '').replace(/\D/g, '').slice(0, 6);
+      if (p.stan === 'live') { const inp = $('.lg-otp', el), paint = () => renderSlots(slots, inp.value.replace(/\D/g, '').slice(0, 6), document.activeElement === inp); ['input', 'focus', 'blur'].forEach((e) => inp.addEventListener(e, paint)); paint(); return; }
+      if (p.stan === 'part') renderSlots(slots, d.slice(0, 3), true);
+      if (p.stan === 'bad') { renderSlots(slots, d, false); code.classList.add('is-bad'); }
+      if (p.stan === 'good') { renderSlots(slots, d, false); code.classList.add('is-good'); $('.code-wrap', el).classList.add('is-good'); } },
+    code: () => `<div class="code-wrap">\n  \${otp({ kind: 'code', name: 'code', label: 'Kod z e-maila' })}\n  <span class="code__ok">…</span>\n</div>\nrenderSlots(slots, value, focused)`,
+    ex: [['Wpisywanie', 'Dotknij i wpisz', { stan: 'live' }], ['W trakcie', 'Kursor na czwartym polu', { stan: 'part' }], ['Błąd', 'Kod nie pasuje', { stan: 'bad' }], ['Poprawny', 'Fajka przy polu', { stan: 'good' }]],
+    parts: [['Pola', 'Dwie grupy po trzy cyfry, czytelne jak w SMS-ie.'], ['Kursor', 'Miga w polu, w którym pojawi się następna cyfra.'], ['Fajka', 'Przy poprawnym kodzie, zanim ekran przejdzie dalej.']],
+    rules: { do: ['Jedno ukryte pole pod spodem: działa wklejanie i podpowiedź kodu z poczty.', 'Po błędzie czyścimy pola i zostawiamy fokus.'], dont: ['Sześć osobnych pól, między którymi skacze fokus.', 'Przycisk „Dalej” przy pełnym kodzie: sprawdzamy od razu.'] },
+    api: [['otp({ kind: \'code\', name, label })', 'Znaczniki pól'], ['renderSlots(slots, value, focused)', 'Rysuje cyfry i kursor'], ['.lg-code.is-bad / .is-good', 'Stany błędu i poprawnego kodu']] },
 
-  // the PIN exactly as "Ustaw PIN": dots in brand orange and the app's own keypad (two digits typed)
-  $('#pin').innerHTML = `<div class="pin"><h1 class="sheet__title">Ustaw PIN aplikacji</h1><p class="sheet__lead">Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.</p>
-    <div class="pin__dots" role="status" aria-label="Wpisane cyfry: 2 z 4"><span class="is-on"></span><span class="is-on"></span><span></span><span></span></div>
-    <p class="pin__hint">Bez powtórzeń i ciągów, jak 1111 czy 1234.</p></div>
-    <div class="pin__pad" role="group" aria-label="Klawiatura PIN" style="margin-top:18px">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => `<button class="pin__key" type="button">${d}</button>`).join('')}<span class="pin__key pin__key--blank" aria-hidden="true"></span><button class="pin__key" type="button">0</button><button class="pin__key pin__key--del" type="button" aria-label="Usuń"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10a2 2 0 012 2v10a2 2 0 01-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button></div>`;
+  { id: 'pin', name: 'PIN', group: 'Formularze', short: 'Cztery kropki w kolorze marki i własna klawiatura.', uses: ['Logowanie'],
+    lead: 'PIN aplikacji tak, jak w aplikacjach bankowych: duże kropki w pomarańczu marki i własna, okrągła klawiatura. Klawiatura w playgroundzie działa.',
+    stage: () => 'white',
+    props: [{ k: 'n', l: 'Wpisane', t: 'range', min: 0, max: 4, step: 1, d: 2, show: (p) => p.stan === 'idle' },
+      { k: 'stan', l: 'Stan', t: 'seg', o: [['idle', 'Wpisywanie'], ['bad', 'Błąd'], ['ok', 'Gotowe']], d: 'idle' }],
+    render: (p) => { const n = p.stan === 'idle' ? +p.n : 4;
+      return `<div style="width:340px;max-width:100%;text-align:center"><div class="pin"><h1 class="sheet__title" style="font-size:24px">Ustaw PIN aplikacji</h1><p class="sheet__lead">Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.</p>
+        <div class="pin__dots${p.stan === 'bad' ? ' is-bad' : p.stan === 'ok' ? ' is-ok' : ''}" role="status" aria-label="Wpisane cyfry: ${n} z 4">${[0, 1, 2, 3].map((i) => `<span class="${i < n ? 'is-set' : i === n && p.stan === 'idle' ? 'is-cur' : ''}"></span>`).join('')}<span class="pin__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5L18.5 8"/></svg></span></div>
+        <div class="lg-msg lg-msg--c${p.stan === 'bad' ? ' is-on' : ''}"><p>${p.stan === 'bad' ? 'PIN-y się różnią. Wpisz go jeszcze raz.' : ''}</p></div>
+        <p class="pin__hint"${p.stan === 'bad' ? ' hidden' : ''}>Bez powtórzeń i ciągów, jak 1111 czy 1234.</p></div>
+        <div class="pin__pad" role="group" aria-label="Klawiatura PIN" style="margin-top:14px">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => `<button class="pin__key" type="button" data-k="${d}">${d}</button>`).join('')}<span class="pin__key pin__key--blank" aria-hidden="true"></span><button class="pin__key" type="button" data-k="0">0</button><button class="pin__key pin__key--del" type="button" data-k="del" aria-label="Usuń"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10a2 2 0 012 2v10a2 2 0 01-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button></div></div>`; },
+    mount(el, p, set) { $$('.pin__key[data-k]', el).forEach((k) => k.addEventListener('click', () => { const n = p.stan === 'idle' ? +p.n : 0;
+      if (k.dataset.k === 'del') set({ stan: 'idle', n: Math.max(0, n - 1) }); else if (n >= 3) set({ stan: 'ok', n: 4 }); else set({ stan: 'idle', n: n + 1 }); })); },
+    code: () => `<div class="pin__dots">\n  <span class="is-set"></span> … <span class="pin__ok">…</span>\n</div>\n<div class="pin__pad"><button class="pin__key" data-k="1">1</button> …</div>`,
+    ex: [['Pusty', 'Kursor na pierwszej kropce', { stan: 'idle', n: 0 }], ['Błąd', 'Kropki na czerwono, komunikat', { stan: 'bad' }], ['Gotowe', 'Kropki znikają, zostaje fajka', { stan: 'ok' }]],
+    parts: [['Kropki', 'Cztery; wpisana wypełnia się pomarańczem.'], ['Kursor', 'Pomarańczowy obrys kropki, na którą czekamy.'], ['Klawiatura', 'Okrągłe klawisze 76 px, kasowanie w prawym dolnym rogu.'], ['Podpowiedź', 'Jakie PIN-y odrzucamy, zanim ktoś je wpisze.']],
+    rules: { do: ['Własna klawiatura: duże cele, bez systemowej klawiatury.', 'Podpowiedź o słabych PIN-ach przed wpisaniem.'], dont: ['Pola tekstowe na PIN (to nie jest kod z e-maila).', 'Pokazywanie cyfr bez prośby użytkownika.'] },
+    api: [['.pin__dots > span.is-set', 'Wpisana cyfra'], ['.pin__dots.is-bad / .is-ok', 'Błąd, gotowe'], ['.pin__pad / .pin__key', 'Klawiatura']] },
 
-  // sheets and system pieces, live in phone-sized frames
-  const ph = (t, html, cls = '') => `<div style="display:grid;gap:10px"><h3 style="margin:0;font:700 12px/1 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:#8C8781">${t}</h3><div class="dsx-ph ${cls}" data-p="${t}">${html}</div></div>`;
-  $('#sheets').innerHTML = ph('Wybór daty', wheelSheet()) + ph('Arkusz wyboru', choiceSheet({ title: 'Jak chcesz logować się następnym razem?', sub: 'Bez karty, daty i kodu z e-maila.', cta: 'Włącz Face ID', skip: 'Nie teraz',
-      options: [{ id: 'face', icon: IC.face, title: 'Face ID', sub: 'Najszybciej' }, { id: 'pin', icon: IC.pin, title: 'PIN aplikacji', sub: '4 cyfry, gdy wolisz bez twarzy' }] }))
-    + ph('Alert systemowy', alertBox({ title: 'Czy zezwolić aplikacji „Bezcenne Chwile” na używanie Face ID?', body: 'Logujesz się jednym spojrzeniem, bez karty i daty.' }), 'dsx-ph--white')
-    + ph('Face ID (dotknij)', hud(), 'dsx-ph--white') + ph('Powiadomienie z kodem', note(), 'dsx-ph--white');
-  const P = (t) => $(`[data-p="${t}"]`);
-  try { const wheel = $('.lg-wheel', P('Wybór daty')); const wc = createWheel(wheel, { onClose: () => setTimeout(() => wc.open(), 700) }); wc.open(); } catch (e) { console.warn(e); }
-  try { const ch = $('.lg-sheet', P('Arkusz wyboru')); ch.classList.add('is-open'); dragSheet(ch, $('.lg-sheet__in', ch), () => { ch.classList.remove('is-open'); setTimeout(() => ch.classList.add('is-open'), 700); }); bindChoice(ch); } catch (e) { console.warn(e); }
-  try { $('.ios-alert', P('Alert systemowy')).classList.add('is-on'); } catch (e) { console.warn(e); }
-  try { const h = $('.ios-hud', P('Face ID (dotknij)')); h.classList.add('is-on'); P('Face ID (dotknij)').addEventListener('click', () => runHud(h, () => h.classList.add('is-on'))); } catch (e) { console.warn(e); }
-  try { const n = bindNote($('.ios-note', P('Powiadomienie z kodem')), { onTap: () => setTimeout(() => n.show('Twój kod logowania: 482 913. Nie podawaj go nikomu.', 0), 600) }); n.show('Twój kod logowania: 482 913. Nie podawaj go nikomu.', 0); } catch (e) { console.warn(e); }
+  { id: 'data', name: 'Wybór daty', group: 'Systemowe', short: 'Arkusz z kołami dnia, miesiąca i roku.', uses: ['Logowanie'],
+    lead: 'Data urodzenia wybierana kółkiem, jak w iOS: arkusz od dołu, trzy koła i przycisk. Arkusz da się zamknąć ruchem w dół; wraca po chwili.',
+    stage: () => 'phone',
+    props: [{ k: 'tytul', l: 'Tytuł', t: 'text', d: 'Data urodzenia' }, { k: 'opis', l: 'Opis', t: 'text', d: 'Sprawdzimy ją razem z numerem karty.' }],
+    render: (p) => phone(wheelSheet(esc(p.tytul), esc(p.opis))),
+    mount(el) { try { const w = $('.lg-wheel', el), wc = createWheel(w, { onClose: () => setTimeout(() => wc.open(), 700), onDone: () => setTimeout(() => wc.open(), 700) }); wc.open(); } catch (e) { console.warn(e); } },
+    code: (p) => `wheelSheet('${p.tytul}', '${p.opis}')\nconst wc = createWheel(el, { onDone, onClose }); wc.open()`,
+    ex: [], parts: [['Uchwyt', 'Pasek u góry: arkusz zamyka się ruchem w dół.'], ['Nagłówek', 'Tytuł, opis i „Anuluj”.'], ['Koła', 'Dzień, miesiąc słownie, rok; zaznaczenie na szarym pasku.'], ['Przycisk', 'Zatwierdza datę.']],
+    rules: { do: ['Miesiąc słownie, żeby nie pomylić kolejności.', 'Domyślny rok w środku zakresu dorosłych.'], dont: ['Kalendarz miesięczny do daty urodzenia.'] },
+    api: [['wheelSheet(title, sub)', 'Znaczniki arkusza'], ['createWheel(el, { onDone, onClose })', 'Koła i gest zamknięcia; zwraca { open }']] },
 
-  // choosing goals: chips and tiles from step 3
-  $('#chips').innerHTML = ['Wszystkie', ...CATS.slice(0, 3)].map((c, i) => `<button class="cat-chip${i ? '' : ' is-on'}${i === 1 ? ' has-n' : ''}" type="button">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n">${i === 1 ? 1 : ''}</i></button>`).join('');
-  const P_ = '<svg class="p" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>', T_ = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>';
-  $('#tiles').innerHTML = REWARDS.slice(0, 2).map((r, i) => `<button class="gt${i ? '' : ' is-selected'}" type="button" data-cat="${r.cat}"><span class="gt__img"><img src="${r.img}" alt=""><span class="gt__add">${P_}${T_}</span></span><span class="gt__pts"><b>${fmt(r.pts)}</b> pkt</span><b class="gt__name">${r.name}</b><small>${i ? r.desc : 'W Twoich celach'}</small></button>`).join('');
-  $$('#tiles .gt').forEach((t) => t.addEventListener('click', () => t.classList.toggle('is-selected')));
+  { id: 'arkusz', name: 'Arkusz wyboru', group: 'Systemowe', short: 'Arkusz od dołu z dwiema opcjami do wyboru.', uses: ['Logowanie'],
+    lead: 'Arkusz od dołu z kafelkami opcji: jedna jest zawsze wybrana, jej ikona porusza się raz po wyborze. Na dole akcja i „Nie teraz”.',
+    stage: () => 'phone',
+    props: [{ k: 'tytul', l: 'Tytuł', t: 'text', d: 'Jak chcesz logować się następnym razem?' }, { k: 'opis', l: 'Opis', t: 'text', d: 'Bez karty, daty i kodu z e-maila.' }, { k: 'cta', l: 'Przycisk', t: 'text', d: 'Włącz Face ID' }],
+    render: (p) => phone(choiceSheet({ title: esc(p.tytul), sub: esc(p.opis), cta: esc(p.cta), skip: 'Nie teraz', options: [{ id: 'face', icon: IC.face, title: 'Face ID', sub: 'Najszybciej' }, { id: 'pin', icon: IC.pin, title: 'PIN aplikacji', sub: '4 cyfry, gdy wolisz bez twarzy' }] })),
+    mount(el) { try { const s = $('.lg-sheet', el); s.classList.add('is-open'); dragSheet(s, $('.lg-sheet__in', s), () => { s.classList.remove('is-open'); setTimeout(() => s.classList.add('is-open'), 700); }); bindChoice(s); } catch (e) { console.warn(e); } },
+    code: () => `choiceSheet({ title, sub, cta, skip, options: [{ id, icon, title, sub }] })\nbindChoice(sheet, onPick)\ndragSheet(sheet, panel, onClose)`,
+    ex: [], parts: [['Uchwyt', 'Zamknięcie ruchem w dół.'], ['Tytuł i opis', 'Pytanie i korzyść.'], ['Opcje', 'Kafelki z ikoną, wybrana ma pomarańczowy obrys.'], ['Akcje', 'Główna i „Nie teraz”, zawsze dostępne.']],
+    rules: { do: ['Jedna opcja wybrana od początku.', 'Zawsze droga wyjścia: „Nie teraz”.'], dont: ['Więcej niż trzy opcje w arkuszu.'] },
+    api: [['choiceSheet({ … })', 'Znaczniki arkusza'], ['bindChoice(root, onPick)', 'Wybór opcji'], ['dragSheet(root, panel, onClose)', 'Gest zamknięcia']] },
 
-  // the dashboard's wheel, still: the front goal with its ring, a neighbour on each side
-  const kino = REWARDS.find((r) => r.id === 'pociag');
-  const mark = (pct, done) => `<b class="hd-gc__pct${done ? ' is-done' : ''}" style="--p:${pct}%"><i class="hd-gc__fill"></i><span class="hd-gc__tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="hd-gc__num">${pct}%</span><span class="hd-gc__done">Gotowe</span></b>`;
-  $('#wheel').innerHTML = `<div style="padding:26px 0 20px"><div class="hd-ci" style="height:290px;cursor:auto">
-      <span class="hd-ci__ring" aria-hidden="true"><svg viewBox="0 0 271 271"><circle cx="135.5" cy="135.5" r="135" class="t"/><circle cx="135.5" cy="135.5" r="135" class="a" stroke-dasharray="848.2" stroke-dashoffset="${(848.2 * 0.23).toFixed(1)}"/></svg></span>
-      <article class="hd-gc is-front" style="transform:translate3d(88.5px,29px,0);z-index:10"><img src="${kino.img}" alt="">${mark(77)}</article>
-      <article class="hd-gc" style="--d:1;transform:translate3d(-166px,73px,0) scale(.92);z-index:5"><img src="assets/rewards/kino2d.jpg" alt=""></article>
-      <article class="hd-gc" style="--d:1;transform:translate3d(343px,73px,0) scale(.92);z-index:5"><img src="assets/rewards/nocleg.jpg" alt=""></article></div>
-    <div class="hd-gi" style="margin:0 27px"><div class="hd-gi__in"><span class="hd-gi__t"><small>Podróże</small><b>Bilet kolejowy</b></span><span class="hd-gi__p"><span class="hd-gi__pts"><b>1240</b> / 1600 pkt</span><span class="hd-gi__bar"><i style="width:77%"></i></span><small class="hd-gi__miss">Brakuje 360 pkt</small></span></div></div></div>`;
-  $('#wheel').style.position = 'relative'; $('#wheel').style.overflow = 'hidden';
+  { id: 'alert', name: 'Alert systemowy', group: 'Systemowe', short: 'Pytanie systemu o zgodę, jak w iOS.', uses: ['Logowanie'],
+    lead: 'Alert w stylu iOS, którym system pyta o zgodę na Face ID. W prototypie rysujemy go sami, żeby ścieżka była kompletna.',
+    stage: () => 'phone',
+    props: [{ k: 'tytul', l: 'Tytuł', t: 'text', d: 'Czy zezwolić aplikacji „Bezcenne Chwile” na używanie Face ID?' }, { k: 'tresc', l: 'Treść', t: 'text', d: 'Logujesz się jednym spojrzeniem, bez karty i daty.' },
+      { k: 'no', l: 'Odmowa', t: 'text', d: 'Nie pozwalaj' }, { k: 'ok', l: 'Zgoda', t: 'text', d: 'OK' }],
+    render: (p) => phone(alertBox({ title: esc(p.tytul), body: esc(p.tresc), no: esc(p.no), ok: esc(p.ok) }), true),
+    mount(el) { $('.ios-alert', el).classList.add('is-on'); },
+    code: (p) => `alertBox({ title: '…', body: '…', no: '${p.no}', ok: '${p.ok}' })\nel.classList.add('is-on')`,
+    ex: [], parts: [['Tło', 'Przyciemnia ekran.'], ['Treść', 'Pytanie systemu i powód z aplikacji.'], ['Przyciski', 'Odmowa po lewej, zgoda po prawej.']],
+    rules: { do: ['Powód napisany przez nas: po co nam ta zgoda.'], dont: ['Własne alerty udające systemowe w produkcji.'] },
+    api: [['alertBox({ title, body, no, ok })', 'Znaczniki'], ['.ios-alert.is-on', 'Pokazany']] },
 
-  // progress marks: in progress and reached, on a photo
-  $('#marks').innerHTML = [[31, false, 'nocleg'], [77, false, 'pociag'], [100, true, 'kino2d']].map(([p, d, img]) => `<div class="hd-gc" style="position:relative;flex:none;width:240px;height:130px"><img src="assets/rewards/${img}.jpg" alt="" style="border-radius:999px;width:100%;height:100%;object-fit:cover">${mark(p, d)}</div>`).join('');
+  { id: 'faceid', name: 'Face ID', group: 'Systemowe', short: 'Potwierdzenie twarzą: ikona, skan i fajka.', uses: ['Logowanie'],
+    lead: 'Okienko Face ID: ikona twarzy, krótki skan i fajka. Dotknij telefonu albo przycisku, żeby odtworzyć.',
+    stage: () => 'phone',
+    props: [{ k: 'etykieta', l: 'Etykieta', t: 'text', d: 'Face ID' }, { k: '_run', l: 'Odtwórz skan', t: 'action', run: (el) => { const h = $('.ios-hud', el); runHud(h, () => h.classList.add('is-on')); } }],
+    render: (p) => phone(hud(esc(p.etykieta)), true),
+    mount(el) { const h = $('.ios-hud', el); h.classList.add('is-on'); $('.phone', el).addEventListener('click', () => runHud(h, () => h.classList.add('is-on'))); },
+    code: (p) => `hud('${p.etykieta}')\nrunHud(el, done)`,
+    ex: [], parts: [['Okienko', 'Zaokrąglony kwadrat na środku ekranu.'], ['Ikona', 'Narożniki twarzy, potem fajka.'], ['Etykieta', 'Nazwa metody.']],
+    rules: { do: ['Krótko: skan i od razu dalej.'], dont: ['Własny tekst w okienku systemu.'] },
+    api: [['hud(label)', 'Znaczniki'], ['runHud(el, done)', 'Odtwarza skan']] },
 
-  // the drawer's sections
-  const CHEV = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
-  $('#sections').innerHTML = `
-    <section class="hd-sec hd-fastgrey"><div class="hd-head"><b>Zbieraj szybciej</b><button type="button" class="hd-link">Wszystkie</button></div><div class="hd-rows">
-      <button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/kawa.jpg" alt=""></span><span class="hd-row__t"><b>Kawiarnia na Rynku</b><small>2 pkt za każde 5 zł · 300 m stąd</small></span>${CHEV}</button>
-      <button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/kino2d.jpg" alt=""><i>×2</i></span><span class="hd-row__t"><b>Punkty ×2 w Kinie Partnera</b><small>Do niedzieli · przybliża: Bilet do kina 2D</small></span>${CHEV}</button></div></section>
-    <article class="hd-promo"><span class="hd-promo__tag">Tylko w promocji piątek lub weekend</span><b>Zgarnij voucher na kolejne zakupy</b><button type="button" class="hd-promo__go">Sprawdź</button><span class="hd-promo__art" aria-hidden="true"><i class="hd-promo__disc"></i><img src="assets/rewards/promo.jpg" alt=""></span></article>
-    <section class="hd-sec"><div class="hd-head"><b>Partnerzy</b></div><div class="hd-partners hd-partners--list">
-      <button type="button" class="hd-pl"><span class="hd-pl__logo"><img src="assets/partners/circle-k.svg" alt=""></span><span class="hd-pl__t"><b>Circle K</b><small>Stacje paliw</small></span><span class="hd-pl__rate"><b>+2 pkt</b><small>za każde 5 zł</small></span></button>
-      <button type="button" class="hd-pl"><span class="hd-pl__logo"><img src="assets/partners/douglas.svg" alt=""></span><span class="hd-pl__t"><b>Douglas</b><small>Perfumerie</small></span><span class="hd-pl__rate"><b>+2 pkt</b><small>za każde 5 zł</small></span></button></div>
-      <button type="button" class="btn btn--secondary btn--sm hd-all">Zobacz wszystkich Partnerów</button></section>
-    <section class="hd-sec"><div class="hd-head"><b>Jak działa program</b></div><ol class="hd-how hd-how--steps">
-      <li><span class="hd-how__n">1</span><span><b>Płać kartą u Partnerów</b><small>Kartą Mastercard zarejestrowaną w programie.</small></span></li>
-      <li><span class="hd-how__n">2</span><span><b>Zbieraj punkty</b><small>Dopisują się same, widzisz je tutaj.</small></span></li>
-      <li><span class="hd-how__n">3</span><span><b>Wymieniaj na nagrody</b><small>Wybierz cel i patrz, jak się do niego zbliżasz.</small></span></li></ol>
-      <button type="button" class="btn btn--secondary btn--sm hd-all">Zobacz zasady programu</button></section>`;
+  { id: 'powiadomienie', name: 'Powiadomienie', group: 'Systemowe', short: 'Powiadomienie z kodem logowania.', uses: ['Logowanie'],
+    lead: 'Powiadomienie poczty z kodem logowania, jak w iOS. Wjeżdża z góry; w aplikacji dotknięcie przenosi kod do pól.',
+    stage: () => 'phone',
+    props: [{ k: 'tresc', l: 'Treść', t: 'text', d: 'Twój kod logowania: 482 913. Nie podawaj go nikomu.' }, { k: '_run', l: 'Pokaż ponownie', t: 'action', run: (el, p) => { try { el._note.show(esc(p.tresc), 0); } catch (e) {} } }],
+    render: () => phone(note(), true),
+    mount(el, p) { try { const n = bindNote($('.ios-note', el), { onTap: () => setTimeout(() => n.show(esc(p.tresc), 0), 700) }); el._note = n; n.show(esc(p.tresc), 0); } catch (e) { console.warn(e); } },
+    code: (p) => `note({ app: 'POCZTA', title: 'Bezcenne Chwile' })\nbindNote(el, { onTap }).show('${p.tresc}', 0)`,
+    ex: [], parts: [['Ikona aplikacji', 'Poczta.'], ['Nadawca', 'Bezcenne Chwile.'], ['Treść', 'Kod w treści, żeby nie trzeba było otwierać poczty.']],
+    rules: { do: ['Kod w treści powiadomienia.'], dont: ['Link do logowania w mailu.'] },
+    api: [['note({ app, title })', 'Znaczniki'], ['bindNote(el, { onTap }).show(text, delay)', 'Pokazuje']] },
 
-  // the tab bar
-  const I = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  const TABS = [['Start', '<path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'], ['Nagrody', '<rect x="4" y="9" width="16" height="11" rx="1.8"/><path d="M3 9h18v-2.2A1.8 1.8 0 0 0 19.2 5H4.8A1.8 1.8 0 0 0 3 6.8zM12 5v15"/>'],
-    ['Partnerzy', '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'], ['Konto', '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>']];
-  $('#tabbar').innerHTML = TABS.map(([t, d], i) => `<span class="${i ? '' : 'is-on'}">${I(d)}${t}</span>`).join('');
+  { id: 'komunikat', name: 'Komunikat', group: 'Systemowe', short: 'Krótka informacja po akcji, sama znika.', uses: ['Logowanie', 'Pulpit'],
+    lead: 'Pigułka u góry ekranu po akcji: potwierdzenie z fajką, informacja z „i” albo ciemna wersja z marką dla ważnych chwil. W aplikacji znika sama.',
+    stage: () => 'phone',
+    props: [{ k: 'rodzaj', l: 'Rodzaj', t: 'seg', o: [['ok', 'Gotowe'], ['info', 'Info'], ['brand', 'Marka']], d: 'ok' }, { k: 'tekst', l: 'Tekst', t: 'text', d: 'Dodano do celów' }, { k: 'pod', l: 'Podpis', t: 'text', d: '', ph: 'Opcjonalny' },
+      { k: '_run', l: 'Pokaż ponownie', t: 'action', run: (el, p) => showToast($('.toast', el), esc(p.tekst), p.rodzaj, 600000, esc(p.pod)) }],
+    onProp: (k, v, p) => { if (k === 'rodzaj') Object.assign(p, v === 'brand' ? { tekst: 'Masz pierwszy cel', pod: 'Bilet kolejowy, 1600 pkt' } : v === 'info' ? { tekst: 'Kod wysłaliśmy ponownie', pod: '' } : { tekst: 'Dodano do celów', pod: '' }); },
+    render: () => phone('<div class="toast" role="status" aria-live="polite"></div>'),
+    mount(el, p) { requestAnimationFrame(() => showToast($('.toast', el), esc(p.tekst), p.rodzaj, 600000, esc(p.pod))); },
+    code: (p) => `showToast(el, '${p.tekst}', '${p.rodzaj}'${p.pod ? `, 2600, '${p.pod}'` : ''})`,
+    ex: [], parts: [['Ikona', 'Fajka, „i” albo gradient marki.'], ['Tekst', 'Jedno krótkie zdanie, opcjonalny podpis.']],
+    rules: { do: ['Krótko, w czasie przeszłym: „Dodano do celów”.'], dont: ['Błędy w komunikacie: błąd zostaje przy polu albo w banerze.'] },
+    api: [['showToast(el, msg, kind, ms, sub)', 'kind: ok, info, brand']] },
 
-  // the contents follow the reading: the section in view is marked
-  const links = new Map($$('.dsx-nav a[href^="#"]').map((a) => [a.getAttribute('href').slice(1), a]));
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { links.forEach((a) => a.classList.remove('is-on')); const a = links.get(e.target.id); if (a) a.classList.add('is-on'); } }), { rootMargin: '-20% 0px -70% 0px' });
-  $$('.dsx-sec').forEach((s) => io.observe(s));
+  { id: 'slajdy', name: 'Pasek slajdów', group: 'Onboarding i rejestracja', short: 'Odcinki postępu onboardingu, po 5 s na slajd.', uses: ['Onboarding'],
+    lead: 'Pasek nad slajdami onboardingu: każdy odcinek wypełnia się przez 5 sekund, dotknięcie przełącza slajd.',
+    stage: () => 'dark',
+    props: [{ k: 'liczba', l: 'Slajdy', t: 'range', min: 2, max: 5, step: 1, d: 3 }, { k: 'akt', l: 'Aktywny', t: 'range', min: 1, max: 5, step: 1, d: 2 }, { k: 'gra', l: 'Odtwarzaj', t: 'toggle', d: true }],
+    render: (p) => `<div class="stories" style="position:static;width:320px;max-width:100%">${Array.from({ length: +p.liczba }, (_, i) => `<span class="stories__bar"><i style="--p:${i < Math.min(p.akt, p.liczba) - 1 ? 1 : 0}"></i></span>`).join('')}</div>`,
+    mount(el, p, set) { const bars = $$('.stories__bar i', el), a = Math.min(+p.akt, +p.liczba) - 1; if (!p.gra) { bars[a].style.setProperty('--p', 0.45); return; }
+      const id = Math.random(); el._v = id; const t0 = performance.now();
+      const tick = (t) => { if (!el.isConnected || el._v !== id) return; const k = Math.min(1, (t - t0) / 5000); bars[a].style.setProperty('--p', k);
+        if (k >= 1) { set({ akt: a + 2 > p.liczba ? 1 : a + 2 }); return; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); },
+    code: () => `<div class="stories">\n  <span class="stories__bar"><i style="--p:1"></i></span> …\n</div>`,
+    ex: [], parts: [['Odcinek', 'Jeden na slajd, cienka linia.'], ['Wypełnienie', 'Rośnie od lewej przez 5 s.']],
+    rules: { do: ['Dotknięcie prawej strony: następny slajd, lewej: poprzedni.'], dont: ['Więcej niż pięć slajdów.'] },
+    api: [['.stories__bar i', 'Odcinek; --p od 0 do 1']] },
+
+  { id: 'chip', name: 'Chip kategorii', group: 'Onboarding i rejestracja', short: 'Filtr kategorii nagród z licznikiem wybranych.', uses: ['Rejestracja', 'Pulpit'],
+    lead: 'Chipy filtrują nagrody po kategorii. Wybrany jest czarny, a licznik mówi, ile celów z tej kategorii już wybrano.',
+    stage: () => 'light',
+    props: [{ k: 'kat', l: 'Kategoria', t: 'select', o: [['', 'Wszystkie'], ...CATS.map((c) => [c, c])], d: CATS[0] }, { k: 'on', l: 'Wybrany', t: 'toggle', d: false }, { k: 'n', l: 'Licznik', t: 'range', min: 0, max: 3, step: 1, d: 1 }],
+    render: (p) => p._row ? `<div class="cat-chips" style="margin:0;padding:0;overflow:visible;flex-wrap:nowrap;width:max-content;gap:8px">${chip('', true, 0)}${chip(CATS[0], false, 1)}${chip(CATS[1], false, 0)}${chip(CATS[2], false, 2)}</div>`
+      : `<div class="cat-chips" style="margin:0;padding:0;overflow:visible;justify-content:center">${chip(p.kat, p.on, +p.n)}</div>`,
+    code: (p) => `<button class="cat-chip${p.on ? ' is-on' : ''}${+p.n ? ' has-n' : ''}" type="button">\n  <span class="cat-chip__ic">…</span>${p.kat || 'Wszystkie'}<i class="cat-chip__n">${+p.n || ''}</i>\n</button>`,
+    ex: [['Rząd chipów', 'Jak nad listą nagród', { _row: true }]],
+    parts: [['Ikona', 'Ikona kategorii.'], ['Nazwa', 'Kategoria jednym słowem.'], ['Licznik', 'Pomarańczowe kółko, gdy w kategorii są wybrane cele.']],
+    rules: { do: ['„Wszystkie” zawsze pierwsze.', 'Rząd przewija się w poziomie, także myszką.'], dont: ['Wybór kilku chipów naraz.'] },
+    api: [['.cat-chip.is-on', 'Wybrany'], ['.cat-chip.has-n', 'Z licznikiem']] },
+
+  { id: 'kafel', name: 'Kafel nagrody', group: 'Onboarding i rejestracja', short: 'Zdjęcie w pigułce, punkty i plus, który zmienia się w fajkę.', uses: ['Rejestracja'],
+    lead: 'Kafel nagrody przy wyborze celów: zdjęcie w pigułce, plus na zdjęciu, który po wyborze zmienia się w fajkę, punkty jako znaczek nad nazwą. Dotknij kafla.',
+    stage: () => 'light',
+    props: [{ k: 'nagroda', l: 'Nagroda', t: 'select', o: REWARDS.map((r) => [r.id, r.name]), d: REWARDS[0].id }, { k: 'wybrany', l: 'Wybrany', t: 'toggle', d: true }],
+    render: (p) => { const r = REW(p.nagroda), i = REWARDS.indexOf(r), nx = REWARDS[(i + 1) % REWARDS.length]; return `<div class="goal-grid" style="width:340px;max-width:100%">${tile(r, p.wybrany)}${tile(nx, false)}</div>`; },
+    mount(el, p, set) { const ts = $$('.gt', el); ts[0].addEventListener('click', () => set({ wybrany: !p.wybrany })); ts[1].addEventListener('click', (e) => e.currentTarget.classList.toggle('is-selected')); },
+    code: (p) => `<button class="gt${p.wybrany ? ' is-selected' : ''}" type="button" aria-pressed="${!!p.wybrany}">\n  <span class="gt__img"><img src="…"><span class="gt__add">+ ✓</span></span>\n  <span class="gt__pts"><b>${REW(p.nagroda).pts}</b> pkt</span>\n  <b class="gt__name">${REW(p.nagroda).name}</b><small>…</small>\n</button>`,
+    ex: [], parts: [['Zdjęcie', 'Pigułka z lekko obróconym zdjęciem.'], ['Plus i fajka', 'Na zdjęciu; po wyborze plus zmienia się w fajkę.'], ['Punkty', 'Znaczek nad nazwą.'], ['Nazwa i opis', 'Co dokładnie dostaję.']],
+    rules: { do: ['Cały kafel jest przyciskiem.', 'Wybór od razu widać na zdjęciu.'], dont: ['Osobny przycisk „Dodaj” pod kaflem.'] },
+    api: [['.gt.is-selected', 'Wybrany'], ['.goal-grid', 'Siatka dwóch kolumn']] },
+
+  { id: 'kolo', name: 'Koło celów', group: 'Pulpit', short: 'Góra pulpitu: zdjęcie celu w kole i łuk postępu.', uses: ['Pulpit'],
+    lead: 'Domyślna góra pulpitu: cele leżą na dużym kole, przesuwanie je obraca. Przedni cel ma obrys z łukiem postępu i znacznik procentu na krawędzi zdjęcia.',
+    stage: () => 'band',
+    props: [{ k: 'cel', l: 'Cel', t: 'select', o: rewOpts, d: 'pociag' }, { k: 'postep', l: 'Postęp', t: 'range', min: 0, max: 100, step: 1, d: 77, u: '%' }, { k: 'sasiedzi', l: 'Sąsiednie cele', t: 'toggle', d: true }],
+    render: (p) => wheel(p, { sides: p.sasiedzi }),
+    code: () => `<div class="hd hd--i hd-mark--a">\n  <div class="hd-ci">\n    <span class="hd-ci__ring"><svg>… .t, .a (łuk) …</svg></span>\n    <article class="hd-gc is-front"><img …><b class="hd-gc__pct">…</b></article>\n  </div>\n  <div class="hd-gi">…</div>\n</div>`,
+    ex: [['Na początku', 'Pierwsze punkty', { cel: 'kino2d', postep: 8 }], ['Osiągnięty', 'Fajka i „Gotowe”', { cel: 'popcorn', postep: 100 }]],
+    parts: [['Zdjęcie celu', 'Koło 213 px; sąsiednie cele mniejsze, na łuku.'], ['Obrys', 'Pierścień 271 px wokół przedniego celu.'], ['Łuk postępu', 'Pomarańczowy, od góry zgodnie z ruchem wskazówek.'], ['Znacznik', 'Pigułka z procentem na krawędzi zdjęcia.'], ['Opis', 'Kategoria, nazwa, punkty i ile brakuje.']],
+    rules: { do: ['Przesuwanie obraca całe koło; sprężyna dociąga do najbliższego celu.', 'Przy przewijaniu zdjęcia lekko się cofają (paralaksa).'], dont: ['Więcej niż jeden znacznik postępu na celu.'] },
+    api: [['.hd--i', 'Wariant góry: koło'], ['.hd-ci__ring .a', 'Łuk; stroke-dashoffset = 848,2 × (1 − postęp)'], ['.hd-gc.is-front', 'Przedni cel']] },
+
+  { id: 'znacznik', name: 'Znacznik postępu', group: 'Pulpit', short: 'Pigułka z procentem, która wypełnia się pomarańczem.', uses: ['Pulpit'],
+    lead: 'Znacznik na zdjęciu celu: szklana pigułka wypełnia się pomarańczem do poziomu postępu. Przy osiągniętym celu zmienia się w fajkę i „Gotowe”.',
+    stage: () => 'band',
+    props: [{ k: 'cel', l: 'Cel', t: 'select', o: rewOpts, d: 'nocleg' }, { k: 'postep', l: 'Postęp', t: 'range', min: 0, max: 100, step: 1, d: 31, u: '%' }],
+    render: (p) => wheel(p, { ring: false, sides: false, info: false, W: 300 }),
+    code: (p) => `<b class="hd-gc__pct${p.postep >= 100 ? ' is-done' : ''}" style="--p:${p.postep}%">\n  <i class="hd-gc__fill"></i> … <span class="hd-gc__num">${p.postep}%</span><span class="hd-gc__done">Gotowe</span>\n</b>`,
+    ex: [['Początek', '12%', { cel: 'kino2d', postep: 12 }], ['Blisko', '77%', { cel: 'pociag', postep: 77 }], ['Osiągnięty', 'Fajka i „Gotowe”', { cel: 'popcorn', postep: 100 }]],
+    parts: [['Pigułka', 'Szkło na zdjęciu, z miękkim cieniem.'], ['Wypełnienie', 'Pomarańcz do poziomu postępu.'], ['Liczba', 'Procent, cyfry tabelaryczne.'], ['Gotowe', 'Fajka i słowo zamiast procentu.']],
+    rules: { do: ['Procent zaokrąglony w dół: 99,6% to jeszcze nie 100%.'], dont: ['Znacznik na zdjęciu innym niż koło celu.'] },
+    api: [['.hd-mark--a', 'Wariant znacznika, na kontenerze'], ['.hd-gc__pct', 'Znacznik; --p to postęp'], ['.is-done', 'Cel osiągnięty']] },
+
+  { id: 'oferta', name: 'Wiersz oferty', group: 'Pulpit', short: '„Zbieraj szybciej”: białe boksy na szarości.', uses: ['Pulpit'],
+    lead: 'Wiersze w sekcji „Zbieraj szybciej”: zdjęcie, nazwa, ile punktów i gdzie. Białe boksy na szarym panelu; oferta z mnożnikiem ma znaczek na zdjęciu.',
+    stage: () => 'white',
+    props: [{ k: 'zdj', l: 'Zdjęcie', t: 'select', o: [['kawa', 'Kawa'], ['kino2d', 'Kino'], ['popcorn', 'Popcorn'], ['nocleg', 'Nocleg']], d: 'kino2d' }, { k: 'tytul', l: 'Tytuł', t: 'text', d: 'Punkty ×2 w Kinie Partnera' },
+      { k: 'opis', l: 'Opis', t: 'text', d: 'Do niedzieli · przybliża: Bilet do kina 2D' }, { k: 'znak', l: 'Znaczek', t: 'text', d: '×2', ph: 'Pusty: bez znaczka' }, { k: 'ile', l: 'Wiersze', t: 'range', min: 1, max: 3, step: 1, d: 2 }],
+    render: (p) => `<div class="hd w390"><section class="hd-sec hd-fastgrey" style="margin:0"><div class="hd-head"><b>Zbieraj szybciej</b><button type="button" class="hd-link">Wszystkie</button></div><div class="hd-rows">`
+      + [[p.zdj, p.tytul, p.opis, p.znak], ['kawa', 'Kawiarnia na Rynku', '2 pkt za każde 5 zł · 300 m stąd', ''], ['popcorn', 'Kino Partnera', '2 pkt za każde 5 zł · 1,2 km stąd', '']].slice(0, +p.ile)
+        .map(([img, t, s, tag]) => `<button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/${img}.jpg" alt="">${tag ? `<i>${esc(tag)}</i>` : ''}</span><span class="hd-row__t"><b>${esc(t)}</b><small>${esc(s)}</small></span>${CHEV}</button>`).join('') + '</div></section></div>',
+    code: () => `<section class="hd-sec hd-fastgrey">\n  <div class="hd-rows">\n    <button class="hd-row"><span class="hd-row__img"><img …><i>×2</i></span>\n      <span class="hd-row__t"><b>…</b><small>…</small></span> › </button>\n  </div>\n</section>`,
+    ex: [], parts: [['Panel', 'Szara sekcja na białej szufladzie.'], ['Boks', 'Biały wiersz, cały klikalny.'], ['Zdjęcie', 'Małe koło, opcjonalny znaczek mnożnika.'], ['Tekst', 'Nazwa i jedna linia: ile punktów, gdzie albo do kiedy.']],
+    rules: { do: ['Opis łączy ofertę z celem: „przybliża: Bilet do kina 2D”.'], dont: ['Więcej niż trzy wiersze na pulpicie: reszta pod „Wszystkie”.'] },
+    api: [['.hd-fastgrey', 'Szary panel z boksami'], ['.hd-row', 'Wiersz']] },
+
+  { id: 'promocja', name: 'Baner promocji', group: 'Pulpit', short: 'Ciemny baner ze zdjęciem w kołach sygnetu.', uses: ['Pulpit'],
+    lead: 'Baner promocji jak na stronach Mastercard: ciemna karta, a zdjęcie i pomarańczowy dysk układają się w koła sygnetu.',
+    stage: () => 'white',
+    props: [{ k: 'tag', l: 'Nadtytuł', t: 'text', d: 'Tylko w promocji piątek lub weekend' }, { k: 'tytul', l: 'Tytuł', t: 'text', d: 'Zgarnij voucher na kolejne zakupy' }, { k: 'cta', l: 'Przycisk', t: 'text', d: 'Sprawdź' }],
+    render: (p) => `<div class="hd w390"><article class="hd-promo" style="margin:0"><span class="hd-promo__tag">${esc(p.tag)}</span><b>${esc(p.tytul)}</b><button type="button" class="hd-promo__go">${esc(p.cta)}</button><span class="hd-promo__art" aria-hidden="true"><i class="hd-promo__disc"></i><img src="assets/rewards/promo.jpg" alt=""></span></article></div>`,
+    code: () => `<article class="hd-promo">\n  <span class="hd-promo__tag">…</span><b>…</b>\n  <button class="hd-promo__go">Sprawdź</button>\n  <span class="hd-promo__art"><i class="hd-promo__disc"></i><img …></span>\n</article>`,
+    ex: [], parts: [['Karta', 'Ciemna, zaokrąglona.'], ['Tekst', 'Nadtytuł z warunkiem, tytuł z korzyścią.'], ['Przycisk', 'Biała pigułka.'], ['Grafika', 'Zdjęcie i dysk marki jako dwa koła.']],
+    rules: { do: ['Warunek promocji w nadtytule.'], dont: ['Dwa banery jeden pod drugim.', 'Obrys znaku Mastercard jako grafika.'] },
+    api: [['.hd-promo', 'Baner'], ['.hd-promo__art', 'Koła: zdjęcie i dysk']] },
+
+  { id: 'partner', name: 'Partner', group: 'Pulpit', short: 'Wiersz partnera: logo, branża i ile punktów.', uses: ['Pulpit'],
+    lead: 'Lista partnerów na pulpicie: logo, nazwa, branża i stawka punktów po prawej.',
+    stage: () => 'white',
+    props: [{ k: 'kto', l: 'Partner', t: 'seg', o: [['circle-k', 'Circle K'], ['douglas', 'Douglas']], d: 'circle-k' }, { k: 'stawka', l: 'Stawka', t: 'text', d: '+2 pkt' }, { k: 'za', l: 'Warunek', t: 'text', d: 'za każde 5 zł' }, { k: 'oba', l: 'Cała lista', t: 'toggle', d: false }],
+    render: (p) => `<div class="hd w390"><div class="hd-partners hd-partners--list">${(p.oba ? Object.keys(PARTNERS) : [p.kto]).map((k) => `<button type="button" class="hd-pl"><span class="hd-pl__logo"><img src="assets/partners/${k}.svg" alt=""></span><span class="hd-pl__t"><b>${PARTNERS[k][0]}</b><small>${PARTNERS[k][1]}</small></span><span class="hd-pl__rate"><b>${esc(p.stawka)}</b><small>${esc(p.za)}</small></span></button>`).join('')}</div>${p.oba ? '<button type="button" class="btn btn--secondary btn--sm hd-all">Zobacz wszystkich Partnerów</button>' : ''}</div>`,
+    code: () => `<div class="hd-partners hd-partners--list">\n  <button class="hd-pl"><span class="hd-pl__logo"><img …></span>\n    <span class="hd-pl__t"><b>Circle K</b><small>Stacje paliw</small></span>\n    <span class="hd-pl__rate"><b>+2 pkt</b><small>za każde 5 zł</small></span></button>\n</div>`,
+    ex: [], parts: [['Logo', 'Logotyp partnera.'], ['Nazwa i branża', 'Dwie linie.'], ['Stawka', 'Pomarańczowa pigułka i warunek pod spodem.']],
+    rules: { do: ['Prawdziwe logotypy partnerów.'], dont: ['Własne kolory na logotypach.'] },
+    api: [['.hd-partners--list', 'Lista'], ['.hd-pl', 'Wiersz partnera']] },
+
+  { id: 'kroki', name: 'Kroki programu', group: 'Pulpit', short: '„Jak działa program” w trzech krokach.', uses: ['Pulpit'],
+    lead: 'Trzy kroki programu w poziomie, połączone linią. Pierwszy krok jest wyróżniony, pod spodem link do zasad.',
+    stage: () => 'white',
+    props: [{ k: 'przycisk', l: 'Przycisk', t: 'toggle', d: true }],
+    render: (p) => `<div class="hd w390"><section class="hd-sec" style="margin:0;padding:0;border:0"><div class="hd-head"><b>Jak działa program</b></div><ol class="hd-how hd-how--steps">${HOW.map(([t, d], i) => `<li><span class="hd-how__n">${i + 1}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol>${p.przycisk ? '<button type="button" class="btn btn--secondary btn--sm hd-all">Zobacz zasady programu</button>' : ''}</section></div>`,
+    code: () => `<ol class="hd-how hd-how--steps">\n  <li><span class="hd-how__n">1</span><span><b>…</b><small>…</small></span></li> …\n</ol>`,
+    ex: [], parts: [['Numer', 'Koło; pierwszy pomarańczowy.'], ['Linia', 'Łączy kroki.'], ['Tekst', 'Czasownik i jedno zdanie.']],
+    rules: { do: ['Trzy kroki, nie więcej.'], dont: ['Regulamin w krokach.'] },
+    api: [['.hd-how--steps', 'Kroki w poziomie']] },
+
+  { id: 'zakladki', name: 'Pasek zakładek', group: 'Pulpit', short: 'Cztery zakładki aplikacji na dole ekranu.', uses: ['Pulpit'],
+    lead: 'Cztery zakładki na dole pulpitu. Aktywna jest czarna, pozostałe szare. W prototypie „Konto” wraca na start. Kliknij zakładkę.',
+    stage: () => 'cream',
+    props: [{ k: 'akt', l: 'Aktywna', t: 'seg', o: TABS.map(([t], i) => [String(i), t]), d: '0' }],
+    render: (p) => `<div class="hd w390" style="border-radius:24px;overflow:hidden;background:#FFFFFF"><nav class="lg-tabbar hd-tabbar" style="position:static">${TABS.map(([t, d], i) => `<span class="${String(i) === p.akt ? 'is-on' : ''}" data-i="${i}" style="cursor:pointer">${I(d)}${t}</span>`).join('')}</nav></div>`,
+    mount(el, p, set) { $$('[data-i]', el).forEach((s) => s.addEventListener('click', () => set({ akt: s.dataset.i }))); },
+    code: () => `<nav class="lg-tabbar hd-tabbar">\n  <span class="is-on"><svg>…</svg>Start</span> …\n</nav>`,
+    ex: [], parts: [['Ikona', 'Obrysowa, 24 px.'], ['Etykieta', 'Jedno słowo.'], ['Aktywna', 'Czarna ikona i tekst.']],
+    rules: { do: ['Cztery zakładki, zawsze widoczne.'], dont: ['Pomarańczowa aktywna zakładka.'] },
+    api: [['.hd-tabbar', 'Pasek'], ['span.is-on', 'Aktywna']] },
+];
+
+// ---------- the foundations ----------
+const F = [
+  { id: 'kolory', name: 'Kolory', short: 'Trzy kolory marki, ciemne i jasne powierzchnie, pary kontrastu.', render: pgColors },
+  { id: 'typografia', name: 'Typografia', short: 'Manrope w czterech grubościach, skala ekranów i pulpitu.', render: pgType },
+  { id: 'odstepy', name: 'Odstępy', short: 'Skala co 4 px, prosto z tokenów.', render: pgSpace },
+  { id: 'promienie', name: 'Promienie', short: 'Trzy promienie, pole, pigułka i koło.', render: pgRadius },
+  { id: 'zasoby', name: 'Zasoby', short: 'Sygnet, logotypy, zdjęcia nagród i ikony kategorii.', render: pgAssets },
+  { id: 'ruch', name: 'Ruch', short: 'Krzywe, czasy i sprężyna.', render: pgMotion },
+];
+const GROUPS = ['Formularze', 'Systemowe', 'Onboarding i rejestracja', 'Pulpit'];
+const ORDER = [{ h: '#/', name: 'Wprowadzenie' }, ...F.map((f) => ({ h: `#/${f.id}`, name: f.name })), ...GROUPS.flatMap((g) => C.filter((c) => c.group === g).map((c) => ({ h: `#/c/${c.id}`, name: c.name })))];
+
+// tokens straight from css/tokens.css, so the numbers on the page are the real ones
+function rootTokens(prefix) { const out = [];
+  for (const sh of document.styleSheets) { if (!sh.href || !/tokens\.css/.test(sh.href)) continue; let rules; try { rules = sh.cssRules; } catch (e) { continue; }
+    for (const r of rules) if (r.selectorText === ':root') for (const n of r.style) if (n.startsWith(prefix)) out.push([n, r.style.getPropertyValue(n).trim()]); }
+  return out; }
+const probe = document.createElement('div'); probe.className = 'ds-light'; probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; document.body.append(probe);
+const resolve = (v) => { const s = document.createElement('i'); s.style.color = v.startsWith('--') ? `var(${v})` : v; probe.append(s); const c = getComputedStyle(s).color; s.remove(); return c; };
+const rgb = (c) => (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+const hex = (c) => '#' + rgb(c).map((x) => Math.round(x).toString(16).padStart(2, '0')).join('').toUpperCase();
+const lum = (c) => { const [r, g, b] = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+
+function head(kick, title, lead, uses) { return `<header class="dh"><p class="kick">${kick}</p><h1>${title}</h1><p>${lead}</p>${uses ? `<div class="uses"><span>Używany na:</span>${uses.map((u) => `<span>${u}</span>`).join('')}</div>` : ''}</header>`; }
+const sec = (id, t, p, body) => `<section class="sec" id="s-${id}" data-otp="${t}"><h2>${t}</h2>${p ? `<p>${p}</p>` : ''}${body}</section>`;
+
+function pgColors() {
+  const sw = (list) => `<div class="sw-grid">${list.map(([v, n, u]) => { const c = resolve(v); return `<div class="sw"><div class="sw__c" style="background:${c}"></div><div class="sw__t"><b>${n}</b>${v.startsWith('--') ? `<code>${v}</code>` : ''}<span>${hex(c)} · ${u}</span></div></div>`; }).join('')}</div>`;
+  const pairs = [['--color-text', '--color-bg', 'Tekst na ciemnym'], ['--color-text-muted', '--color-bg', 'Drugorzędny na ciemnym'], ['--l-text', '--l-bg', 'Tekst na jasnym'], ['--l-text-muted', '--l-bg', 'Drugorzędny na jasnym'], ['#CF4500', '--l-bg', 'Pomarańcz tekstowy na jasnym'], ['--mc-orange', '--l-bg', 'Pomarańcz marki na jasnym'], ['#FFFFFF', '--mc-orange', 'Biały na pomarańczu']];
+  return head('Podstawy', 'Kolory', 'Marka daje trzy kolory; w interfejsie pomarańcz jest jedynym akcentem: postęp, wybór, aktywny stan. Ciemne ekrany stoją na grafitach, jasne na bieli i ciepłej szarości. Wartości są czytane prosto z tokenów.')
+    + sec('marka', 'Marka', 'Czerwień i żółć żyją tylko w sygnecie i jego kołach. Pomarańcz tekstowy jest ciemniejszy, żeby był czytelny na bieli.', sw([['--mc-red', 'Czerwień', 'sygnet'], ['--mc-orange', 'Pomarańcz', 'akcent interfejsu'], ['--mc-yellow', 'Żółć', 'sygnet'], ['#CF4500', 'Pomarańcz tekstowy', 'tekst na jasnym']]))
+    + sec('ciemne', 'Ciemne powierzchnie', 'Onboarding i pasmo pulpitu.', sw([['--color-bg', 'Tło', 'ekrany ciemne'], ['--color-surface-1', 'Powierzchnia 1', 'karty'], ['--color-surface-2', 'Powierzchnia 2', 'wyniesione'], ['#1A1816', 'Pasmo pulpitu', 'góra pulpitu'], ['--color-text', 'Tekst', 'główny'], ['--color-text-muted', 'Tekst drugorzędny', 'opisy']]))
+    + sec('jasne', 'Jasne powierzchnie', 'Logowanie, rejestracja i szuflada pulpitu.', sw([['--l-bg', 'Tło', 'ekrany jasne'], ['--l-surface', 'Powierzchnia', 'pola, karty'], ['--l-surface-2', 'Powierzchnia 2', 'tory, chipy'], ['#F4F3F0', 'Szarość sekcji', 'panel „Zbieraj szybciej”'], ['--l-text', 'Tekst', 'główny'], ['--l-text-muted', 'Tekst drugorzędny', 'opisy'], ['--l-line-strong', 'Linia', 'obrysy pól'], ['--l-error', 'Błąd', 'pola i komunikaty']]))
+    + sec('kontrast', 'Pary kontrastu', 'Policzone na żywo z tokenów. Zwykły tekst potrzebuje co najmniej 4,5:1, duży 3:1.',
+      `<div class="ct">${pairs.map(([f, b, n]) => { const fc = resolve(f), bc = resolve(b), r = ratio(fc, bc); return `<div style="background:${bc};color:${fc}"><span>${n}<small>${r.toFixed(2).replace('.', ',')} : 1</small></span><em class="${r >= 4.5 ? '' : r >= 3 ? 'mid' : 'no'}">${r >= 4.5 ? 'AA' : r >= 3 ? 'Duży tekst' : 'Za słaby'}</em></div>`; }).join('')}</div>`);
+}
+function pgType() {
+  const rows = [['Display', 'var(--text-display)', 'Płać kartą. Zbieraj punkty.', '--text-display', 'letter-spacing:var(--tracking-tight)'], ['Tytuł', 'var(--text-title)', 'Zaloguj się', '--text-title'], ['Nagłówek', 'var(--text-headline)', 'Kartą i datą urodzenia', '--text-headline'],
+    ['Tekst', 'var(--text-body)', 'Wybierz cel i patrz, jak się do niego zbliżasz.', '--text-body'], ['Podpis', 'var(--text-caption)', 'Bezcenne Chwile', '--text-caption'],
+    ['Saldo pulpitu', '800 44px/1 var(--font-sans)', '1 240 pkt', 'home.css', 'letter-spacing:-0.035em;font-variant-numeric:tabular-nums'], ['Sekcja pulpitu', '800 18px/1.2 var(--font-sans)', 'Może Ci się spodobać', 'home.css'], ['Etykieta', '700 11px/1.2 var(--font-sans)', 'Twoje cele', 'wersaliki', 'letter-spacing:0.04em;text-transform:uppercase']];
+  return head('Podstawy', 'Typografia', 'Manrope zamiast firmowego Mark for MC (licencja), w czterech grubościach: 500, 600, 700 i 800. Liczby zawsze tabelaryczne, żeby punkty nie skakały przy liczeniu.')
+    + sec('skala', 'Skala', 'Rozmiar, interlinia i grubość pod nazwą policzone przez przeglądarkę.', `<div class="card">${rows.map(([n, f, s, t, x], i) => `<div class="ty"><small>${n}<span data-m="${i}"></span></small><span class="ty__s" style="font:${f};${x || ''}" data-ty="${i}">${s}</span><code>${t}</code></div>`).join('')}</div>`)
+    + sec('grubosci', 'Grubości', '', `<div class="card" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px">${[[500, 'Tekst'], [600, 'Podpisy'], [700, 'Przyciski, nagłówki'], [800, 'Tytuły, saldo']].map(([w, u]) => `<div><div style="font:${w} 40px/1 var(--font-sans);letter-spacing:-0.02em">Aa</div><div style="margin-top:8px;font:700 14px/1.2 var(--font-sans)">${w}</div><small style="color:var(--tx3);font-weight:600">${u}</small></div>`).join('')}</div>`);
+}
+function pgSpace() {
+  const t = rootTokens('--space-');
+  return head('Podstawy', 'Odstępy', 'Skala co 4 px. Wszystko, co się powtarza, bierze odstęp z tokenów; wartości spoza skali są wyjątkiem i mają powód w komentarzu.')
+    + sec('skala', 'Skala', `${t.length} tokenów z <code>css/tokens.css</code>.`, `<div class="card">${t.map(([n, v]) => `<div class="spc"><code>${n}</code><span>${v}</span><i style="width:${v}"></i></div>`).join('')}</div>`);
+}
+function pgRadius() {
+  const t = rootTokens('--radius-'), use = { '--radius-s': 'Kafle, małe karty', '--radius-m': 'Karty, okienka', '--radius-l': 'Arkusze, duże karty', '--radius-pill': 'Przyciski, chipy, pigułki' };
+  return head('Podstawy', 'Promienie', 'Im mniejszy element, tym mniejszy promień; wszystko, co samo jest przyciskiem, jest pigułką. Zdjęcia nagród to koła albo pigułki, nigdy prostokąty.')
+    + sec('skala', 'Skala', '', `<div class="rad">${t.map(([n, v]) => `<div><i style="border-radius:${v}"></i><span><b>${v === '999px' ? 'Pigułka' : v}</b><small><code>${n}</code><br>${use[n] || ''}</small></span></div>`).join('')}<div><i style="border-radius:16px"></i><span><b>16px</b><small>Pola formularza</small></span></div><div><i style="border-radius:50%;width:100px"></i><span><b>Koło</b><small>Zdjęcia celów, logotypy</small></span></div></div>`);
+}
+function pgAssets() {
+  return head('Podstawy', 'Zasoby', 'Znaki, zdjęcia nagród i ikony kategorii. Źródła zdjęć i logotypów są w <code>assets/rewards/SOURCES.txt</code> i <code>assets/partners/SOURCES.txt</code>.')
+    + sec('sygnet', 'Sygnet Mastercard', 'Zawsze w pełnych kolorach, bez obrysu, cieni i zmian proporcji. Na ciemnym i jasnym tle ten sam.', `<div class="sw-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"><div class="logo">${SIG}</div><div class="logo logo--dark">${SIG}</div></div>`)
+    + sec('partnerzy', 'Partnerzy i bank', 'Prawdziwe logotypy, bez przemalowywania.', `<div class="sw-grid"><div class="logo"><img src="assets/partners/circle-k.svg" alt="Circle K"></div><div class="logo"><img src="assets/partners/douglas.svg" alt="Douglas"></div><div class="logo"><img src="assets/banks/velobank.svg" alt="VeloBank"></div></div>`)
+    + sec('zdjecia', 'Zdjęcia nagród', 'Kadrowane do koła; główny obiekt na środku.', `<div class="sw-grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${PHOTO_REW.map((r) => `<figure class="photo"><img src="${r.img}" alt="" loading="lazy"><figcaption>${r.name}</figcaption></figure>`).join('')}</div>`)
+    + sec('ikony', 'Ikony kategorii', 'Obrysowe, zaokrąglone końce kresek.', `<div class="sw-grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${CATS.map((c) => `<div class="ico">${CAT_IC[c]}<span>${c}</span></div>`).join('')}</div>`);
+}
+function pgMotion() {
+  const e = rootTokens('--ease-'), d = rootTokens('--dur-'), dn = { '--dur-fast': 'Stany, podświetlenia', '--dur-base': 'Wejścia, arkusze', '--dur-slow': 'Duże przejścia, liczenie punktów', '--dur-slide': 'Jeden slajd onboardingu' };
+  return head('Podstawy', 'Ruch', 'Wejścia zwalniają na końcu, nic nie wskakuje. Przewijane karuzele i koło celów dociąga sprężyna, która bierze prędkość ręki, zamiast stałego czasu.')
+    + sec('krzywe', 'Krzywe', 'Dotknij toru, żeby odtworzyć.', `<div class="card">${e.map(([n, v]) => `<div class="mv"><span><b>${n.replace('--ease-', '')}</b><small><code>${n}</code></small></span><div class="mv__t" style="--e:${v}" data-mv><i></i></div><code>${v.replace('cubic-bezier', '')}</code></div>`).join('')}</div>`)
+    + sec('czasy', 'Czasy', 'Dotknij toru, żeby zobaczyć czas.', `<div class="card">${d.map(([n, v]) => `<div class="mv"><span><b>${v}</b><small><code>${n}</code></small></span><div class="mv__t" style="--e:var(--ease-out);--d:${v}" data-mv><i></i></div><small style="color:var(--tx2)">${dn[n] || ''}</small></div>`).join('')}</div>`)
+    + sec('sprezyna', 'Sprężyna', 'Tam, gdzie ruch zaczyna ręka.', `<div class="card"><table class="tbl"><tr><th>Gdzie</th><th>Sztywność</th><th>Tłumienie</th></tr><tr><td>Koło celów</td><td>120</td><td>ok. 0,92 krytycznego</td></tr><tr><td>Karuzela kart myszką</td><td>140</td><td>ok. 0,9 krytycznego</td></tr></table></div>`)
+    + sec('mniej', 'Ograniczony ruch', '', '<div class="card" style="color:var(--tx2)">Przy „Zmniejsz ruch” w systemie animacje skracają się do zmian bez przesunięć: elementy pojawiają się przenikaniem, a paralaksa i liczenie punktów są wyłączone.</div>');
+}
+function pgStart() {
+  return `<section class="hero"><div class="hero__glow" aria-hidden="true"><i></i><i></i><i></i></div><svg class="hero__sig" viewBox="0 0 160 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#EB001B"/><circle cx="110" cy="50" r="50" fill="#F79E1B"/><path d="M80 10A50 50 0 0 1 80 90A50 50 0 0 1 80 10Z" fill="#FF5F00"/></svg>
+      <p class="kick" style="margin-bottom:14px">Design system</p><h1>Bezcenne Chwile</h1><p>Mały system, z którego zbudowany jest prototyp: tylko to, czego ekrany naprawdę używają, narysowane tym samym kodem. Każdy komponent ma swoją stronę z playgroundem, stanami, budową i zasadami.</p>
+      <div class="stats"><a href="#/kolory"><b>${F.length}</b><small>podstaw</small></a><a href="#/c/przycisk"><b>${C.length}</b><small>komponentów</small></a><a href="#/c/kolo"><b>${GROUPS.length}</b><small>obszary aplikacji</small></a></div></section>`
+    + sec('podstawy', 'Podstawy', '', `<div class="tiles">${F.map((f, i) => `<a href="#/${f.id}"><i>0${i + 1}</i><b>${f.name}</b><small>${f.short}</small></a>`).join('')}</div>`)
+    + GROUPS.map((g, gi) => sec('g' + gi, g, '', `<div class="tiles">${C.filter((c) => c.group === g).map((c) => `<a href="#/c/${c.id}"><b>${c.name}</b><small>${c.short}</small></a>`).join('')}</div>`)).join('');
+}
+
+// ---------- a component page ----------
+function propRow(pr, p, onSet) {
+  const row = document.createElement('div'); row.className = 'pr' + (pr.t === 'action' ? ' pr--wide' : ''); row.dataset.k = pr.k;
+  const id = 'pr-' + pr.k;
+  if (pr.t === 'action') { row.innerHTML = `<button class="act" type="button">${pr.l}</button>`; return row; }
+  row.innerHTML = `<label for="${id}">${pr.l}</label>`;
+  let ctl;
+  if (pr.t === 'seg') { if (pr.o.length > 3 || pr.o.some(([, l]) => l.length > 9)) row.classList.add('pr--wide');
+    ctl = document.createElement('div'); ctl.className = 'seg'; ctl.setAttribute('role', 'group'); ctl.id = id;
+    ctl.innerHTML = pr.o.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${String(p[pr.k]) === v}">${l}</button>`).join('');
+    ctl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $$('button', ctl).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); onSet(pr.k, b.dataset.v); }); }
+  if (pr.t === 'text') { ctl = document.createElement('input'); ctl.className = 'in'; ctl.id = id; ctl.value = p[pr.k]; ctl.placeholder = pr.ph || ''; ctl.autocomplete = 'off'; ctl.addEventListener('input', () => onSet(pr.k, ctl.value)); }
+  if (pr.t === 'select') { ctl = document.createElement('select'); ctl.className = 'in'; ctl.id = id; ctl.innerHTML = pr.o.map(([v, l]) => `<option value="${v}"${String(p[pr.k]) === v ? ' selected' : ''}>${l}</option>`).join(''); ctl.addEventListener('change', () => onSet(pr.k, ctl.value)); }
+  if (pr.t === 'toggle') { ctl = document.createElement('button'); ctl.type = 'button'; ctl.className = 'tg'; ctl.id = id; ctl.setAttribute('role', 'switch'); ctl.setAttribute('aria-checked', String(!!p[pr.k])); ctl.addEventListener('click', () => { const v = ctl.getAttribute('aria-checked') !== 'true'; ctl.setAttribute('aria-checked', String(v)); onSet(pr.k, v); }); }
+  if (pr.t === 'range') { ctl = document.createElement('div'); ctl.className = 'rg'; ctl.innerHTML = `<input type="range" id="${id}" min="${pr.min}" max="${pr.max}" step="${pr.step}" value="${p[pr.k]}"><output>${p[pr.k]}${pr.u || ''}</output>`;
+    const r = $('input', ctl), o = $('output', ctl); r.addEventListener('input', () => { o.textContent = r.value + (pr.u || ''); onSet(pr.k, +r.value); }); }
+  row.append(ctl); return row;
+}
+function fit(stage) { const k = stage.firstElementChild; if (!k || k.classList.contains('st__tag')) return; k.style.zoom = '';
+  const cs = getComputedStyle(stage), avail = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), w = k.offsetWidth;
+  if (w > avail + 1) k.style.zoom = (avail / w).toFixed(3); }
+const stageClass = (kind) => `st st--${kind}${LIGHT.includes(kind) ? ' ds-light' : ''}`;
+function pgComp(c) {
+  const p = Object.fromEntries(c.props.filter((x) => x.t !== 'action').map((x) => [x.k, x.d]));
+  const el = document.createElement('div');
+  el.innerHTML = head(c.group, c.name, c.lead, c.uses)
+    + `<section class="sec" id="s-playground" data-otp="Playground" style="padding-top:8px"><div class="pg"><div class="pg__l"><div class="st" data-stage></div><div class="pg__code"><pre class="code" data-code></pre><button class="copy" type="button" data-copy>Kopiuj</button></div></div><aside class="props" aria-label="Właściwości"><h3>Właściwości</h3><div data-props></div></aside></div></section>`
+    + (c.ex.length ? sec('stany', 'Stany i warianty', '', `<div class="ex">${c.ex.map(([t, n], i) => `<figure><div class="st" data-ex="${i}"></div><figcaption><b>${t}</b>${n}</figcaption></figure>`).join('')}</div>`) : '')
+    + sec('budowa', 'Budowa', '', `<div class="card"><ol class="ana">${c.parts.map(([n, d]) => `<li><b>${n}</b><span>${d}</span></li>`).join('')}</ol></div>`)
+    + sec('zasady', 'Zasady', '', `<div class="rules"><div class="card"><h3>Tak</h3><ul>${c.rules.do.map((x) => `<li>${x}</li>`).join('')}</ul></div><div class="card card--no"><h3>Nie</h3><ul>${c.rules.dont.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>`)
+    + sec('kod', 'W kodzie', 'Te same funkcje i klasy, których używają ekrany prototypu.', `<div class="card"><table class="tbl"><tr><th>Element</th><th>Do czego</th></tr>${c.api.map(([a, b]) => `<tr><td><code>${esc(a)}</code></td><td>${b}</td></tr>`).join('')}</table></div>`);
+  const stage = $('[data-stage]', el), codeEl = $('[data-code]', el), propsEl = $('[data-props]', el);
+  const showRows = () => c.props.forEach((x) => { const r = $(`.pr[data-k="${x.k}"]`, propsEl); if (r && x.show) r.hidden = !x.show(p); });
+  const paint = () => { stage.className = stageClass(c.stage(p));
+    stage.innerHTML = c.render(p) + '<span class="st__tag">Na żywo</span>'; fit(stage); try { c.mount && c.mount(stage, p, set); } catch (e) { console.warn(e); }
+    codeEl.textContent = c.code(p); showRows(); };
+  const sync = () => c.props.forEach((x) => { const r = $(`.pr[data-k="${x.k}"]`, propsEl); if (!r) return;
+    if (x.t === 'text' && document.activeElement !== $('input', r)) $('input', r).value = p[x.k]; if (x.t === 'select') $('select', r).value = p[x.k]; if (x.t === 'toggle') $('.tg', r).setAttribute('aria-checked', String(!!p[x.k]));
+    if (x.t === 'seg') $$('button', r).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === String(p[x.k]))));
+    if (x.t === 'range') { $('input', r).value = p[x.k]; $('output', r).textContent = p[x.k] + (x.u || ''); } });
+  // set(o, quiet): quiet keeps the stage as it is (the component already shows the change itself)
+  function set(o, quiet) { Object.assign(p, o); sync(); if (quiet) { codeEl.textContent = c.code(p); showRows(); } else paint(); }
+  c.props.forEach((x) => propsEl.append(propRow(x, p, (k, v) => { p[k] = v; if (c.onProp) { c.onProp(k, v, p); sync(); } paint(); })));
+  c.props.filter((x) => x.t === 'action').forEach((x) => $(`.pr[data-k="${x.k}"] .act`, propsEl).addEventListener('click', () => x.run(stage, p)));
+  $('[data-copy]', el).addEventListener('click', (e) => { try { navigator.clipboard.writeText(codeEl.textContent); } catch (er) {} e.target.textContent = 'Skopiowane'; setTimeout(() => { e.target.textContent = 'Kopiuj'; }, 1400); });
+  el._after = () => { paint(); const refit = () => { if (!el.isConnected) return removeEventListener('resize', refit); $$('.st', el).forEach(fit); }; addEventListener('resize', refit);
+    c.ex.forEach(([, , ep], i) => { const q = { ...p, ...ep }, s = $(`[data-ex="${i}"]`, el); s.className = stageClass(c.stage(q)); s.innerHTML = c.render(q); fit(s);
+      if (c.mount && !['pin', 'slajdy', 'kafel', 'przelacznik', 'zakladki'].includes(c.id)) try { c.mount(s, q, () => {}); } catch (er) { console.warn(er); } }); };
+  return el;
+}
+
+// ---------- navigation and routing: one page at a time ----------
+const nav = $('#nav'), main = $('#main'), otpEl = $('#otp');
+nav.innerHTML = `<h4>Start</h4><a href="#/">Wprowadzenie</a><h4>Podstawy</h4>${F.map((f) => `<a href="#/${f.id}">${f.name}</a>`).join('')}`
+  + GROUPS.map((g) => `<h4>${g}</h4>${C.filter((c) => c.group === g).map((c) => `<a href="#/c/${c.id}">${c.name}</a>`).join('')}`).join('');
+let spy = null;
+function route() {
+  const h = location.hash.replace(/^#\/?/, ''), [kind, id] = h.split('/');
+  const page = document.createElement('div'); page.className = 'page'; let after = null;
+  const comp = kind === 'c' && C.find((c) => c.id === id), found = !comp && F.find((f) => f.id === kind);
+  if (comp) { const el = pgComp(comp); page.append(el); after = el._after; }
+  else if (found) page.innerHTML = found.render();
+  else page.innerHTML = pgStart();
+  const cur = comp ? `#/c/${comp.id}` : found ? `#/${found.id}` : '#/', i = ORDER.findIndex((o) => o.h === cur), pv = ORDER[i - 1], nx = ORDER[i + 1];
+  page.insertAdjacentHTML('beforeend', `<nav class="pn" aria-label="Poprzednia i następna strona">${pv ? `<a href="${pv.h}"><small>Poprzednia</small><b>${pv.name}</b></a>` : ''}${nx ? `<a class="nx" href="${nx.h}"><small>Następna</small><b>${nx.name}</b></a>` : ''}</nav>`);
+  main.replaceChildren(page); if (after) after();
+  $$('a', nav).forEach((a) => a.classList.toggle('on', a.getAttribute('href') === cur));
+  document.title = `${comp ? comp.name : found ? found.name : 'Design system'} • Bezcenne Chwile`;
+  document.body.classList.remove('nav-open'); $('#menu').setAttribute('aria-expanded', 'false'); scrollTo(0, 0);
+  $$('[data-ty]', page).forEach((s) => { const cs = getComputedStyle(s), m = $(`[data-m="${s.dataset.ty}"]`, page); if (m) m.textContent = `${parseFloat(cs.fontSize)} / ${cs.lineHeight === 'normal' ? 'auto' : Math.round(parseFloat(cs.lineHeight))} · ${cs.fontWeight}`; });
+  $$('[data-mv]', page).forEach((t) => t.addEventListener('click', () => { t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); }));
+  // on this page
+  const secs = $$('.sec[data-otp]', page); if (spy) spy.disconnect();
+  otpEl.innerHTML = secs.length > 1 ? `<h4>Na tej stronie</h4>${secs.map((s) => `<a href="#" data-to="${s.id}">${s.dataset.otp}</a>`).join('')}` : '';
+  $$('a', otpEl).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); document.getElementById(a.dataset.to).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) $$('a', otpEl).forEach((a) => a.classList.toggle('on', a.dataset.to === e.target.id)); }), { rootMargin: '-20% 0px -70% 0px' });
+  secs.forEach((s) => spy.observe(s));
+}
+addEventListener('hashchange', route);
+$('#menu').addEventListener('click', () => { const on = document.body.classList.toggle('nav-open'); $('#menu').setAttribute('aria-expanded', String(on)); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.body.classList.remove('nav-open'); $('#menu').setAttribute('aria-expanded', 'false'); } });
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(route);
 </script>
 </body>
 </html>
