@@ -137,6 +137,7 @@ export function initHome({ root, chrome, toast }) {
     const have = Math.min(S.balance, g.pts), pct = Math.floor((have / g.pts) * 100), miss = g.pts - have, done = miss <= 0;
     const step = done ? 'Możesz odebrać nagrodę' : S.balance ? `Brakuje ${fmt(miss)} pkt · ${NEXT[g.cat]}` : `Pierwsze punkty: ${NEXT[g.cat]}`;
     // B (Jarek, 10.12, closer to today's app): on the band itself, the name and a progress bar on the left, the photo in a circle on the right with the percent in a white disc
+    if (TOP() === 'g') return `<article class="hd-gc" data-k="${g.id}"><img src="${g.img}" alt="" draggable="false"><b class="hd-gc__pct"><span data-pct="${pct}">0%</span></b></article>`;
     if (TOP() === 'b' || TOP() === 'd') return `<article class="hd-gb${done ? ' is-done' : ''}" data-k="${g.id}"><span class="hd-gb__t"><small>${g.cat}</small><b>${g.name}</b>
         <span class="hd-bar"><i data-w="${pct}"></i></span><span class="hd-gb__pts">${fmt(have)} / ${fmt(g.pts)} pkt</span></span>
       <span class="hd-gb__pic"><img src="${g.img}" alt=""><b class="hd-gb__pct" data-pct="${pct}">0%</b></span>
@@ -192,7 +193,24 @@ export function initHome({ root, chrome, toast }) {
   { let x0 = null; geEl.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
     geEl.addEventListener('pointerup', (e) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 36) { gi += dx < 0 ? 1 : -1; renderGE(true, dx < 0 ? 1 : -1); } });
     geEl.addEventListener('click', (e) => { const d = e.target.closest('[data-gi]'); if (d) { const n = +d.dataset.gi; if (n !== gi) { const dir = n > gi ? 1 : -1; gi = n; renderGE(true, dir); } } }); }
+  // G: the info under the carousel belongs to the centred card; it swaps as the cards glide
+  const giEl = document.createElement('div'); giEl.className = 'hd-gi'; giEl.hidden = true; goalsEl.after(giEl); let giIdx = -1;
+  const goalsNow = () => S.goals.map((id) => REWARDS.find((r) => r.id === id)).filter(Boolean);
+  function setInfo(i, anim) { const g = goalsNow()[i]; if (!g || (i === giIdx && !anim && giEl.firstElementChild)) return; const dir = i > giIdx ? 1 : -1; giIdx = i;
+    const have = Math.min(S.balance, g.pts), pct = Math.floor((have / g.pts) * 100), n = document.createElement('div'); n.className = 'hd-gi__in';
+    n.innerHTML = `<span class="hd-gi__t"><small>${g.cat}</small><b>${g.name}</b></span><span class="hd-gi__p"><span class="hd-gi__bar"><i style="width:0"></i></span><span class="hd-gi__pts">${fmt(have)} / ${fmt(g.pts)} pkt</span></span>`;
+    const old = giEl.firstElementChild; giEl.appendChild(n); const bar = $('.hd-gi__bar i', n); requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = `${pct}%`; }));
+    if (old) { if (anim && !reduce) { old.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-10 * dir}px)` }], { duration: 180, easing: EXIT, fill: 'forwards' }).onfinish = () => old.remove();
+      n.animate([{ opacity: 0, transform: `translateX(${12 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 360, easing: ENTER, delay: 90, fill: 'backwards' }); } else old.remove(); } }
+  // as the cards glide, each one eases by how far it is from the centre: a touch smaller and dimmer at the sides, the percent only on the centred one
+  let gcRaf = 0; function gcFx() { gcRaf = 0; const cs = [...goalsEl.children]; if (!cs.length) return; const mid = goalsEl.scrollLeft + goalsEl.clientWidth / 2; let best = 0, bd = 9;
+    cs.forEach((c, i) => { const d = Math.min(1, Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) / (c.offsetWidth + 12)); c.style.setProperty('--d', d.toFixed(3)); if (d < bd) { bd = d; best = i; } });
+    if (best !== giIdx) setInfo(best, true); }
+  goalsEl.addEventListener('scroll', () => { if (TOP() === 'g' && !gcRaf) gcRaf = requestAnimationFrame(gcFx); }, { passive: true });
+  dotsEl.addEventListener('click', (e) => { const i = [...dotsEl.children].indexOf(e.target); if (TOP() !== 'g' || i < 0) return; const c = goalsEl.children[i]; if (c) goalsEl.scrollTo({ left: c.offsetLeft - (goalsEl.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }); });
   function renderGoals(animate, fresh) {
+    goalsEl.classList.toggle('hd-goals--g', TOP() === 'g'); giEl.hidden = TOP() !== 'g';
+    if (TOP() === 'g') { requestAnimationFrame(() => { giIdx = -1; gcFx(); if (giIdx < 0) setInfo(0, false); }); }
     if (TOP() === 'e' || TOP() === 'f') { geEl.hidden = false; if (fresh) gi = S.goals.indexOf(fresh); renderGE(animate || !!fresh, fresh ? 1 : 0); $h('[data-count]').textContent = S.goals.length > 1 ? ` · ${S.goals.length}` : ''; return; }
     geEl.hidden = true;
     const keep = new Map($$('.hd-goal', goalsEl).map((el) => [el.dataset.k, el]));
@@ -261,13 +279,17 @@ export function initHome({ root, chrome, toast }) {
     howEl.innerHTML = HOW.map(([t, d], i) => v === 'b' ? `<li><span class="hd-how__ic">${HOW_IC[i]}</span><b>${t}</b><small>${d}</small></li>`
       : `<li><span class="hd-how__n">${i + 1}</span><span><b>${t}</b><small>${d}</small></span></li>`).join(''); }
   addEventListener('bc-home-how', () => flip(howEl, renderHow)); renderHow();
+  // the drawer in two ways (panel > Ekran, Jarek 10.12): A white with thin dividers, B cream with every section in a white box (like Lloyds)
+  const applyDrawer = () => home.classList.toggle('hd-boxed', localStorage.getItem('bc-home-drawer') === 'b');
+  addEventListener('bc-home-drawer', applyDrawer); applyDrawer();
   const BAL = () => localStorage.getItem('bc-home-bal') || 'a';
   function applyBal() { const v = BAL(); home.classList.toggle('hd-bal--line', v === 'b' || v === 'c'); home.classList.toggle('hd-bal--card', v === 'c'); }
   addEventListener('bc-home-bal', applyBal); applyBal();
-  function applyTop() { const t = TOP(), d = document.documentElement; home.classList.toggle('hd--b', t === 'b' || t === 'd'); home.classList.toggle('hd--d', t === 'd'); home.classList.toggle('hd--c', t === 'c'); home.classList.toggle('hd--e', t === 'e'); home.classList.toggle('hd--f', t === 'f');
+  function applyTop() { const t = TOP(), d = document.documentElement; home.classList.toggle('hd--b', t === 'b' || t === 'd'); home.classList.toggle('hd--d', t === 'd'); home.classList.toggle('hd--c', t === 'c'); home.classList.toggle('hd--e', t === 'e'); home.classList.toggle('hd--f', t === 'f'); home.classList.toggle('hd--g', t === 'g');
     d.classList.toggle('on-home-light', t === 'c' && !home.hidden); if (!home.hidden) { if (chrome) chrome(t === 'c'); renderGoals(false); dots.size(); } }
   addEventListener('bc-home-top', applyTop); addEventListener('storage', (e) => { if (e.key === 'bc-home-top') applyTop(); });
-  const open = () => { document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); home.classList.toggle('hd--f', TOP() === 'f'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
+  // every entry re-reads the dashboard's variants, so a setting changed while away (another tab, the panel, a comparison) is honoured
+  const open = () => { applyDrawer(); applyPromo(); applyBal(); renderPartners(); renderHow(); document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); home.classList.toggle('hd--f', TOP() === 'f'); home.classList.toggle('hd--g', TOP() === 'g'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
   const api = {
     // goals given = someone who just joined (0 points); none = someone who logs in and already collects
     show(goals) { if (goals && goals.length) S = { balance: 0, expiring: 0, goals: goals.map((g) => g.id), cat: '' }; else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };
