@@ -106,7 +106,7 @@ export function initHome({ root, chrome, toast }) {
         <section class="hd-goalsec" aria-label="Twoje cele"><div class="hd-head hd-head--dark"><b>Twoje cele<span class="hd-count" data-count></span></b><button type="button" class="hd-link" data-home="add">Dodaj cel</button></div>
           <div class="hd-goals" data-goals></div><div class="hd-dots" data-dots aria-hidden="true"></div></section></div>
       <div class="hd-drawer">
-      <section class="hd-sec" aria-label="Zbieraj szybciej"><div class="hd-head"><b>Zbieraj szybciej</b><button type="button" class="hd-link">Wszystkie</button></div><div class="hd-rows" data-fast></div></section>
+      <section class="hd-sec" aria-label="Przyspiesz odbiór nagród"><div class="hd-head"><b>Przyspiesz odbiór nagród!</b></div><p class="hd-sub">Korzystaj z ofert specjalnych! Za zakupy u Partnera wskazanego w ofercie otrzymasz więcej punktów.</p><small class="hd-kicker">Super Okazje</small><div class="hd-rows" data-fast></div><button type="button" class="btn btn--secondary btn--sm hd-all">Więcej super okazji</button></section>
       <section class="hd-sec hd-sec--rew" aria-label="Może Ci się spodobać"><div class="hd-head"><b>Może Ci się spodobać</b><button type="button" class="hd-link">Wszystkie nagrody</button></div>
         <div class="cat-chips hd-chips" role="tablist">${['Wszystkie', ...CATS].map((c, i) => `<button type="button" role="tab" class="cat-chip${i ? '' : ' is-on'}" data-cat="${i ? c : ''}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('')}</div>
         <div class="hd-rew" data-rew></div></section>
@@ -199,9 +199,9 @@ export function initHome({ root, chrome, toast }) {
     $$('.hd-goal', goalsEl).forEach((el) => fillRings(el, el.dataset.k === fresh && !keep.has(fresh)));
   }
   function renderFast() { const g = REWARDS.find((r) => r.id === S.goals[0]);
-    // white rows with a hairline and a photo, quieter than grey blocks (Jarek, 10.12)
-    fastEl.innerHTML = [['Kawiarnia na Rynku', '2 pkt za każde 5 zł · 300 m stąd', 'kawa', ''], ['Punkty ×2 w Kinie Partnera', g ? `Do niedzieli · przybliża: ${g.name}` : 'Do niedzieli', 'kino2d', '×2']]
-      .map(([t, s, img, tag]) => `<button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/${img}.jpg" alt="">${tag ? `<i>${tag}</i>` : ''}</span><span class="hd-row__t"><b>${t}</b><small>${s}</small></span>${CHEV}</button>`).join(''); }
+    // their two special offers as today's app shows them (As-is 6:241); the points label is theirs, we do not interpret it
+    void g; fastEl.innerHTML = [['FRU', '1 pkt', '6-miesięczny bezpłatny dostęp do FRU Upgrade'], ['eventim', '5 pkt', '15 zł na zakupy z Eventim']]
+      .map(([n, p, d]) => `<button type="button" class="hd-row hd-offer"><span class="hd-offer__mark">${n}</span><span class="hd-row__t"><b>${d}</b><small>Zobacz szczegóły</small></span><span class="hd-offer__pts">${p}</span></button>`).join(''); }
   // rewards stay put when chosen: they get a status instead of disappearing (Jarek, 10.12)
   const tile = (r) => { const on = S.goals.includes(r.id);
     return `<button class="gt${on ? ' is-selected' : ''}" type="button" aria-pressed="${on}" data-id="${r.id}" data-k="${r.id}" data-cat="${r.cat}" style="--rot:${ROT[REWARDS.indexOf(r) % ROT.length]}deg">`
@@ -252,7 +252,7 @@ export function initHome({ root, chrome, toast }) {
   addEventListener('bc-home-promo', applyPromo); applyPromo();
   // how the programme works in three ways (panel > Ekran): A steps on a dotted thread, B three tiles with icons, C a horizontal stepper
   const howEl = $h('[data-how]');
-  function renderHow() { const v = localStorage.getItem('bc-home-how') || 'a';
+  function renderHow() { const v = localStorage.getItem('bc-home-how') || 'c';
     howEl.className = `hd-how${v === 'b' ? ' hd-how--tiles' : v === 'c' ? ' hd-how--steps' : ''}`;
     howEl.innerHTML = HOW.map(([t, d], i) => v === 'b' ? `<li><span class="hd-how__ic">${HOW_IC[i]}</span><b>${t}</b><small>${d}</small></li>`
       : `<li><span class="hd-how__n">${i + 1}</span><span><b>${t}</b><small>${d}</small></span></li>`).join(''); }
