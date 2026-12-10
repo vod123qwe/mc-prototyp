@@ -332,8 +332,13 @@ function setVariant(v) {
   if (card3d) syncCard();
 }
 function setSubs(v) { darkSubs = v === 'dark'; localStorage.setItem('bc-subs', v); }
+/* on a phone the panel is the big bottom sheet with "Mapa" and "Ekran" (js/mpanel.js, Jarek 10.12) */
+let mpanel = null;
+const mpanelP = document.documentElement.classList.contains('in-frame') ? null
+  : import('./mpanel.js').then(({ createMobilePanel }) => (mpanel = createMobilePanel({ onOpen: () => { paused = true; }, onClose: () => { paused = false; } }))).catch((e) => console.warn('mobile panel', e));
 function openPanel() {
   if (navigator.vibrate) navigator.vibrate(10);
+  if (mpanelP) { mpanelP.then((m) => m && !m.isOpen && m.open()); return; }
   renderPanel(); panel.hidden = false; paused = true;
   requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open')));
 }

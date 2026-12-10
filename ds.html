@@ -51,8 +51,17 @@
   .stage .slide { position: absolute; inset: 0; opacity: 1; transform: none; padding: 0; }
   a { color: var(--color-accent); }
 </style>
+<style>
+  .ds-back { position: fixed; z-index: 50; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 22px 14px 16px; border-radius: 999px; background: #FFFFFF; color: #141413; font: 800 15px/1 Manrope, system-ui, sans-serif; text-decoration: none; white-space: nowrap; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35); }
+  .ds-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (min-width: 900px) { .ds-back { left: auto; right: 24px; top: 20px; bottom: auto; transform: none; } }
+</style>
 </head>
 <body>
+<a class="ds-back" href="./" id="ds-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Wróć do prototypu</a>
+<script>/* back where you came from (the screen and its state stay), or to the prototype's start (Jarek, 10.12) */
+document.getElementById('ds-back').addEventListener('click', function (e) { if (document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1) { e.preventDefault(); history.back(); } });</script>
 <div class="ds-wrap">
 <main class="ds">
   <header>
