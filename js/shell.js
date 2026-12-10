@@ -37,6 +37,8 @@ setTab(sessionStorage.getItem('bc-shell-tab2') || 'map');
 /* ---------- "Ekran": the variants (by kind) and the states of the screen on the phone ---------- */
 const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const envOf = (f) => { try { return { api: bcOf(f), store: f.contentWindow.localStorage, win: f.contentWindow }; } catch (e) { return { api: null, store: null, win: null }; } };
+// in the Ekran tab a variant is a plain radio list under its name (Jarek, 10.12); a hover that rests shows the preview
+const vradios = (v, env) => { const cur = variantValue(v, env); return `<div class="vgrp"><b class="vgrp__t">${v.title}</b><div class="vgrp__o" role="radiogroup">${v.opts.map(([val, t]) => `<button type="button" role="radio" aria-checked="${val === cur}" class="vr${val === cur ? ' is-on' : ''}" data-var-o="${v.id}" data-val="${val}"><i></i>${t}</button>`).join('')}</div></div>`; };
 const vrow = (v, env) => `<button type="button" class="vrow" data-var="${v.id}"><span><b>${v.title}</b><small>${variantTitle(v, variantValue(v, env))}</small></span>${CHEV}</button>`;
 function renderScreen() {
   const api = bc(); if (!api) { paneScreen.innerHTML = empty('phone', 'Ładuję prototyp…'); return; }
@@ -45,12 +47,14 @@ function renderScreen() {
   const [group, name] = screenName(where), hint = HINTS[where], st = STATES[where] || [];
   const n = vs.length + st.length; const tn = $('[data-tab="screen"] .tab-n'); if (tn) { tn.textContent = n || ''; tn.classList.toggle('is-on', !!n); }
   paneScreen.innerHTML = `<div class="scr"><small>${group}</small><b>${name}</b></div>`
-    + KINDS.map(([k, label]) => { const g = vs.filter((v) => v.kind === k); return g.length ? `<div class="grp"><span class="row__label">${label}</span><div class="vrows">${g.map((v) => vrow(v, env)).join('')}</div></div>` : ''; }).join('')
+    + KINDS.map(([k, label]) => { const g = vs.filter((v) => v.kind === k); return g.length ? `<div class="grp"><span class="row__label">${label}</span>${g.map((v) => vradios(v, env)).join('')}</div>` : ''; }).join('')
     + (hint && !st.length ? `<p class="grp__hint grp__hint--solo">${hint}</p>` : '')
     + (st.length ? `<div class="grp"><span class="row__label">Stany do przetestowania</span><div class="st-list">${st.map(([k, l]) => `<button type="button" class="st-btn" data-state="${k}"><i>${PLAY}</i>${l}</button>`).join('')}</div>${hint ? `<p class="grp__hint">${hint}</p>` : ''}</div>` : '')
     + (!n && !hint ? empty('sliders', 'Ten ekran nie ma wariantów', 'Wybierz inny ekran na mapie albo zajrzyj do zakładki Porównaj.') : '');
 }
 paneScreen.addEventListener('click', (e) => { const sb = e.target.closest('[data-state]'); if (sb && bc()) { stOrigin = where; bc().state(where, sb.dataset.state); return; }
+  const ro = e.target.closest('[data-var-o]'); if (ro) { const v = variantById(ro.dataset.varO), env = envOf(primary()); if (variantValue(v, env) === ro.dataset.val) return;
+    hidePreview(true); applyVariant(v, ro.dataset.val, env, where); lastSections = ''; setTimeout(() => { renderScreen(); renderMap(); }, 120); return; }
   const r = e.target.closest('[data-var]'); if (r) { const v = variantById(r.dataset.var), env = envOf(primary());
     openChooser(v, variantValue(v, env), (val) => { applyVariant(v, val, env, where); lastSections = ''; setTimeout(() => { renderScreen(); renderMap(); }, 120); }); } });
 
@@ -58,7 +62,8 @@ paneScreen.addEventListener('click', (e) => { const sb = e.target.closest('[data
    The same chooser picks a variant for the phone and, in the comparison builder, for path A or B ---------- */
 const chooser = document.createElement('div'); chooser.className = 'vch'; chooser.hidden = true; $('.stage').appendChild(chooser);
 let chooserPick = null;
-function openChooser(v, cur, onPick, note) { chooserPick = onPick;
+let chooserBase = null;   // the other variants' values while a card is previewed
+function openChooser(v, cur, onPick, note, base) { chooserPick = onPick; chooserBase = { v, base: base || phoneValues() };
   chooser.innerHTML = `<div class="vch__card" role="dialog" aria-modal="true">${note ? `<span class="vch__note">${note}</span>` : ''}${chooserHTML(v, cur, 'vch')}<button type="button" class="vch__x" data-vch-close>Anuluj</button></div>`;
   chooser.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => chooser.classList.add('is-open'))); }
 function closeChooser() { chooser.classList.remove('is-open'); setTimeout(() => { chooser.hidden = true; }, 300); }
@@ -165,11 +170,11 @@ function renderCmp() {
   paneCmp.innerHTML = `<div class="grp"><div class="row"><span class="row__label">Układ</span><div class="seg">
       <button type="button" class="opt${ly === 'side' ? ' is-on' : ''}" data-layout="side">Obok siebie</button>
       <button type="button" class="opt${ly === 'ab' ? ' is-on' : ''}" data-layout="ab">Jeden telefon A/B</button></div></div></div>
+    <button type="button" class="cmp__new" data-cmp-new><span>+</span>Nowe porównanie</button>
     <div class="cmp"><b class="map__head">Ścieżki do porównania</b>${CMP.map((c) => `<div class="cmp__wrap"><button type="button" class="cmp__card${cmp && cmp.id === c.id ? ' is-on' : ''}" data-cmp="${c.id}">
-      <b>${c.title}${c.custom ? '<em>Twoje</em>' : ''}</b><span class="cmp__ab"><span><i>A</i>${c.A[0]}</span><span><i>B</i>${c.B[0]}</span></span></button>${c.custom ? `<button type="button" class="cmp__del" data-cmp-del="${c.id}" aria-label="Usuń porównanie">${DEL}</button>` : ''}</div>`).join('')}
-      <button type="button" class="cmp__new" data-cmp-new><span>+</span>Nowe porównanie</button></div>
+      <b>${c.title}${c.custom ? '<em>Twoje</em>' : ''}</b><span class="cmp__ab"><span><i>A</i>${c.A[0]}</span><span><i>B</i>${c.B[0]}</span></span></button>${c.custom ? `<button type="button" class="cmp__del" data-cmp-del="${c.id}" aria-label="Usuń porównanie">${DEL}</button>` : ''}</div>`).join('')}</div>
     ${testCard()}
-    ${cmp ? '<button type="button" class="cmp__stop" data-cmp-stop>Zakończ porównanie</button>' : empty('split', 'Wybierz ścieżkę do porównania', 'Obok pojawi się wariant B. Mapa prowadzi oba telefony na ten sam ekran.')}`;
+    ${cmp ? '<button type="button" class="cmp__stop" data-cmp-stop>Zakończ porównanie</button>' : ''}`;
 }
 paneCmp.addEventListener('click', (e) => {
   if (builderClick(e)) return;
@@ -251,16 +256,25 @@ function startFor(side) { let st = builder.start; const lf = builder[side]['logi
   if (st === 'join-3' && jf === 'theirs') st = 'join-5'; if (/^join-[567]$/.test(st) && jf !== 'theirs') st = 'join-3'; return st; }
 function newBuilder() { const env = envOf(frame), cur = {}; VARIANTS.forEach((v) => { cur[v.id] = variantValue(v, env); });
   builder = { name: `Moje porównanie ${loadCustom().length + 1}`, areas: ['login'], start: 'login-main', side: 'A', A: { ...cur }, B: { ...cur } }; renderCmp(); }
+const DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>', TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function startGroups() { const out = []; MAP.filter((g) => builder.areas.includes(g.area) && g.title !== 'Rejestracja: obecna aplikacja').forEach((g) => out.push([g.title, g.items])); return out; }
 function builderHTML() {
   const vs = scope(), starts = startsIn(); if (!starts.some((x) => x[0] === builder.start)) builder.start = starts.length ? starts[0][0] : '';
-  const diff = vs.filter((v) => bval('A', v) !== bval('B', v)), side = builder.side, ok = diff.length && builder.areas.length;
+  const diff = vs.filter((v) => bval('A', v) !== bval('B', v)), side = builder.side, ok = diff.length && builder.areas.length, dd = builder.dd;
+  const startName = (starts.find((x) => x[0] === builder.start) || ['', ''])[1], startGroup = (startGroups().find(([, it]) => it.some((x) => x[0] === builder.start)) || [''])[0];
+  const pills = builder.areas.length ? builder.areas.map((a) => `<span class="dd__pill">${AREAS.find((x) => x[0] === a)[1]}</span>`).join('') : '<span class="dd__ph">Wybierz obszary</span>';
   return `<div class="cb"><div class="cb__head"><b>Nowe porównanie</b><button type="button" class="cb__cancel" data-cb-cancel>Anuluj</button></div>
-    <label class="cb__f"><span class="row__label">Nazwa</span><input class="cb__in" data-cb-name value="${esc(builder.name)}" maxlength="48"></label>
-    <div class="cb__f"><span class="row__label">Co obejmuje test</span><div class="cb__checks">${AREAS.map(([a, t]) => `<label class="cb__chk"><input type="checkbox" data-cb-area="${a}" ${builder.areas.includes(a) ? 'checked' : ''}><i></i>${t}</label>`).join('')}</div></div>
-    ${starts.length ? `<label class="cb__f"><span class="row__label">Start od ekranu</span><span class="cb__sel"><select data-cb-start>${starts.map(([id, l]) => `<option value="${id}"${id === builder.start ? ' selected' : ''}>${l}</option>`).join('')}</select></span></label>` : ''}
-    <div class="cb__f"><span class="row__label">Warianty</span><div class="seg cb__ab">${['A', 'B'].map((x) => `<button type="button" class="opt${side === x ? ' is-on' : ''}" data-cb-side="${x}">Ścieżka ${x}</button>`).join('')}</div>
-      ${vs.length ? `<div class="vrows">${vs.map((v) => `<button type="button" class="vrow${bval('A', v) !== bval('B', v) ? ' is-diff' : ''}" data-cb-var="${v.id}"><span><b>${v.title}</b><small>${variantTitle(v, bval(side, v))}</small></span>${CHEV}</button>`).join('')}</div>` : '<p class="grp__hint">Zaznacz, co obejmuje test.</p>'}</div>
-    <p class="cb__sum${ok ? '' : ' is-warn'}">${ok ? `Różnią się: <b>${diff.map((v) => v.title).join(', ')}</b>` : 'Ścieżki A i B są na razie takie same. Zmień przynajmniej jeden wariant w A albo B.'}</p>
+    <section class="cb__sec"><span class="cb__k">Nazwa</span><input class="cb__in" data-cb-name value="${esc(builder.name)}" maxlength="48"></section>
+    <section class="cb__sec"><span class="cb__k">Zakres testu</span>
+      <div class="dd${dd === 'areas' ? ' is-open' : ''}"><button type="button" class="dd__f" data-dd-open="areas"><span class="dd__pills">${pills}</span>${DOWN}</button>
+        <div class="dd__menu" role="listbox" aria-multiselectable="true">${AREAS.map(([a, t]) => `<button type="button" class="dd__o${builder.areas.includes(a) ? ' is-on' : ''}" data-cb-area="${a}"><i class="dd__box">${TICK}</i>${t}</button>`).join('')}</div></div>
+      ${starts.length ? `<span class="cb__k cb__k--sub">Start od ekranu</span>
+      <div class="dd${dd === 'start' ? ' is-open' : ''}"><button type="button" class="dd__f" data-dd-open="start"><span class="dd__v"><small>${startGroup}</small><b>${startName}</b></span>${DOWN}</button>
+        <div class="dd__menu" role="listbox">${startGroups().map(([gt, items]) => `<span class="dd__g">${gt}</span>${items.map(([id, l]) => `<button type="button" class="dd__o dd__o--one${id === builder.start ? ' is-on' : ''}" data-cb-start="${id}">${l}<i class="dd__tick">${TICK}</i></button>`).join('')}`).join('')}</div></div>` : ''}
+    </section>
+    <section class="cb__sec"><span class="cb__k">Warianty</span><div class="seg cb__ab">${['A', 'B'].map((x) => `<button type="button" class="opt${side === x ? ' is-on' : ''}" data-cb-side="${x}">Ścieżka ${x}</button>`).join('')}</div>
+      ${vs.length ? `<div class="vrows">${vs.map((v) => `<button type="button" class="vrow${bval('A', v) !== bval('B', v) ? ' is-diff' : ''}" data-cb-var="${v.id}"><span><b>${v.title}</b><small>${variantTitle(v, bval(side, v))}</small></span>${CHEV}</button>`).join('')}</div>` : '<p class="grp__hint">Wybierz obszary w zakresie testu.</p>'}
+      <p class="cb__sum${ok ? '' : ' is-warn'}">${ok ? `<i class="cb__dot"></i>różni się w ścieżkach A i B` : 'Ścieżki A i B są na razie takie same. Zmień przynajmniej jeden wariant.'}</p></section>
     <button type="button" class="cb__go" data-cb-save${ok ? '' : ' disabled'}>Zapisz i porównaj</button></div>`;
 }
 function builderClick(e) {
@@ -268,17 +282,54 @@ function builderClick(e) {
   const del = e.target.closest('[data-cmp-del]'); if (del) { const id = del.dataset.cmpDel; saveCustom(loadCustom().filter((c) => c.id !== id));
     const k = CMP.findIndex((c) => c.id === id); if (k >= 0) CMP.splice(k, 1); if (cmp && cmp.id === id) stopCmp(); else renderCmp(); return true; }
   if (!builder) return false;
-  if (e.target.closest('[data-cb-cancel]')) { builder = null; renderCmp(); return true; }
+  if (e.target.closest('[data-cb-cancel]')) { builder = null; hidePreview(true); renderCmp(); return true; }
+  const ddo = e.target.closest('[data-dd-open]'); if (ddo) { builder.dd = builder.dd === ddo.dataset.ddOpen ? null : ddo.dataset.ddOpen; renderCmp(); return true; }
+  const ar = e.target.closest('[data-cb-area]'); if (ar) { const set = new Set(builder.areas); if (set.has(ar.dataset.cbArea)) set.delete(ar.dataset.cbArea); else set.add(ar.dataset.cbArea); builder.areas = AREAS.map((x) => x[0]).filter((x) => set.has(x)); renderCmp(); return true; }
+  const so = e.target.closest('[data-cb-start]'); if (so) { builder.start = so.dataset.cbStart; builder.dd = null; renderCmp(); return true; }
   const sd = e.target.closest('[data-cb-side]'); if (sd) { builder.side = sd.dataset.cbSide; renderCmp(); return true; }
   const vr = e.target.closest('[data-cb-var]'); if (vr) { const v = variantById(vr.dataset.cbVar), side = builder.side;
-    openChooser(v, bval(side, v), (val) => { if (!builder) return; builder[side][v.id] = val; renderCmp(); }, `Ścieżka ${side}`); return true; }
+    hidePreview(true); openChooser(v, bval(side, v), (val) => { if (!builder) return; builder[side][v.id] = val; renderCmp(); }, `Ścieżka ${side}`, sideValues(side)); return true; }
   if (e.target.closest('[data-cb-save]')) { const vs = scope(), diff = vs.filter((v) => bval('A', v) !== bval('B', v)); if (!diff.length) return true;
     const ov = (x) => Object.fromEntries(vs.map((v) => [v.key, bval(x, v)])), lab = (x) => diff.map((v) => variantTitle(v, bval(x, v))).join(' · ');
     const c = { id: 'c' + Date.now(), custom: true, title: builder.name.trim() || 'Moje porównanie', start: startFor('A'), startB: startFor('B'), A: [lab('A'), ov('A')], B: [lab('B'), ov('B')] };
-    saveCustom([...loadCustom(), c]); CMP.push(c); builder = null; startCmp(c.id); return true; }
+    saveCustom([...loadCustom(), c]); CMP.push(c); builder = null; hidePreview(true); startCmp(c.id); return true; }
   return !!e.target.closest('.cb');
 }
 paneCmp.addEventListener('input', (e) => { if (builder && e.target.matches('[data-cb-name]')) builder.name = e.target.value; });
-paneCmp.addEventListener('change', (e) => { if (!builder) return;
-  const a = e.target.closest('[data-cb-area]'); if (a) { const set = new Set(builder.areas); if (a.checked) set.add(a.dataset.cbArea); else set.delete(a.dataset.cbArea); builder.areas = AREAS.map((x) => x[0]).filter((x) => set.has(x)); renderCmp(); return; }
-  if (e.target.matches('[data-cb-start]')) builder.start = e.target.value; });
+
+// a click outside a dropdown closes it
+document.addEventListener('click', (e) => { if (builder && builder.dd && !e.target.closest('.dd')) { builder.dd = null; renderCmp(); } });
+
+/* ---------- the preview (Jarek, 10.12, like the tab thumbnails in the Comarch prototype): hover a variant in the builder, or a card
+   in the chooser, and a small live phone shows that screen in that variant, beside what you point at ---------- */
+const pv = document.createElement('div'); pv.className = 'pv'; pv.innerHTML = '<span class="pv__label"></span><div class="pv__screen"><span class="pv__sk"><i></i><i></i><i></i></span></div>'; document.body.appendChild(pv);
+const pvScreen = pv.querySelector('.pv__screen'), pvLabel = pv.querySelector('.pv__label'), pvCache = new Map();
+let pvKey = '', pvT = 0, pvHideT = 0;
+function phoneValues() { const env = envOf(frame), o = {}; VARIANTS.forEach((v) => { o[v.id] = variantValue(v, env); }); return o; }
+function sideValues(side) { const o = {}; VARIANTS.forEach((v) => { o[v.id] = bval(side, v); }); return o; }
+function pvFrame(vals, screen) { const ov = {}; VARIANTS.forEach((v) => { ov[v.key] = vals[v.id]; }); const key = JSON.stringify([ov, screen]);
+  let e = pvCache.get(key); if (!e) { const f = document.createElement('iframe'); f.className = 'pv__frame'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); e = { f, ready: false };
+    f.addEventListener('load', () => whenReady(f, (a) => { a.go(screen); setTimeout(() => { e.ready = true; if (pvKey === key) pv.classList.add('is-ready'); }, 1100); }), { once: true });
+    f.src = srcOf(ov); pvScreen.appendChild(f); pvCache.set(key, e);
+    if (pvCache.size > 8) { const [k0, e0] = pvCache.entries().next().value; if (k0 !== key) { e0.f.remove(); pvCache.delete(k0); } } }
+  return [key, e]; }
+function showPreview(anchor, vals, screen, label) { clearTimeout(pvHideT); clearTimeout(pvT); const visible = pv.classList.contains('is-on');
+  pvT = setTimeout(() => { const [key, e] = pvFrame(vals, screen); pvKey = key;
+    pvCache.forEach((x, k) => x.f.classList.toggle('is-on', k === key)); pv.classList.toggle('is-ready', e.ready); pvLabel.textContent = label;
+    const r = anchor.getBoundingClientRect(), card = anchor.closest('.vch__card'), side = $('.side'), W = 172, H = 372;
+    let x = card ? card.getBoundingClientRect().right + 18 : side.getBoundingClientRect().left - W - 20, y = r.top + r.height / 2 - H / 2;
+    y = Math.max(16, Math.min(innerHeight - H - 16, y));
+    if (!pv.classList.contains('is-on')) { pv.classList.add('is-still'); void pv.offsetWidth; }   // appearing: no glide from the last place
+    pv.style.left = `${Math.round(x)}px`; pv.style.top = `${Math.round(y)}px`; void pv.offsetWidth; pv.classList.remove('is-still'); pv.classList.add('is-on'); }, visible ? 60 : 450); }
+function hidePreview(now) { clearTimeout(pvT); clearTimeout(pvHideT); pvHideT = setTimeout(() => pv.classList.remove('is-on'), now ? 0 : 140); }
+paneCmp.addEventListener('mouseover', (e) => { const r = e.target.closest('[data-cb-var]'); if (!r || !builder) return; const v = variantById(r.dataset.cbVar), side = builder.side;
+  showPreview(r, sideValues(side), v.shot(bval(side, v)), `Ścieżka ${side} · ${variantTitle(v, bval(side, v))}`); });
+paneCmp.addEventListener('mouseout', (e) => { if (e.target.closest('[data-cb-var]') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-cb-var]') === e.target.closest('[data-cb-var]'))) hidePreview(); });
+chooser.addEventListener('mouseover', (e) => { const o = e.target.closest('[data-val]'); if (!o || !chooserBase) return; const { v, base } = chooserBase;
+  showPreview(o, { ...base, [v.id]: o.dataset.val }, v.shot(o.dataset.val), variantTitle(v, o.dataset.val)); });
+chooser.addEventListener('mouseout', (e) => { const o = e.target.closest('[data-val]'); if (o && !(e.relatedTarget && o.contains(e.relatedTarget))) hidePreview(); });
+chooser.addEventListener('click', () => hidePreview(true), true);
+
+paneScreen.addEventListener('mouseover', (e) => { const o = e.target.closest('[data-var-o]'); if (!o) return; const v = variantById(o.dataset.varO);
+  showPreview(o, { ...phoneValues(), [v.id]: o.dataset.val }, v.shot(o.dataset.val), variantTitle(v, o.dataset.val)); });
+paneScreen.addEventListener('mouseout', (e) => { const o = e.target.closest('[data-var-o]'); if (o && !(e.relatedTarget && o.contains(e.relatedTarget))) hidePreview(); });
