@@ -603,18 +603,18 @@ const C = [
     rules: { do: ['Procent zaokrąglony w dół: 99,6% to jeszcze nie 100%.'], dont: ['Znacznik na zdjęciu innym niż koło celu.'] },
     api: [['.hd-mark--a', 'Wariant znacznika, na kontenerze'], ['.hd-gc__pct', 'Znacznik; --p to postęp'], ['.is-done', 'Cel osiągnięty']] },
 
-  { id: 'oferta', name: 'Wiersz oferty', group: 'Pulpit', short: '„Zbieraj szybciej”: białe boksy na szarości.', uses: ['Pulpit'],
-    lead: 'Wiersze w sekcji „Zbieraj szybciej”: zdjęcie, nazwa, ile punktów i gdzie. Białe boksy na szarym panelu; oferta z mnożnikiem ma znaczek na zdjęciu.',
+  { id: 'oferta', name: 'Wiersz oferty', group: 'Pulpit', short: '„Zbieraj szybciej”: białe wiersze ze zdjęciem.', uses: ['Pulpit'],
+    lead: 'Wiersze w sekcji „Zbieraj szybciej”: zdjęcie, nazwa, ile punktów i gdzie. Białe wiersze z cienką ramką; oferta z mnożnikiem ma znaczek na zdjęciu.',
     stage: () => 'white',
     props: [{ k: 'zdj', l: 'Zdjęcie', t: 'select', o: [['kawa', 'Kawa'], ['kino2d', 'Kino'], ['popcorn', 'Popcorn'], ['nocleg', 'Nocleg']], d: 'kino2d' }, { k: 'tytul', l: 'Tytuł', t: 'text', d: 'Punkty ×2 w Kinie Partnera' },
       { k: 'opis', l: 'Opis', t: 'text', d: 'Do niedzieli · przybliża: Bilet do kina 2D' }, { k: 'znak', l: 'Znaczek', t: 'text', d: '×2', ph: 'Pusty: bez znaczka' }, { k: 'ile', l: 'Wiersze', t: 'range', min: 1, max: 3, step: 1, d: 2 }],
-    render: (p) => `<div class="hd w390"><section class="hd-sec hd-fastgrey" style="margin:0"><div class="hd-head"><b>Zbieraj szybciej</b><button type="button" class="hd-link">Wszystkie</button></div><div class="hd-rows">`
+    render: (p) => `<div class="hd w390"><section class="hd-sec" style="margin:0"><div class="hd-head"><b>Zbieraj szybciej</b><button type="button" class="hd-link">Wszystkie</button></div><div class="hd-rows">`
       + [[p.zdj, p.tytul, p.opis, p.znak], ['kawa', 'Kawiarnia na Rynku', '2 pkt za każde 5 zł · 300 m stąd', ''], ['popcorn', 'Kino Partnera', '2 pkt za każde 5 zł · 1,2 km stąd', '']].slice(0, +p.ile)
         .map(([img, t, s, tag]) => `<button type="button" class="hd-row"><span class="hd-row__img"><img src="assets/rewards/${img}.jpg" alt="">${tag ? `<i>${esc(tag)}</i>` : ''}</span><span class="hd-row__t"><b>${esc(t)}</b><small>${esc(s)}</small></span>${CHEV}</button>`).join('') + '</div></section></div>',
     code: () => `<section class="hd-sec hd-fastgrey">\n  <div class="hd-rows">\n    <button class="hd-row"><span class="hd-row__img"><img …><i>×2</i></span>\n      <span class="hd-row__t"><b>…</b><small>…</small></span> › </button>\n  </div>\n</section>`,
-    ex: [], parts: [['Panel', 'Szara sekcja na białej szufladzie.'], ['Boks', 'Biały wiersz, cały klikalny.'], ['Zdjęcie', 'Małe koło, opcjonalny znaczek mnożnika.'], ['Tekst', 'Nazwa i jedna linia: ile punktów, gdzie albo do kiedy.']],
+    ex: [], parts: [['Wiersz', 'Biały, z cienką ramką, cały klikalny.'], ['Zdjęcie', 'Małe koło, opcjonalny znaczek mnożnika.'], ['Tekst', 'Nazwa i jedna linia: ile punktów, gdzie albo do kiedy.']],
     rules: { do: ['Opis łączy ofertę z celem: „przybliża: Bilet do kina 2D”.'], dont: ['Więcej niż trzy wiersze na pulpicie: reszta pod „Wszystkie”.'] },
-    api: [['.hd-fastgrey', 'Szary panel z boksami'], ['.hd-row', 'Wiersz']] },
+    api: [['.hd-rows', 'Lista wierszy'], ['.hd-row', 'Wiersz'], ['.hd-fastgrey', 'Wariant A: szary panel z boksami']] },
 
   { id: 'promocja', name: 'Baner promocji', group: 'Pulpit', short: 'Ciemny baner ze zdjęciem w kołach sygnetu.', uses: ['Pulpit'],
     lead: 'Baner promocji jak na stronach Mastercard: ciemna karta, a zdjęcie i pomarańczowy dysk układają się w koła sygnetu.',

@@ -77,7 +77,7 @@ export const VARIANTS = [
       ['b', 'B · Mini pierścień', 'Biała pigułka z małym pierścieniem postępu i procentem; przy celu fajka w kółku i „Gotowe”.'],
       ['c', 'C · Pomarańczowa pigułka', 'Sam procent na pomarańczowej pigułce, jak w szkicu.'],
       ['d', 'D · Procent i punkty', 'Pomarańczowa pigułka z procentem albo „Gotowe”, a pod nią biała z punktami, np. 800 / 800 pkt.']] },
-  { id: 'home-fast', shot: () => 'home', kind: 'visual', area: 'home', title: 'Zbieraj szybciej', screens: ['home'], key: 'bc-home-fast', def: 'd', event: 'bc-home-fast',
+  { id: 'home-fast', shot: () => 'home', kind: 'visual', area: 'home', title: 'Zbieraj szybciej', screens: ['home'], key: 'bc-home-fast', def: 'a', event: 'bc-home-fast',
     opts: [['d', 'A · Białe boksy na szarości', 'Trzy białe boksy ze zdjęciem na delikatnie szarym, zaokrąglonym tle, jak na stronie programu.'],
       ['a', 'B · Wiersze ze zdjęciem', 'Dwa białe wiersze z cienką ramką i zdjęciem.'],
       ['b', 'C · Karuzela kart', 'Karty ze zdjęciem i dużym znacznikiem (+2 pkt, ×2), przesuwane palcem.'],

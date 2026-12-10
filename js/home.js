@@ -208,9 +208,10 @@ export function initHome({ root, chrome, toast }) {
     const miss = g.pts - have;
     n.innerHTML = `<span class="hd-gi__t"><small>${g.cat}</small><b>${g.name}</b></span><span class="hd-gi__p"><span class="hd-gi__pts"><b>${fmt(have)}</b> / ${fmt(g.pts)} pkt</span><span class="hd-gi__bar"><i style="width:0"></i></span>`
       + `<small class="hd-gi__miss${miss <= 0 ? ' is-done' : ''}">${miss <= 0 ? 'Możesz odebrać' : `Brakuje ${fmt(miss)} pkt`}</small></span>`;
-    const old = giEl.firstElementChild; giEl.appendChild(n); const bar = $('.hd-gi__bar i', n); requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = `${pct}%`; }));
-    if (old) { if (anim && !reduce) { old.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-10 * dir}px)` }], { duration: 180, easing: EXIT, fill: 'forwards' }).onfinish = () => old.remove();
-      n.animate([{ opacity: 0, transform: `translateX(${12 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 360, easing: ENTER, delay: 90, fill: 'backwards' }); } else old.remove(); } }
+    const olds = [...giEl.children]; giEl.appendChild(n); const bar = $('.hd-gi__bar i', n); requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = `${pct}%`; }));
+    // every older layer leaves, not only the first: quick swipes or adding and removing goals never leave two texts on top of each other (Jarek, 10.12)
+    if (olds.length && anim && !reduce) { olds.forEach((o) => { if (o._out) return; o._out = true; o.animate([{ opacity: getComputedStyle(o).opacity }, { opacity: 0, transform: `translateX(${-10 * dir}px)` }], { duration: 180, easing: EXIT, fill: 'forwards' }).onfinish = () => o.remove(); });
+      n.animate([{ opacity: 0, transform: `translateX(${12 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 360, easing: ENTER, delay: 90, fill: 'backwards' }); } else olds.forEach((o) => o.remove()); }
   // as the cards glide, each one eases by how far it is from the centre: a touch smaller and dimmer at the sides, the percent only on the centred one
   let gcRaf = 0; function gcFx() { gcRaf = 0; const cs = [...goalsEl.children]; if (!cs.length) return; const mid = goalsEl.scrollLeft + goalsEl.clientWidth / 2; let best = 0, bd = 9;
     cs.forEach((c, i) => { const d = Math.min(1, Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) / (c.offsetWidth + 12)); c.style.setProperty('--d', d.toFixed(3)); if (d < bd) { bd = d; best = i; } });
@@ -293,10 +294,6 @@ export function initHome({ root, chrome, toast }) {
     dotsEl.addEventListener('click', (e) => { if (TOP() !== 'i') return; const k = [...dotsEl.children].indexOf(e.target), n = ciCards().length; if (k < 0) return;
       const cur = ((Math.round(ciPos) % n) + n) % n; let step = k - cur; if (n > 2 && Math.abs(step) > n / 2) step -= Math.sign(step) * n; ciGo(Math.round(ciPos) + step); }); }
   // the wheel's mouse parallax (desktop only, quiet): the pointer's place over the band, -1..1, eased by CSS
-  $h('.hd-hero').addEventListener('pointermove', (e) => { if (TOP() !== 'i' || e.pointerType !== 'mouse') return; const r = ciEl.getBoundingClientRect();
-    ciEl.style.setProperty('--mx', Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2))).toFixed(3));
-    ciEl.style.setProperty('--my', Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2))).toFixed(3)); });
-  $h('.hd-hero').addEventListener('pointerleave', () => { ciEl.style.setProperty('--mx', '0'); ciEl.style.setProperty('--my', '0'); });
   function renderGoals(animate, fresh) {
     ciEl.hidden = TOP() !== 'i';
     if (TOP() === 'i') { geEl.hidden = true; ghEl.hidden = true; goalsEl.classList.remove('hd-goals--g'); const L = goalsNow(); ciEl.innerHTML = '<span class="hd-ci__ring" aria-hidden="true"><svg viewBox="0 0 271 271"><circle cx="135.5" cy="135.5" r="135" class="t"/><circle cx="135.5" cy="135.5" r="135" class="a" stroke-dasharray="848.2" stroke-dashoffset="848.2"/></svg></span>' + L.map(goalCard).join('');
@@ -326,7 +323,7 @@ export function initHome({ root, chrome, toast }) {
   // "Zbieraj szybciej" in three ways (panel > Ekran, Jarek 10.12: the rows did not convince): A rows, B a card carousel, C a light list
   const FAST = (g) => [['Kawiarnia na Rynku', '2 pkt za każde 5 zł', '300 m stąd', 'kawa', ''], ['Kino Partnera', g ? `Przybliża: ${g.name}` : 'Do niedzieli', 'Do niedzieli', 'kino2d', '×2'],
     ['Księgarnia Partnera', '2 pkt za każde 5 zł', '800 m stąd', 'ksiegarnia', '']];
-  function renderFast() { const g = REWARDS.find((r) => r.id === S.goals[0]), v = localStorage.getItem('bc-home-fast') || 'd';
+  function renderFast() { const g = REWARDS.find((r) => r.id === S.goals[0]), v = localStorage.getItem('bc-home-fast') || 'a';
     // D (the default, Jarek 10.12): the rows as white boxes on a soft grey panel, like the programme's own site
     fastEl.closest('.hd-sec').classList.toggle('hd-fastgrey', v === 'd');
     fastEl.className = `hd-rows${v === 'b' ? ' hd-fast--cards' : v === 'c' ? ' hd-fast--list' : ''}`;

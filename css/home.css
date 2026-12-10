@@ -679,10 +679,10 @@ html.on-home.on-home-light:not(.in-frame) .hd--h ~ * { }
 .hd-mark--a .hd-ci .hd-gc__pct.is-done, .hd-mark--c .hd-ci .hd-gc__pct, .hd-mark--d .hd-ci .hd-gc__pct { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
 .hd-mark--d .hd-ci .hd-gc__pct { top: 146px; }
 .hd-mark--d .hd-ci .hd-gc__sub { left: 158px; top: 182px; }
-/* a light parallax: as the page scrolls the photos look up a little inside their circles; with a mouse the front photo and the ring drift apart a touch */
-@property --py { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
-@keyframes hd-look-up { to { --py: 28%; } }
-.hd-ci .hd-gc img { object-position: calc(50% + var(--px, 0) * 1px + var(--mx, 0) * 7px) calc(var(--py, 50%) + var(--my, 0) * 4%); }
-.hd-ci__ring { translate: calc(var(--mx, 0) * -4px) calc(var(--my, 0) * -4px); transition: translate 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+/* a light parallax: as the page scrolls the photos look up a little inside their circles. The mouse parallax is gone (Jarek, 10.12: it does not belong in an app).
+   Its own name, --hd-py: a registered --py (a percentage) broke the onboarding, which sets --py as a plain number for its pills and photos */
+@property --hd-py { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@keyframes hd-look-up { to { --hd-py: 28%; } }
+.hd-ci .hd-gc img { object-position: calc(50% + var(--px, 0) * 1px) var(--hd-py, 50%); }
 @supports (animation-timeline: scroll()) { .hd--i .hd-ci { animation: hd-look-up linear both; animation-timeline: --hd-page; animation-range: 0 420px; } }
 .hd--i .hd-scroll { scroll-timeline: --hd-page block; }
