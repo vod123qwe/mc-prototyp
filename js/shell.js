@@ -384,3 +384,13 @@ paneCmp.addEventListener('pointerenter', warmNow); paneCmp.addEventListener('poi
   addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target)) set(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) set(false); });
   /* a click into a phone (an iframe) takes the focus away */ addEventListener('blur', () => { if (!pop.hidden) set(false); }); }
+
+// the tutorial video (Jarek, 11.12): shows once, the first time the panel opens (right after the password); the "Film" button brings it back
+{ const box = $('#tut'), vid = $('#tut-video'), btn = $('#tut-btn');
+  const open = () => { box.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-on'))); setTimeout(() => { const g = box.querySelector('.tut__go'); if (g) g.focus(); }, 60); };
+  const close = () => { box.classList.remove('is-on'); try { vid.pause(); } catch (e) {} setTimeout(() => { box.hidden = true; }, 380); };
+  btn.addEventListener('click', open);
+  box.addEventListener('click', (e) => { if (e.target.closest('[data-tut-close]')) close(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
+  let seen = true; try { seen = localStorage.getItem('bc-tut') === 'seen'; localStorage.setItem('bc-tut', 'seen'); } catch (e) {}
+  if (!seen) setTimeout(open, 700); }
