@@ -135,6 +135,7 @@ export function initJoinRest({ sheet, go, toast, finish, toLogin }) {
   const body3 = grid.parentElement;
   body3.insertAdjacentHTML('afterbegin', result().replace('class="lg-result"', 'class="lg-result lg-result--x"'));
   const act = body3.firstElementChild;
+  sheet._joined = () => setTimeout(() => showResult(act, 'ok', 'Program aktywny', 'Zostało już tylko wybrać, na co zbierasz.'), 380);
   $('.lg-result__in', act).insertAdjacentHTML('beforeend', '<button class="lg-result__x" type="button" aria-label="Zamknij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>');
   $('.lg-result__x', act).addEventListener('click', () => showResult(act));
   // the filters stick to the top while the rewards scroll under them
@@ -146,14 +147,14 @@ export function initJoinRest({ sheet, go, toast, finish, toLogin }) {
     const row = '<span class="bankapp__row"><i class="sk sk--circle"></i><span><i class="sk sk--line" style="width:72%"></i><i class="sk sk--line sk--thin" style="width:46%"></i></span></span>';
     el.innerHTML = `<button type="button" class="bankapp__back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Bezcenne Chwile</button>`
       + `<div class="bankapp__top">${b.logo ? `<img src="${b.logo}" alt="${b.name}">` : `<b>${b.name}</b>`}<i class="sk sk--circle"></i></div>`
-      + `<i class="sk sk--line" style="width:48%"></i><i class="sk sk--card"></i><i class="sk sk--line" style="width:36%;margin-top:22px"></i>${row}${row}${row}<i class="sk sk--btn"></i>`;
+      + `<i class="sk sk--line" style="width:48%"></i><i class="sk sk--card"><span class="bankapp__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-8.5"/></svg></span></i><i class="sk sk--line" style="width:36%;margin-top:22px"></i>${row}${row}${row}<i class="sk sk--btn"></i>`;
     sheet.append(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-on')));
     let done = false, mailed = false, nt = null;
     if (mail) { el.insertAdjacentHTML('beforeend', note()); nt = bindNote($('.ios-note', el), { onTap: () => leave() }); }
     const leave = () => { if (done) return; done = true; el.classList.remove('is-on'); el.classList.add('is-out'); setTimeout(() => { el.remove(); back(); }, calm ? 0 : 300); };
     el.addEventListener('click', (e) => { if (e.target.closest('.ios-note')) return;
-      if (mail && !e.target.closest('.bankapp__back') && !mailed) { mailed = true; buzz(10); return nt.show('Twoja karta jest już w programie. Dokończ aktywację konta w aplikacji Bezcenne Chwile.', 0); }
-      if (mail && !e.target.closest('.bankapp__back')) return;
+      if (mail && !e.target.closest('.bankapp__back') && !mailed) { mailed = true; el.classList.add('is-done'); buzz(12);
+        setTimeout(() => { if (!done) nt.show('Twoja karta jest już w programie. Dokończ aktywację konta w aplikacji Bezcenne Chwile.', 0); }, calm ? 0 : 900); return; }
       leave(); }); }
   function waitBank(then) { const b = bank(), w = document.createElement('div'), h = $('.handoff2', sheet); w.className = 'bankwait'; w.setAttribute('role', 'status');
     w.innerHTML = `<div class="bankwait__card">${h ? h.outerHTML : ''}<b>Czekamy na potwierdzenie</b><small>${b.name} potwierdza Twoje dołączenie do programu.</small></div>`;
@@ -163,12 +164,11 @@ export function initJoinRest({ sheet, go, toast, finish, toLogin }) {
     const l = $('.btn__label', bankGo); busy(bankGo, true); l.textContent = 'Czekamy na potwierdzenie z banku';
     // after the bank (Jarek, 11.12): the activation e-mail comes as a notification and brings the person back to this same screen;
     // "Zaloguj się" under the bank button then opens the card login (code, password, Face ID / PIN, rewards). No "waiting" card.
-    // Today's flow (Obecna) goes on to its own next step.
-    const ours = flow() !== 'theirs';
-    bankApp(() => { busy(bankGo, false); l.textContent = bank().cta; if (!ours) go(5); }, { mail: ours });
+    // Both flows work this way (Jarek, 11.12); after the login, today's flow (Obecna) goes on to its own steps.
+    bankApp(() => { busy(bankGo, false); l.textContent = bank().cta; }, { mail: !!toLogin });
   });
   // the screen looks the same before and after the bank: two buttons, the bank's app and the login (ours only)
-  const bankLogin = $('#bank-login', sheet), syncBankLogin = () => { if (bankLogin) bankLogin.hidden = flow() === 'theirs' || !toLogin; };
+  const bankLogin = $('#bank-login', sheet), syncBankLogin = () => { if (bankLogin) bankLogin.hidden = !toLogin; };
   if (bankLogin) bankLogin.addEventListener('click', () => toLogin && toLogin());
   addEventListener('bc-join-flow', syncBankLogin); syncBankLogin();
   const ALL = 'Wszystkie'; let cat = ALL; const picked = new Set();
