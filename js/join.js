@@ -161,11 +161,16 @@ export function initJoinRest({ sheet, go, toast, finish, toLogin }) {
     setTimeout(() => { then(); w.classList.remove('is-on'); setTimeout(() => w.remove(), 320); }, 2000); }
   bankGo.addEventListener('click', () => { if (bankGo.classList.contains('is-busy')) return;
     const l = $('.btn__label', bankGo); busy(bankGo, true); l.textContent = 'Czekamy na potwierdzenie z banku';
-    // after the bank, every card comes back the same way (Jarek, 11.12): the activation e-mail as a notification, then the card login
-    // (code, password, Face ID / PIN, rewards). No "waiting for the bank" card. Today's flow (Obecna) goes on to its own next step.
-    const viaLogin = flow() !== 'theirs' && !!toLogin;
-    bankApp(() => { busy(bankGo, false); l.textContent = bank().cta; if (viaLogin) return toLogin(); go(5); }, { mail: viaLogin });
+    // after the bank (Jarek, 11.12): the activation e-mail comes as a notification and brings the person back to this same screen;
+    // "Zaloguj się" under the bank button then opens the card login (code, password, Face ID / PIN, rewards). No "waiting" card.
+    // Today's flow (Obecna) goes on to its own next step.
+    const ours = flow() !== 'theirs';
+    bankApp(() => { busy(bankGo, false); l.textContent = bank().cta; if (!ours) go(5); }, { mail: ours });
   });
+  // the screen looks the same before and after the bank: two buttons, the bank's app and the login (ours only)
+  const bankLogin = $('#bank-login', sheet), syncBankLogin = () => { if (bankLogin) bankLogin.hidden = flow() === 'theirs' || !toLogin; };
+  if (bankLogin) bankLogin.addEventListener('click', () => toLogin && toLogin());
+  addEventListener('bc-join-flow', syncBankLogin); syncBankLogin();
   const ALL = 'Wszystkie'; let cat = ALL; const picked = new Set();
   chips.innerHTML = [ALL, ...CATS].map((c) => `<button class="cat-chip" type="button" role="tab" data-cat="${c}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('');
   const tile = (r) => `<button class="gt${picked.has(r.id) ? ' is-selected' : ''}" type="button" aria-pressed="${picked.has(r.id)}" data-id="${r.id}" data-cat="${r.cat}" style="--rot:${ROT[REWARDS.indexOf(r) % ROT.length]}deg">`
