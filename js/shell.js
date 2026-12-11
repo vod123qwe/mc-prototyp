@@ -145,6 +145,8 @@ const CMP = [...CMP_BASE, ...loadCustom()];
 const DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var builder = null;   // the comparison being built (var: the list renders before the builder code below runs)
 const bare = (t) => String(t).replace(/^[A-Z] · /, '').replace(/ \/ [A-Z] · /g, ' / ');
+// a comparison always shows our defaults around the one thing it compares, whatever was clicked in the panel before (Jarek, 11.12)
+const pinDefaults = (ov) => Object.assign(Object.fromEntries(VARIANTS.filter((v) => v.key && v.def != null).map((v) => [v.key, String(v.def)])), ov);
 const srcOf = (ov) => `index.html?app=1&ov=${encodeURIComponent(JSON.stringify(ov))}&r=${Date.now()}`;
 function whenReady(f, fn, tries = 80) { const a = bcOf(f); if (a) return setTimeout(() => fn(a), 500); if (tries) setTimeout(() => whenReady(f, fn, tries - 1), 150); }
 function applyCmpLayout() {
@@ -163,7 +165,7 @@ function startCmp(id, layout) {
   const c = CMP.find((x) => x.id === id); if (!c) return;
   cmp = { id, layout: 'side', show: 'A' };   // always two phones side by side (Jarek, 10.12: the layout switch is gone); layout kept for old saved state
   void layout;
-  frame.src = srcOf(c.A[1]); frameB.src = srcOf(c.B[1]); runs = { A: newRun(), B: newRun() };
+  frame.src = srcOf(pinDefaults(c.A[1])); frameB.src = srcOf(pinDefaults(c.B[1])); runs = { A: newRun(), B: newRun() };
   [frame, frameB].forEach((f) => f.addEventListener('load', () => whenReady(f, (a) => a.go(f === frameB && c.startB ? c.startB : c.start)), { once: true }));
   applyCmpLayout();
 }
@@ -240,7 +242,7 @@ function toggleMeasure(btn) {
   const box = btn.closest('.tc'); box.classList.toggle('is-open', on); btn.setAttribute('aria-expanded', on);
   if (!on || !cmp) return;
   const c = CMP.find((x) => x.id === cmp.id); runs = { A: newRun(), B: newRun() };
-  frame.src = srcOf(c.A[1]); frameB.src = srcOf(c.B[1]);
+  frame.src = srcOf(pinDefaults(c.A[1])); frameB.src = srcOf(pinDefaults(c.B[1]));
   [frame, frameB].forEach((f) => f.addEventListener('load', () => whenReady(f, (a) => a.go(f === frameB && c.startB ? c.startB : c.start)), { once: true }));
 }
 
