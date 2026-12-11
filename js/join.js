@@ -3,7 +3,7 @@
 // The check runs by itself once 8 digits are in. For the prototype the first digit picks the answer, as in the login:
 // 1 a card we do not recognise, 2 a bank not in the programme yet, 3 a Mastercard of a kind outside the programme (we suggest ordering one that is in),
 // 4 not a Mastercard, 6 a card the bank already put in the programme (no account yet: fill in the missing details), 5 and 7-9 take part.
-import { $, $$, field, fieldMsg, bindMasked, fmtCard, fmtDate, buzz, busy, result, showResult, check as checkBox, dragScroll, dragSheet } from './ui.js';
+import { $, $$, field, fieldMsg, bindMasked, fmtCard, fmtDate, buzz, busy, result, showResult, check as checkBox, dragScroll, dragSheet, note, bindNote } from './ui.js';
 import { REWARDS, CATS, CAT_IC } from './home.js';
 
 const SHIELD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l7 2.9v5.2c0 4.4-2.9 8.1-7 9.5-4.1-1.4-7-5.1-7-9.5V6.1z"/><path d="M9.2 12.1l2 2 3.8-4"/></svg>';
@@ -142,21 +142,28 @@ export function initJoinRest({ sheet, go, toast, finish, toLogin }) {
   // "Otwórz aplikację banku" opens the bank's app, drawn as a skeleton: the bank's side, which we only narrate (Jarek, 11.12).
   // A tap brings the person back; over this screen the app waits for the bank's answer, then goes on to the rewards.
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function bankApp(back) { const b = bank(), el = document.createElement('div'); el.className = 'bankapp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Aplikacja: ${b.name}`);
+  function bankApp(back, { mail = false } = {}) { const b = bank(), el = document.createElement('div'); el.className = 'bankapp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Aplikacja: ${b.name}`);
     const row = '<span class="bankapp__row"><i class="sk sk--circle"></i><span><i class="sk sk--line" style="width:72%"></i><i class="sk sk--line sk--thin" style="width:46%"></i></span></span>';
     el.innerHTML = `<button type="button" class="bankapp__back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Bezcenne Chwile</button>`
       + `<div class="bankapp__top">${b.logo ? `<img src="${b.logo}" alt="${b.name}">` : `<b>${b.name}</b>`}<i class="sk sk--circle"></i></div>`
       + `<i class="sk sk--line" style="width:48%"></i><i class="sk sk--card"></i><i class="sk sk--line" style="width:36%;margin-top:22px"></i>${row}${row}${row}<i class="sk sk--btn"></i>`;
     sheet.append(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-on')));
-    let done = false; el.addEventListener('click', () => { if (done) return; done = true; el.classList.remove('is-on'); el.classList.add('is-out'); setTimeout(() => { el.remove(); back(); }, calm ? 0 : 300); }); }
+    let done = false, mailed = false, nt = null;
+    if (mail) { el.insertAdjacentHTML('beforeend', note()); nt = bindNote($('.ios-note', el), { onTap: () => leave() }); }
+    const leave = () => { if (done) return; done = true; el.classList.remove('is-on'); el.classList.add('is-out'); setTimeout(() => { el.remove(); back(); }, calm ? 0 : 300); };
+    el.addEventListener('click', (e) => { if (e.target.closest('.ios-note')) return;
+      if (mail && !e.target.closest('.bankapp__back') && !mailed) { mailed = true; buzz(10); return nt.show('Twoja karta jest już w programie. Dokończ aktywację konta w aplikacji Bezcenne Chwile.', 0); }
+      if (mail && !e.target.closest('.bankapp__back')) return;
+      leave(); }); }
   function waitBank(then) { const b = bank(), w = document.createElement('div'), h = $('.handoff2', sheet); w.className = 'bankwait'; w.setAttribute('role', 'status');
     w.innerHTML = `<div class="bankwait__card">${h ? h.outerHTML : ''}<b>Czekamy na potwierdzenie</b><small>${b.name} potwierdza Twoje dołączenie do programu.</small></div>`;
     sheet.append(w); requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('is-on')));
     setTimeout(() => { then(); w.classList.remove('is-on'); setTimeout(() => w.remove(), 320); }, 2000); }
   bankGo.addEventListener('click', () => { if (bankGo.classList.contains('is-busy')) return;
     const l = $('.btn__label', bankGo); busy(bankGo, true); l.textContent = 'Czekamy na potwierdzenie z banku';
-    bankApp(() => { if (sheet.dataset.factory === '1' && toLogin) { busy(bankGo, false); l.textContent = bank().cta; return toLogin(); } waitBank(() => { busy(bankGo, false); l.textContent = bank().cta; if (flow() === 'theirs') return go(5); go(3);
-      setTimeout(() => showResult(act, 'ok', 'Program aktywny', 'Zostało już tylko wybrać, na co zbierasz.'), 380); }); });
+    const viaLogin = sheet.dataset.factory === '1' && !!toLogin;
+    bankApp(() => { if (viaLogin) { busy(bankGo, false); l.textContent = bank().cta; return toLogin(); } waitBank(() => { busy(bankGo, false); l.textContent = bank().cta; if (flow() === 'theirs') return go(5); go(3);
+      setTimeout(() => showResult(act, 'ok', 'Program aktywny', 'Zostało już tylko wybrać, na co zbierasz.'), 380); }); }, { mail: viaLogin });
   });
   const ALL = 'Wszystkie'; let cat = ALL; const picked = new Set();
   chips.innerHTML = [ALL, ...CATS].map((c) => `<button class="cat-chip" type="button" role="tab" data-cat="${c}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('');
