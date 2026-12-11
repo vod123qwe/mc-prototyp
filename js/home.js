@@ -425,7 +425,7 @@ export function initHome({ root, chrome, toast }) {
   const open = () => { ghIdx = 0; home.style.setProperty('--sy', '0'); renderFast(); applyMark(); applyDrawer(); applyPromo(); applyBal(); renderPartners(); renderHow(); document.documentElement.classList.add('on-home'); home.classList.toggle('hd--b', TOP() === 'b' || TOP() === 'd'); home.classList.toggle('hd--d', TOP() === 'd'); home.classList.toggle('hd--c', TOP() === 'c'); home.classList.toggle('hd--e', TOP() === 'e'); home.classList.toggle('hd--f', TOP() === 'f'); home.classList.toggle('hd--g', TOP() === 'g'); home.classList.toggle('hd--h', TOP() === 'h'); home.classList.toggle('hd--i', TOP() === 'i'); document.documentElement.classList.toggle('on-home-light', TOP() === 'c' || TOP() === 'h'); home.hidden = false; home.classList.remove('is-out'); scroll.scrollTop = 0; dots.size(); };
   const api = {
     // goals given = someone who just joined (0 points); none = someone who logs in and already collects
-    show(goals) { if (goals && goals.length) S = { balance: 0, expiring: 0, goals: goals.map((g) => g.id), cat: '' }; else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };
+    show(goals) { if (goals && goals.length) S = { balance: 470, expiring: 0, goals: goals.map((g) => g.id), cat: '' };   // after joining: the points the card already collected in the bank (Jarek, 11.12) else S = { ...RETURNING, goals: [...RETURNING.goals], cat: '' };
       open(); render(true); },
     hide,
     // states for the desktop panel
