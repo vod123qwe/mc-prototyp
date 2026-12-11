@@ -161,9 +161,10 @@ export function initJoinRest({ sheet, go, toast, finish, toLogin }) {
     setTimeout(() => { then(); w.classList.remove('is-on'); setTimeout(() => w.remove(), 320); }, 2000); }
   bankGo.addEventListener('click', () => { if (bankGo.classList.contains('is-busy')) return;
     const l = $('.btn__label', bankGo); busy(bankGo, true); l.textContent = 'Czekamy na potwierdzenie z banku';
-    const viaLogin = sheet.dataset.factory === '1' && !!toLogin;
-    bankApp(() => { if (viaLogin) { busy(bankGo, false); l.textContent = bank().cta; return toLogin(); } waitBank(() => { busy(bankGo, false); l.textContent = bank().cta; if (flow() === 'theirs') return go(5); go(3);
-      setTimeout(() => showResult(act, 'ok', 'Program aktywny', 'Zostało już tylko wybrać, na co zbierasz.'), 380); }); }, { mail: viaLogin });
+    // after the bank, every card comes back the same way (Jarek, 11.12): the activation e-mail as a notification, then the card login
+    // (code, password, Face ID / PIN, rewards). No "waiting for the bank" card. Today's flow (Obecna) goes on to its own next step.
+    const viaLogin = flow() !== 'theirs' && !!toLogin;
+    bankApp(() => { busy(bankGo, false); l.textContent = bank().cta; if (viaLogin) return toLogin(); go(5); }, { mail: viaLogin });
   });
   const ALL = 'Wszystkie'; let cat = ALL; const picked = new Set();
   chips.innerHTML = [ALL, ...CATS].map((c) => `<button class="cat-chip" type="button" role="tab" data-cat="${c}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('');
