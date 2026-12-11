@@ -1551,3 +1551,24 @@ input::-ms-reveal, input::-ms-clear { display: none; width: 0; height: 0; }
 .bankwait__card b { font: 800 1.0625rem/1.25 var(--font-sans); color: #141413; }
 .bankwait__card small { font: 500 0.875rem/1.4 var(--font-sans); color: #6E6A65; }
 @media (prefers-reduced-motion: reduce) { .bankapp, .bankwait, .bankwait__card { transition: none; } }
+
+/* the password's strength: four segments fill and change colour, with a word (Jarek, 11.12) */
+.pw-meter { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.pw-meter__bar { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pw-meter__bar i { height: 4px; border-radius: 2px; background: var(--l-surface-2); transition: background-color 260ms; }
+.pw-meter__t { min-width: 72px; text-align: right; font: 700 0.8125rem/1 var(--font-sans); color: var(--l-text-muted); transition: color 260ms; }
+.pw-meter[data-lv="1"] .pw-meter__bar i:nth-child(-n+1) { background: var(--l-error); }
+.pw-meter[data-lv="1"] .pw-meter__t { color: var(--l-error); }
+.pw-meter[data-lv="2"] .pw-meter__bar i:nth-child(-n+2) { background: #F79E1B; }
+.pw-meter[data-lv="3"] .pw-meter__bar i:nth-child(-n+3) { background: var(--mc-orange); }
+.pw-meter[data-lv="4"] .pw-meter__bar i { background: #1D8A4F; }
+.pw-meter[data-lv="4"] .pw-meter__t { color: #1D8A4F; }
+.pw-meter[data-lv="2"] .pw-meter__t, .pw-meter[data-lv="3"] .pw-meter__t { color: var(--l-text); }
+/* the password's rules under the field: each one ticks as it is met (Jarek, 11.12) */
+.pw-rules { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.pw-rules li { position: relative; padding-left: 26px; font: 500 0.875rem/1.35 var(--font-sans); color: var(--l-text-muted); transition: color 200ms; }
+.pw-rules li::before { content: ""; position: absolute; left: 0; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--l-line-strong); transition: background-color 200ms, box-shadow 200ms; }
+.pw-rules li::after { content: ""; position: absolute; left: 5px; top: 50%; width: 6px; height: 3px; margin-top: -3px; border: solid #FFFFFF; border-width: 0 0 2px 2px; transform: rotate(-45deg) scale(0); transition: transform 240ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.pw-rules li.is-ok { color: var(--l-text); }
+.pw-rules li.is-ok::before { background: var(--mc-orange); box-shadow: none; }
+.pw-rules li.is-ok::after { transform: rotate(-45deg) scale(1); }

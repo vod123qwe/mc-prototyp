@@ -59,7 +59,7 @@ export function initJoin({ sheet, next, toast }) {
     S.t = setTimeout(() => {
       fieldEl.classList.remove('is-checking'); const fresh = !(known || S.known === d), r = fresh ? RULES[d[0]] : null; S.checked = d; S.ok = !r;
       S.factory = fresh && d[0] === '6';
-      if (S.factory) { showResult(res, 'ok', 'Ta karta już zbiera punkty', `${bank().name} dodał ją do programu. Uzupełnij tylko kilka danych.`); buzz(12); return; }
+      if (S.factory) { showResult(res, 'ok', 'Ta karta już zbiera punkty', `${bank().name} dodał ją do programu. Potwierdź ją w aplikacji banku i zaloguj się.`); buzz(12); return; }
       if (r) { if (r[3] !== 'order') fieldEl.classList.add('is-error'); showRule(r); buzz(20); }
       else { showResult(res, 'ok', known || S.known === d ? 'Tą kartą dołączysz do programu' : 'Twoja karta bierze udział w programie', `${bank().name} · Mastercard Debit`); buzz(12); }
     }, 800);
@@ -68,7 +68,7 @@ export function initJoin({ sheet, next, toast }) {
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } });
   btn.addEventListener('click', () => {
     const d = S.d;
-    if (S.ok) { sheet.dataset.j2 = S.factory ? 'data' : 'bank'; return next(); }
+    if (S.ok) { sheet.dataset.j2 = 'bank'; sheet.dataset.factory = S.factory ? '1' : ''; return next(); }
     if (!d.length) { fieldMsg(fieldEl, 'Wpisz 8 pierwszych cyfr karty.'); buzz(20); return inp.focus(); }
     if (d.length < 8) { const n = 8 - d.length; fieldMsg(fieldEl, `Brakuje jeszcze ${n === 1 ? 'jednej cyfry' : `${n} cyfr`}.`); buzz(20); return inp.focus(); }
     if (S.checked !== d) return check(d);
@@ -90,7 +90,7 @@ export function initJoin({ sheet, next, toast }) {
 const TICK = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg>', PLUS = '<svg class="p" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
 const ROT = [-16, 12, -8, 18, -22, 6, -12, 20, -4];
 const plGoals = (n) => (n === 1 ? 'cel' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'cele' : 'celów');
-export function initJoinRest({ sheet, go, toast, finish }) {
+export function initJoinRest({ sheet, go, toast, finish, toLogin }) {
   const bankGo = $('#bank-go', sheet), chips = $('#cat-chips', sheet), grid = $('#goal-grid', sheet), goBtn = $('#goal-go', sheet), msg = $('#goal-msg', sheet);
   if (!bankGo || !chips || !grid || !goBtn) return;
   /* step 2 has two faces: the bank's steps, or for a card the bank already put in the programme, the details the app is missing */
@@ -155,8 +155,8 @@ export function initJoinRest({ sheet, go, toast, finish }) {
     setTimeout(() => { then(); w.classList.remove('is-on'); setTimeout(() => w.remove(), 320); }, 2000); }
   bankGo.addEventListener('click', () => { if (bankGo.classList.contains('is-busy')) return;
     const l = $('.btn__label', bankGo); busy(bankGo, true); l.textContent = 'Czekamy na potwierdzenie z banku';
-    bankApp(() => waitBank(() => { busy(bankGo, false); l.textContent = bank().cta; if (flow() === 'theirs') return go(5); go(3);
-      setTimeout(() => showResult(act, 'ok', 'Program aktywny', 'Zostało już tylko wybrać, na co zbierasz.'), 380); }));
+    bankApp(() => { if (sheet.dataset.factory === '1' && toLogin) { busy(bankGo, false); l.textContent = bank().cta; return toLogin(); } waitBank(() => { busy(bankGo, false); l.textContent = bank().cta; if (flow() === 'theirs') return go(5); go(3);
+      setTimeout(() => showResult(act, 'ok', 'Program aktywny', 'Zostało już tylko wybrać, na co zbierasz.'), 380); }); });
   });
   const ALL = 'Wszystkie'; let cat = ALL; const picked = new Set();
   chips.innerHTML = [ALL, ...CATS].map((c) => `<button class="cat-chip" type="button" role="tab" data-cat="${c}">${CAT_IC[c] ? `<span class="cat-chip__ic">${CAT_IC[c]}</span>` : ''}${c}<i class="cat-chip__n"></i></button>`).join('');

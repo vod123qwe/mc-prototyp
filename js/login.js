@@ -33,7 +33,7 @@ const scenario = () => SCENARIOS[scKey()];
 const luhn = () => scKey() !== 'badnum';
 const BAD_CARD = 'To nie wygląda na numer karty. Sprawdź cyfry albo zeskanuj kartę.';
 
-export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
+export function initLogin({ sheet, toJoin, toGoals, toast, close, chrome, home }) {
   const block = $('.lv--segment', sheet); if (!block) return;
   block.innerHTML = '';
   block.insertAdjacentHTML('beforeend', `<div class="lg-switch-slot"></div>
@@ -51,10 +51,16 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   const stepHTML = (id, body, foot = '') => `<div class="pane lg-step" data-lg-step="${id}"><div class="pane__scroll"><div class="sheet__body">${body}</div></div>${foot ? `<footer class="sheet__foot">${foot}</footer>` : ''}</div>`;
   panes.insertAdjacentHTML('beforeend',
     // the code, like the PIN: centred, the app shows the iOS number pad itself so the code from Mail can be suggested above it
-    stepHTML('code', `<div class="otp-step"><h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Wysłaliśmy 6-cyfrowy kod na adres przypisany do karty.</p>
+    stepHTML('code', `<div class="otp-step"><h1 class="sheet__title">Sprawdź pocztę</h1><p class="sheet__lead">Logujesz się kartą po raz pierwszy. Wpisz kod, który wysłaliśmy na Twój e-mail przypisany do karty.</p>
       <div class="code-wrap">${otp({ kind: 'code', name: 'bc-demo-code', label: 'Kod z e-maila' })}<span class="code__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5L18.5 8"/></svg></span></div>
       <div class="lg-msg lg-msg--c" data-code-msg><p>Ten kod nie pasuje albo wygasł.</p></div><button class="lg-resend" type="button" data-act="resend">Wyślij ponownie za 0:28</button></div>`) +
     // PIN, the way banking apps do it: big dots in brand orange, the app's own round keypad, a small Pokaż cyfry link
+    // a card login is the first one in the app: after the code the person sets a password for next time (Jarek, 11.12)
+    stepHTML('newpass', `<h1 class="sheet__title">Ustaw hasło</h1><p class="sheet__lead">Następnym razem zalogujesz się e-mailem i tym hasłem, bez karty i daty urodzenia.</p>
+      ${field({ f: 'npass', label: 'Nowe hasło', kind: 'password', name: 'bc-demo-npass', enter: 'done' })}
+      <div class="pw-meter" data-lv="0" aria-live="polite"><span class="pw-meter__bar"><i></i><i></i><i></i><i></i></span><b class="pw-meter__t">Siła hasła</b></div>
+      <ul class="pw-rules"><li data-r="len">Co najmniej 8 znaków</li><li data-r="mix">Litera i cyfra</li></ul>`,
+      `<button class="btn btn--dark" type="button" data-savepass>Zapisz hasło</button>`) +
     stepHTML('pin', `<div class="pin"><h1 class="sheet__title" data-pin-t>Ustaw PIN aplikacji</h1><p class="sheet__lead" data-pin-l>Wpisz 4 cyfry. Będziesz ich używać zamiast karty i daty.</p>
       <div class="pin__dots" data-pin-dots role="status" aria-label="Wpisane cyfry: 0 z 4">${'<span></span>'.repeat(4)}<span class="pin__ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5L18.5 8"/></svg></span></div>
       <div class="lg-msg lg-msg--c" data-pin-msg><p></p></div>
@@ -212,9 +218,9 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
     } else { const er = mailError(S.email); if (er) { msg('email', er); bad = true; } if (!S.pass) { msg('pass', 'Wpisz hasło.'); bad = true; } }
     if (bad) { blurAll(); buzz(20); return; }
     const k = outcomeKey(S.card); let out = 'code';
-    if (S.mode === 'mail') out = 'bio'; else if (k === 'notin') out = 'notin'; else if (k === 'factory') out = 'complete'; else if (k === 'locked') { S.tries++; out = S.tries >= 2 ? 'locked' : 'mismatch'; } else if (k === 'mismatch') out = 'mismatch';
+    if (S.mode === 'mail') out = 'bio'; else if (k === 'notin') out = 'notin'; else if (k === 'locked') { S.tries++; out = S.tries >= 2 ? 'locked' : 'mismatch'; } else if (k === 'mismatch') out = 'mismatch';
     // the code field takes the focus inside this tap, so the keyboard stays up for the next step
-    if (out === 'code') prepCode(); blurAll();
+    if (out === 'code') { prepCode(); S.viaCard = true; } blurAll();
     busy(submit, true);
     setTimeout(() => { busy(submit, false);
       if (out === 'bio') return openBio();
@@ -252,6 +258,21 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   /* ---------- the missing details of a card the bank put in the programme ---------- */
   const cStep = $('[data-lg-step="complete"]', panes), cMail = $('[data-f="cmail"]', cStep), cRules = $('[data-f="crules"]', cStep), cIn = $('.lg-in', cMail), cBox = $('input', cRules);
   const codeLead = $('[data-lg-step="code"] .sheet__lead', panes), codeLeadOrig = codeLead.textContent;
+  const npStep = $('[data-lg-step="newpass"]', panes), npF = $('[data-f="npass"]', npStep), npIn = $('.lg-in', npF), npShow = bindShowPass(npF), npBtn = $('[data-savepass]', npStep);
+  const npRules = (v) => ({ len: v.length >= 8, mix: /\d/.test(v) && /[a-ząćęłńóśźż]/i.test(v) });
+  // how strong the password is, on the screen as the person types: four steps, a word for each (Jarek, 11.12)
+  const npLevel = (v) => { if (!v) return 0; const r = npRules(v); let sc = 0; if (r.len) sc++; if (r.mix) sc++; if (v.length >= 12) sc++; if (/[^a-z0-9ąćęłńóśźż]/i.test(v) || (/[a-z]/.test(v) && /[A-Z]/.test(v))) sc++;
+    return !r.len || !r.mix ? 1 : Math.max(2, sc); };
+  const npMeter = $('.pw-meter', npStep), npWords = ['Siła hasła', 'Za słabe', 'Średnie', 'Dobre', 'Mocne'];
+  const npPaint = () => { const r = npRules(npIn.value), lv = npLevel(npIn.value); $$('.pw-rules li', npStep).forEach((li) => li.classList.toggle('is-ok', r[li.dataset.r]));
+    npMeter.dataset.lv = String(lv); $('.pw-meter__t', npMeter).textContent = npWords[lv]; };
+  npIn.addEventListener('input', () => { fieldMsg(npF, ''); npPaint(); });
+  function savePass() { const v = npIn.value, r = npRules(v);
+    if (!v) { fieldMsg(npF, 'Wpisz hasło.'); buzz(20); return; }
+    if (!r.len || !r.mix) { fieldMsg(npF, 'Hasło potrzebuje co najmniej 8 znaków, w tym litery i cyfry.'); buzz(20); return; }
+    npIn.blur(); busy(npBtn, true); setTimeout(() => { busy(npBtn, false); openBio(); }, 650); }
+  npBtn.addEventListener('click', savePass);
+  npIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') savePass(); });
   cIn.addEventListener('input', () => { S.cmail = cIn.value.trim(); fieldMsg(cMail, ''); });
   cBox.addEventListener('change', () => fieldMsg(cRules, ''));
   $('[data-complete]', cStep).addEventListener('click', () => { let bad = false; const er = mailError(S.cmail || ''); if (er) { fieldMsg(cMail, er); bad = true; }
@@ -269,7 +290,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   async function checkCode() { S.codeBusy = true; renderCode(); await wait(300);
     // right: an orange wave runs through the digits, the row steps back and a tick takes its place, then the Face ID / PIN choice
     if (S.code === S.codeTarget) { codeEl.classList.add('is-good'); noteCtl.hide(); codeKb.suggest(); clearInterval(S.timer); buzz(12);
-      await wait(620); codeWrap.classList.add('is-ok'); await wait(820); openBio(); return; }
+      await wait(620); codeWrap.classList.add('is-ok'); await wait(820); S.codeBusy = false; go('newpass'); return; }
     buzz([20, 40, 20]); codeEl.classList.add('is-bad'); await shake(codeEl); await wait(260);
     for (let i = 5; i >= 0; i--) { S.code = S.code.slice(0, i); renderCode(); await wait(40); }
     S.codeBusy = false; renderCode(); codeMsg.classList.add('is-on'); resendBtn.classList.add('is-ready'); resendBtn.textContent = 'Wyślij nowy kod'; clearInterval(S.timer); }
@@ -316,7 +337,9 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   document.addEventListener('keydown', (e) => { if (sheet.hidden || current() !== 'pin') return; if (/^\d$/.test(e.key)) { e.preventDefault(); pinKey(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); pinKey('del'); } });
 
   /* ---------- after logging in: the cover closes and the dashboard becomes the new root ---------- */
-  function finish(txt, kind) { closeBio(); home && home.show(); close(); setTimeout(() => { chrome && chrome(false); if (txt) toast(txt, kind); }, 40); }
+  function finish(txt, kind) { closeBio();
+    if (S.viaCard && toGoals) { S.viaCard = false; toGoals(); if (txt) setTimeout(() => toast(txt, kind), 420); return; }
+    home && home.show(); close(); setTimeout(() => { chrome && chrome(false); if (txt) toast(txt, kind); }, 40); }
   /* a card not in the programme: a decision, not a mistake, so it gets a sheet with the card it is about */
   function openNotice() { $('.lg-notice__visual', notice).innerHTML = cardThumb(S.card.slice(-4)); notice.classList.add('is-open'); notice.setAttribute('aria-hidden', 'false'); }
   function closeNotice() { notice.classList.remove('is-open'); notice.setAttribute('aria-hidden', 'true'); }
@@ -375,6 +398,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
     $$('.lg-in, .lg-otp', sheet).forEach((i) => (i.value = '')); pass.reset();
     wheel.classList.remove('is-open'); closeBio(); closeNotice(); scan.classList.remove('is-open'); alertEl.classList.remove('is-on'); hudEl.classList.remove('is-on');
     S.cmail = ''; cIn.value = ''; cBox.checked = false; fieldMsg(cMail, ''); fieldMsg(cRules, ''); codeLead.textContent = codeLeadOrig;
+    S.viaCard = false; fieldMsg(npF, ''); npShow.reset && npShow.reset(); npPaint();
     clearMsgs(); setMode('card'); cardView(); syncNav(); }
   /* ---------- variant B of the login path (Jarek, 10.12): first two tiles, card or e-mail, then only that form.
      The same screen in a "choosing" state, so every answer, the code, the PIN and the lock work in both variants ---------- */
@@ -399,7 +423,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
   if (helpBtn && lockPane) { const syncHelp = () => { helpBtn.hidden = !lockPane.classList.contains('is-current'); };
     new MutationObserver(syncHelp).observe(lockPane, { attributes: true, attributeFilter: ['class'] }); syncHelp();
     helpBtn.addEventListener('click', () => toast('Infolinia programu: 22 000 00 00', 'info')); }
-  sheet._jump = (id) => { reset(); setPick(id === 'pick'); if (id === 'pick') return; if (id === 'mail') return setMode('mail'); if (id === 'bio') return openBio();
+  sheet._jump = (id) => { reset(); if (id === 'code' || id === 'newpass') S.viaCard = true; setPick(id === 'pick'); if (id === 'pick') return; if (id === 'mail') return setMode('mail'); if (id === 'bio') return openBio();
     if (id === 'locked') { const t = new Date(Date.now() + 15 * 60000), at = $('[data-lock-at]', panes); if (at) at.textContent = `o ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`; }
     if (id === 'code') prepCode();   // straight from the map: a code has to exist, as after sending the form
     if (id && id !== 'main') go(id); };
@@ -424,6 +448,7 @@ export function initLogin({ sheet, toJoin, toast, close, chrome, home }) {
       for (const ch of seq) { await pinKey(ch); await W(160); } return; }
     if (k.startsWith('reset-')) { reset(); go('reset'); await W(700); const ri = $('[data-f="remail"] .lg-in', panes);
       setVal(ri, k === 'reset-bad' ? 'anna@' : 'anna@poczta.pl'); await W(200); $('[data-act="sendlink"]', panes).click(); return; }
+    if (k.startsWith('newpass-')) { reset(); S.viaCard = true; go('newpass'); await W(700); npIn.focus(); setVal(npIn, k === 'newpass-weak' ? 'haslo' : 'Chwile2026'); await W(300); return savePass(); }
     if (k.startsWith('complete-')) { reset(); go('complete'); await W(700);
       if (k === 'complete-ok') { setVal(cIn, 'anna@poczta.pl'); cBox.checked = true; cBox.dispatchEvent(new Event('change')); }
       await W(200); $('[data-complete]', cStep).click(); }

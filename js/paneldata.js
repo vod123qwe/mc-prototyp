@@ -2,23 +2,23 @@
    the map of screens, what can be switched on each screen, hints, and the states to play */
 export const MAP = [
   { area: 'onb', title: 'Onboarding', items: [['onb-intro', 'Splash: logo Mastercard'], ['onb-0', 'Płać kartą, zbieraj punkty'], ['onb-1', 'Ponad 150 nagród'], ['onb-2', 'Oferty specjalne']] },
-  { area: 'login', title: 'Logowanie', flow: { vid: 'login-flow', key: 'bc-login-flow', def: 'tabs', opts: [['tabs', 'A · Zakładki'], ['pick', 'B · Wybór na start']], extra: { pick: [['login-pick', 'Wybór: karta albo e-mail']] } }, items: [['login-main', 'Karta i data urodzenia'], ['login-mail', 'E-mail i hasło'], ['login-complete', 'Uzupełnij dane konta'], ['login-code', 'Kod z poczty'], ['login-bio', 'Face ID albo PIN'], ['login-pin', 'Ustaw PIN'], ['login-reset', 'Nie pamiętasz hasła'], ['login-sent', 'Link wysłany'], ['login-locked', 'Konto zablokowane']] },
+  { area: 'login', title: 'Logowanie', flow: { vid: 'login-flow', key: 'bc-login-flow', def: 'tabs', opts: [['tabs', 'A · Zakładki'], ['pick', 'B · Wybór na start']], extra: { pick: [['login-pick', 'Wybór: karta albo e-mail']] } }, items: [['login-main', 'Karta i data urodzenia'], ['login-mail', 'E-mail i hasło'], ['login-code', 'Kod z poczty'], ['login-newpass', 'Ustaw hasło'], ['login-bio', 'Face ID albo PIN'], ['login-pin', 'Ustaw PIN'], ['login-reset', 'Nie pamiętasz hasła'], ['login-sent', 'Link wysłany'], ['login-locked', 'Konto zablokowane']] },
   { area: 'join', title: 'Rejestracja', flow: { vid: 'join-flow', key: 'bc-join-flow', def: 'ours', opts: [['ours', 'Nasza'], ['theirs', 'Obecna']], swap: { theirs: [['join-3', [['join-5', 'Jak zbierać punkty?'], ['join-6', 'Co Cię interesuje?'], ['join-7', 'Wybierz nagrodę']]]] } },
-    items: [['join-1', 'Sprawdź swoją kartę'], ['join-2', 'Potwierdź w aplikacji banku'], ['join-data', 'Uzupełnij dane (karta z banku)'], ['join-3', 'Na co zbierasz?']] },
+    items: [['join-1', 'Sprawdź swoją kartę'], ['join-2', 'Potwierdź w aplikacji banku'], ['join-3', 'Na co zbierasz?']] },
   { area: 'home', title: 'Po zalogowaniu', items: [['home', 'Pulpit']] },
 ];
 // states that follow from what you type on the screen
 export const HINTS = { 'home': 'Punkty to jedno saldo: procent przy celu mówi, ile nagrody saldo już pokrywa. Plus przy nagrodzie dodaje ją do celów.', 'join-1': 'Wynik sprawdzenia karty zależy od pierwszej cyfry: 1 nie rozpoznajemy, 2 bank spoza programu, 3 karta Mastercard spoza programu (propozycja zamówienia innej), 4 to nie jest karta Mastercard, 6 karta już w programie z banku (uzupełnij dane), 5 i 7–9 karta bierze udział.',
   'join-data': 'Pojawia się po karcie zaczynającej się od 6: bank dodał ją do programu, brakuje konta w aplikacji.',
-  'login-complete': 'Pojawia się po zalogowaniu kartą zaczynającą się od 6 (albo po wyborze „Karta z banku, bez konta”).',
+  'login-newpass': 'Logowanie kartą: kod z poczty, potem hasło na następny raz, Face ID albo PIN i wybór nagród.',
   'join-3': 'Bez wybranego celu przycisk podpowiada, czego brakuje. Wybrane cele trafiają na pulpit.' };
 // states to play on a screen (Jarek, 09.12): a click puts sample data in and shows the answer on the phone
 export const STATES = {
   'home': [['points', 'Z punktami, trzy cele'], ['fresh', 'Nowa osoba, 0 pkt'], ['reached', 'Cel osiągnięty']],
   'login-main': [['card-ok', 'Poprawne dane'], ['card-badnum', 'Zły numer karty'], ['card-mismatch', 'Dane się nie zgadzają'], ['card-notin', 'Karta spoza programu'],
-    ['card-factory', 'Karta z banku, bez konta'], ['card-locked', 'Za dużo prób'], ['card-empty', 'Puste pola']],
+    ['card-locked', 'Za dużo prób'], ['card-empty', 'Puste pola']],
   'login-mail': [['mail-ok', 'Poprawne dane'], ['mail-bad', 'Zły adres e-mail'], ['mail-empty', 'Puste pola']],
-  'login-complete': [['complete-ok', 'Poprawne dane'], ['complete-empty', 'Puste pola']],
+  'login-newpass': [['newpass-ok', 'Dobre hasło'], ['newpass-weak', 'Za proste hasło']],
   'login-code': [['code-ok', 'Kod z poczty'], ['code-bad', 'Zły kod']],
   'login-pin': [['pin-ok', 'PIN ustawiony'], ['pin-weak', 'Za prosty PIN'], ['pin-mismatch', 'PIN-y się różnią']],
   'login-reset': [['reset-ok', 'Link wysłany'], ['reset-bad', 'Zły adres e-mail']],
