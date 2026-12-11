@@ -1337,3 +1337,33 @@ html.is-brand, html.is-brand body, html.is-brand .app { background: #FFFFFF; }
 .mp__reload { align-self: center; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px 0 11px; border-radius: 999px; background: var(--mp-surface, #F1F0EE); color: var(--mp-ink, #141413); font: 700 0.8125rem/1 var(--font-sans); }
 .mp__reload svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mp__reload:active { transform: scale(0.96); }
+
+/* ---------- "Add to Home Screen" on a phone's first visit (js/a2hs.js, Jarek 11.12): a light sheet from the bottom ---------- */
+.a2hs { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-end; justify-content: center; font-family: var(--font-sans); }
+.a2hs__scrim { position: absolute; inset: 0; background: rgba(12, 11, 10, 0); transition: background-color 360ms var(--ease-out); }
+.a2hs.is-on .a2hs__scrim { background: rgba(12, 11, 10, 0.55); }
+.a2hs__sheet { position: relative; width: 100%; max-width: 480px; box-sizing: border-box; padding: 12px 24px calc(env(safe-area-inset-bottom, 0px) + 22px); border-radius: 28px 28px 0 0; background: #FFFFFF; color: #141413;
+  display: grid; justify-items: center; text-align: center; transform: translateY(104%); transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+.a2hs.is-on .a2hs__sheet { transform: none; }
+.a2hs__grab { width: 38px; height: 5px; border-radius: 3px; background: rgba(20, 20, 19, 0.14); margin-bottom: 18px; }
+.a2hs__art { position: relative; width: 72px; height: 72px; margin-bottom: 16px; }
+.a2hs__art img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18); }
+.a2hs__plus { position: absolute; right: -8px; bottom: -8px; width: 30px; height: 30px; border-radius: 50%; background: #FF5F00; display: grid; place-items: center; box-shadow: 0 0 0 3px #FFFFFF; }
+.a2hs__plus svg { width: 16px; height: 16px; fill: none; stroke: #FFFFFF; stroke-width: 2.6; stroke-linecap: round; }
+.a2hs h2 { margin: 0; font: 800 1.375rem/1.2 var(--font-sans); letter-spacing: -0.01em; max-width: 22ch; }
+.a2hs__lead { margin: 8px 0 18px; font: 500 0.9375rem/1.45 var(--font-sans); color: #6E6A65; max-width: 34ch; }
+.a2hs__steps { list-style: none; margin: 0 0 12px; padding: 0; width: 100%; display: grid; gap: 8px; text-align: left; }
+.a2hs__steps li { display: grid; grid-template-columns: 26px 1fr 26px; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #F4F3F0; }
+.a2hs__n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #141413; color: #FFFFFF; font: 800 0.8125rem/1 var(--font-sans); }
+.a2hs__t { font: 500 0.9375rem/1.35 var(--font-sans); color: #3A3734; }
+.a2hs__t b { font-weight: 800; color: #141413; }
+.a2hs__i { width: 24px; height: 24px; fill: none; stroke: #0A84FF; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.a2hs__i.is-fill { fill: #3A3734; stroke: none; }
+.a2hs__note { margin: 2px 0 16px; font: 500 0.8125rem/1.4 var(--font-sans); color: #8C8781; }
+.a2hs__gap { height: 8px; }
+.a2hs__btn { width: 100%; height: 54px; border: 0; border-radius: 999px; background: #FFFFFF; color: #141413; box-shadow: inset 0 0 0 1.5px rgba(20, 20, 19, 0.16); font: 700 1rem/1 var(--font-sans); cursor: pointer; }
+.a2hs__btn + .a2hs__btn { margin-top: 10px; }
+.a2hs__btn--main { background: #141413; color: #FFFFFF; box-shadow: none; }
+.a2hs__btn[hidden] { display: none; }
+.a2hs__link { margin-top: 6px; padding: 12px; border: 0; background: none; color: #6E6A65; font: 700 0.875rem/1 var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .a2hs__sheet, .a2hs__scrim { transition: none; } }
