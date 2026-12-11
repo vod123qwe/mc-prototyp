@@ -1522,3 +1522,32 @@ input::-ms-reveal, input::-ms-clear { display: none; width: 0; height: 0; }
 
 /* today's interests screen has no 'next' button: a tap moves on (Jarek, 10.12) */
 .sheet__foot.w2-nofoot { display: none; }
+
+/* ---------- the bank's app, drawn as a skeleton, and the wait for its answer (Jarek, 11.12) ----------
+   No shimmer and no spinner: the skeleton stands for the bank's screens, the wait shows the same hand-off as the screen under it */
+.bankapp { position: absolute; inset: 0; z-index: 80; display: flex; flex-direction: column; gap: 12px; padding: calc(var(--safe-top, 0px) + 58px) 22px calc(var(--safe-bottom, 0px) + 28px);
+  background: #F2F4F3; cursor: pointer; opacity: 0; transform: scale(0.92); transform-origin: 50% 90%; transition: opacity 280ms var(--ease-out), transform 460ms cubic-bezier(0.22, 1, 0.36, 1); }
+.bankapp.is-on { opacity: 1; transform: none; }
+.bankapp.is-out { opacity: 0; transform: scale(0.95); transition-duration: 240ms; }
+.bankapp__back { position: absolute; top: calc(var(--safe-top, 0px) + 12px); left: 14px; display: inline-flex; align-items: center; gap: 2px; padding: 6px 12px 6px 5px; border: 0; border-radius: 999px;
+  background: rgba(20, 20, 19, 0.07); color: #141413; font: 700 0.8125rem/1 var(--font-sans); cursor: pointer; }
+.bankapp__back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.bankapp__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.bankapp__top img { height: 36px; width: auto; border-radius: 8px; }
+.bankapp__top b { font: 800 1.125rem/1 var(--font-sans); color: #141413; }
+.bankapp .sk { display: block; flex: none; height: 14px; border-radius: 7px; background: rgba(20, 20, 19, 0.08); }
+.bankapp .sk--thin { height: 10px; margin-top: 8px; }
+.bankapp .sk--circle { width: 40px; height: 40px; border-radius: 50%; }
+.bankapp .sk--card { height: 168px; margin-top: 8px; border-radius: 22px; background: rgba(20, 20, 19, 0.1); }
+.bankapp .sk--btn { height: 54px; margin-top: auto; border-radius: 999px; }
+.bankapp__row { display: flex; align-items: center; gap: 14px; padding: 8px 0; }
+.bankapp__row > span { flex: 1; }
+.bankwait { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; background: rgba(20, 20, 19, 0); transition: background-color 260ms var(--ease-out); }
+.bankwait.is-on { background: rgba(20, 20, 19, 0.32); }
+.bankwait__card { width: 100%; max-width: 300px; display: grid; justify-items: center; gap: 6px; padding: 22px 20px 24px; border-radius: 28px; background: #FFFFFF; text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22); opacity: 0; transform: translateY(14px) scale(0.97); transition: opacity 240ms var(--ease-out), transform 460ms cubic-bezier(0.22, 1, 0.36, 1); }
+.bankwait.is-on .bankwait__card { opacity: 1; transform: none; }
+.bankwait__card .handoff2 { width: 100%; margin: 0 0 6px; padding: 6px 0 4px; background: none; box-shadow: none; }
+.bankwait__card b { font: 800 1.0625rem/1.25 var(--font-sans); color: #141413; }
+.bankwait__card small { font: 500 0.875rem/1.4 var(--font-sans); color: #6E6A65; }
+@media (prefers-reduced-motion: reduce) { .bankapp, .bankwait, .bankwait__card { transition: none; } }
