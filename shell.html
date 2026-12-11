@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* a phone never gets the desktop panel with the phone mock-up: it goes to the app itself (Kasper's iPhone, 11.12). ?desktop keeps the panel */
+(function () { if (/[?&]desktop\b/.test(location.search)) return; var ua = navigator.userAgent || '', phone = /iPhone|iPod|Android.+Mobile/.test(ua) || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches && Math.min(screen.width, screen.height) < 600);
+  if (phone) location.replace('index.html' + location.hash); })();</script>
 <meta name="robots" content="noindex, nofollow">
 <title>Bezcenne Chwile · prototyp</title>
 <link rel="icon" href="icons/icon-192.png">

@@ -83,8 +83,10 @@
     h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
   var next = new URLSearchParams(location.search).get('next');
   /* the bare root picks by device: the panel on a computer, the app on a phone */
-  var target = function () { if (next && next !== '/' && next.charAt(0) === '/' && next.charAt(1) !== '/') return next;
-    return matchMedia('(max-width: 820px), (pointer: coarse)').matches ? '/index.html' : '/shell.html'; };
+  /* a phone is recognised by its kind too, not only by the screen size; a link to the desktop panel still opens the app on a phone */
+  var ua = navigator.userAgent || '', phone = /iPhone|iPod|Android.+Mobile/.test(ua) || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches && Math.min(screen.width, screen.height) < 600);
+  var target = function () { if (next && next !== '/' && next.charAt(0) === '/' && next.charAt(1) !== '/') return phone && /^\/shell\.html/.test(next) ? '/index.html' : next;
+    return phone || matchMedia('(max-width: 820px), (pointer: coarse)').matches ? '/index.html' : '/shell.html'; };
   try { if (localStorage.getItem('bc-gate') === HASH) { location.replace(target()); return; } } catch (e) { /* private mode */ }
   var form = document.querySelector('form'), input = document.getElementById('pw'), field = document.querySelector('.field'), msg = document.querySelector('.msg'), eye = document.querySelector('.eye');
   eye.addEventListener('click', function () { var on = input.type === 'password'; input.type = on ? 'text' : 'password'; eye.classList.toggle('is-on', on); eye.setAttribute('aria-label', on ? 'Ukryj hasło' : 'Pokaż hasło'); input.focus(); });
