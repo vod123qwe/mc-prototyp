@@ -68,7 +68,7 @@ export function initJoin({ sheet, next, toast }) {
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } });
   btn.addEventListener('click', () => {
     const d = S.d;
-    if (S.ok) { sheet.dataset.j2 = 'bank'; sheet.dataset.factory = S.factory ? '1' : ''; return next(); }
+    if (S.ok) { sheet.dataset.j2 = 'bank'; sheet.dataset.factory = S.factory ? '1' : ''; sheet.dataset.banked = ''; sheet.dispatchEvent(new Event('bc-banked')); return next(); }
     if (!d.length) { fieldMsg(fieldEl, 'Wpisz 8 pierwszych cyfr karty.'); buzz(20); return inp.focus(); }
     if (d.length < 8) { const n = 8 - d.length; fieldMsg(fieldEl, `Brakuje jeszcze ${n === 1 ? 'jednej cyfry' : `${n} cyfr`}.`); buzz(20); return inp.focus(); }
     if (S.checked !== d) return check(d);
@@ -165,10 +165,17 @@ export function initJoinRest({ sheet, go, toast, finish, toLogin }) {
     // after the bank (Jarek, 11.12): the activation e-mail comes as a notification and brings the person back to this same screen;
     // "Zaloguj się" under the bank button then opens the card login (code, password, Face ID / PIN, rewards). No "waiting" card.
     // Both flows work this way (Jarek, 11.12); after the login, today's flow (Obecna) goes on to its own steps.
-    bankApp(() => { busy(bankGo, false); l.textContent = bank().cta; }, { mail: !!toLogin });
+    bankApp(() => { busy(bankGo, false); l.textContent = bank().cta; if (toLogin) { sheet.dataset.banked = '1'; showBankLogin(true); } }, { mail: !!toLogin });
   });
   // the screen looks the same before and after the bank: two buttons, the bank's app and the login (ours only)
-  const bankLogin = $('#bank-login', sheet), syncBankLogin = () => { if (bankLogin) bankLogin.hidden = !toLogin; };
+  const bankLogin = $('#bank-login', sheet), syncBankLogin = () => { if (bankLogin) bankLogin.hidden = !toLogin || sheet.dataset.banked !== '1'; };
+  // it grows into place (nothing pops in): height and opacity from nothing, the bank button above slides up to make room
+  function showBankLogin(animate) { if (!bankLogin || !bankLogin.hidden) return; bankLogin.hidden = false;
+    if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const h = bankLogin.offsetHeight, gap = parseFloat(getComputedStyle(bankLogin.parentElement).rowGap) || 0;
+    bankLogin.animate([{ height: '0px', marginTop: `${-gap}px`, opacity: 0, transform: 'translateY(10px)' }, { height: `${h}px`, marginTop: '0px', opacity: 1, transform: 'none' }],
+      { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }); }
+  sheet.addEventListener('bc-banked', syncBankLogin);
   if (bankLogin) bankLogin.addEventListener('click', () => toLogin && toLogin());
   addEventListener('bc-join-flow', syncBankLogin); syncBankLogin();
   const ALL = 'Wszystkie'; let cat = ALL; const picked = new Set();
